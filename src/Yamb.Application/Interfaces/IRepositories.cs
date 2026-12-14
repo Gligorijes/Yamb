@@ -26,6 +26,12 @@ public interface ILeaderboardRepository
     Task TrimToAsync(int columnCount, int max);
 
     Task ClearAsync(int columnCount);
+
+    /// <summary>
+    /// Atomically submits a score if it qualifies for the given column count. When gameId
+    /// is provided, submission is idempotent for the same (gameId, participants) pair.
+    /// </summary>
+    Task<bool> SubmitScoreAsync(Guid? gameId, int columnCount, string participants, int score, int maxEntries);
 }
 
 public interface IAnalyticsService

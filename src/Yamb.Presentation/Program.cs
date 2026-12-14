@@ -21,7 +21,7 @@ configuration["ConnectionStrings:YambDb"] = connectionString;
 var services = new ServiceCollection();
 services.AddYambApplication();
 services.AddYambInfrastructure(configuration);
-services.AddScoped<GameShell>();
+services.AddSingleton<GameShell>();
 
 await using var provider = services.BuildServiceProvider(new ServiceProviderOptions
 {
@@ -29,8 +29,6 @@ await using var provider = services.BuildServiceProvider(new ServiceProviderOpti
     ValidateScopes = true
 });
 await provider.InitializeYambDatabaseAsync();
-
-await using var scope = provider.CreateAsyncScope();
-await scope.ServiceProvider.GetRequiredService<GameShell>().RunAsync();
+await provider.GetRequiredService<GameShell>().RunAsync();
 
 return 0;

@@ -1,0 +1,14 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Treat compiler and analyzer warnings as build errors, but keep NuGet
+         audit warnings as warnings so a new advisory does not block a build. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+</Project>

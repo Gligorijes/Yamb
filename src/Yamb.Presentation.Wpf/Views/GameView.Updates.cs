@@ -26,7 +26,10 @@ public partial class GameView : UserControl
         }
 
         TurnText.Text = Localization.Format("L.Game.Turn", game.Players[game.CurrentPlayerIndex].Name);
-        ThinkingPill.Visibility = IsBotTurn(game) ? Visibility.Visible : Visibility.Collapsed;
+        bool waiting = IsWaitingForRemote(game);
+        bool lanWaiting = IsLan && waiting;
+        ThinkingPill.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
+        ThinkingPillText.Text = lanWaiting ? L("L.Game.WaitingOpponent") : L("L.Game.BotThinking");
 
         var current = game.Players[game.CurrentPlayerIndex].Scoresheet;
         if (_statusProgress is not null)
@@ -36,14 +39,14 @@ public partial class GameView : UserControl
 
         if (_statusRolls is not null)
         {
-            _statusRolls.Text = IsBotTurn(game) ? L("L.Game.BotThinking") : RollsText(game.RollNumber);
+            _statusRolls.Text = waiting ? (lanWaiting ? L("L.Game.WaitingOpponent") : L("L.Game.BotThinking")) : RollsText(game.RollNumber);
         }
 
         if (_rollButton is not null)
         {
             _rollButton.IsEnabled = game.RollNumber < _rules.MaxRollsPerTurn
                 && !game.IsGameOver
-                && !IsBotTurn(game);
+                && IsLocalTurn(game);
         }
 
         UpdateDice(game);
@@ -53,7 +56,7 @@ public partial class GameView : UserControl
     {
         var sheet = player.Scoresheet;
         bool active = view.PlayerIndex == game.CurrentPlayerIndex;
-        bool interactive = active && !game.IsGameOver && !IsBotTurn(game);
+        bool interactive = active && !game.IsGameOver && IsLocalTurn(game);
 
         view.NameText.Text = player.Name;
         view.Card.BorderBrush = active ? _accentBrush : _borderBrush;
@@ -153,7 +156,7 @@ public partial class GameView : UserControl
             bool canHold = p == game.CurrentPlayerIndex
                 && game.RollNumber >= 1
                 && !game.IsGameOver
-                && !IsBotTurn(game)
+                && IsLocalTurn(game)
                 && (game.RollNumber < _rules.MaxRollsPerTurn || dice.Dice.Any(die => die.IsHeld));
             string signature = $"{WpfSettings.DieSize}|{WpfSettings.FaceStyle}|{canHold}|" +
                 string.Join(',', dice.Dice.Select(die => $"{die.Value}:{die.IsHeld}"));
@@ -174,7 +177,7 @@ public partial class GameView : UserControl
         double size = WpfSettings.DieSize;
         var face = new Border
         {
-            Background = _dieBrushes[dieIndex % _dieBrushes.Length],
+            Background = _dieSurfaces[dieIndex % _dieSurfaces.Length],
             CornerRadius = new CornerRadius(size * 0.18),
             Opacity = die.IsHeld ? 0.55 : 1.0,
             Effect = _dieShadow,

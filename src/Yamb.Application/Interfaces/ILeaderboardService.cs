@@ -10,5 +10,7 @@ public interface ILeaderboardService
 
     Task<bool> SubmitScoreAsync(int columnCount, string participants, int score);
 
+    Task<bool> SubmitScoreAsync(int columnCount, Guid gameId, string participants, int score);
+
     Task ClearScoresAsync(int columnCount);
 }

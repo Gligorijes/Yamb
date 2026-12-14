@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Options;
 using Yamb.Application.DTOs;
 using Yamb.Application.Interfaces;
-using Yamb.Application.Models;
 using Yamb.Application.Options;
 
 namespace Yamb.Application.Services;
@@ -41,7 +40,14 @@ public sealed class LeaderboardService : ILeaderboardService
         return _repository.QualifiesAsync(columnCount, score, _options.MaxEntries);
     }
 
-    public async Task<bool> SubmitScoreAsync(int columnCount, string participants, int score)
+    public Task<bool> SubmitScoreAsync(int columnCount, string participants, int score) =>
+        SubmitScoreAsync(columnCount, Guid.Empty, participants, score);
+
+    public async Task<bool> SubmitScoreAsync(
+        int columnCount,
+        Guid gameId,
+        string participants,
+        int score)
     {
         EnsureColumnCount(columnCount);
         if (string.IsNullOrWhiteSpace(participants))
@@ -50,20 +56,12 @@ public sealed class LeaderboardService : ILeaderboardService
         await SubmitGate.WaitAsync();
         try
         {
-            if (!await _repository.QualifiesAsync(columnCount, score, _options.MaxEntries))
-                return false;
-
-            var trimmed = participants.Trim();
-            if (trimmed.Length > 50) trimmed = trimmed[..50];
-
-            await _repository.AddAsync(new LeaderboardEntry(
-                Guid.NewGuid(),
+            return await _repository.SubmitScoreAsync(
+                gameId == Guid.Empty ? null : gameId,
                 columnCount,
-                trimmed,
+                participants,
                 score,
-                DateTime.UtcNow));
-            await _repository.TrimToAsync(columnCount, _options.MaxEntries);
-            return true;
+                _options.MaxEntries);
         }
         finally
         {

@@ -10,10 +10,6 @@ namespace Yamb.Infrastructure.Persistence.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropIndex(
-                name: "IX_LeaderboardEntries_Score",
-                table: "LeaderboardEntries");
-
             migrationBuilder.AddColumn<int>(
                 name: "ColumnCount",
                 table: "LeaderboardEntries",
@@ -38,12 +34,6 @@ namespace Yamb.Infrastructure.Persistence.Migrations
             migrationBuilder.DropColumn(
                 name: "ColumnCount",
                 table: "LeaderboardEntries");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_LeaderboardEntries_Score",
-                table: "LeaderboardEntries",
-                column: "Score",
-                descending: new bool[0]);
         }
     }
 }

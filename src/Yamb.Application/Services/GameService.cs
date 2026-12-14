@@ -6,7 +6,6 @@ using Yamb.Application.Interfaces;
 using Yamb.Application.Models;
 using Yamb.Domain.Aggregates;
 using Yamb.Domain.Enums;
-using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
 using Yamb.Domain.Services;
 
@@ -47,9 +46,9 @@ public sealed class GameService : IGameService
     public async Task<GameDto> StartGameAsync(StartGameCommand command)
     {
         if (command.PlayerNames is null || command.PlayerNames.Count == 0)
-            throw new GameException("At least one player name is required.", ErrorCode.PlayerNameRequired);
+            throw new GameException("At least one player name is required.", GameErrorCode.InvalidRequest);
         if (command.PlayerNames.Any(string.IsNullOrWhiteSpace))
-            throw new GameException("Player names cannot be empty.", ErrorCode.PlayerNameEmpty);
+            throw new GameException("Player names cannot be empty.", GameErrorCode.InvalidRequest);
 
         var columns = SheetDefinitions.GetColumns(command.Variant);
         var diceCount = Math.Clamp(command.DiceCount, 5, 6);
@@ -64,7 +63,14 @@ public sealed class GameService : IGameService
         var game = new YambGame(command.Mode, players, ruleset, _random, columns: columns);
 
         await _gameRepository.SaveAsync(game);
-        await _analytics.TrackGameStartedAsync(command.Mode);
+        try
+        {
+            await _analytics.TrackGameStartedAsync(command.Mode);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not track game start for {GameId}.", game.Id);
+        }
 
         return ToDto(game);
     }
@@ -155,8 +161,16 @@ public sealed class GameService : IGameService
             game.WriteScore(column, row);
 
             var score = player.Scoresheet.GetCell(column, row) ?? 0;
-            await _analytics.TrackColumnUsageAsync(column, row, score);
+            // Save first: telemetry must never consume a player's move.
             await _gameRepository.SaveAsync(game);
+            try
+            {
+                await _analytics.TrackColumnUsageAsync(column, row, score);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not track column usage for game {GameId}.", game.Id);
+            }
             await PublishEventsAsync(game);
             await HandleCompletedGameAsync(game);
 
@@ -192,17 +206,13 @@ public sealed class GameService : IGameService
     {
         if (!game.IsGameOver || game.CompletionRecorded) return;
 
-        game.MarkCompletionRecorded();
-        await _gameRepository.SaveAsync(game);
-
-        // Completion is already persisted. A failing analytics or leaderboard
-        // backend must not turn a finished game into an UI error.
+        // Submit leaderboard first (idempotent service). Mark completion recorded only
+        // after successful submission so a transient failure can be retried safely.
         try
         {
             var finalScores = game.Players
                 .Select(p => new PlayerScoreDto(p.Name, p.Scoresheet.FinalScore ?? 0))
                 .ToList();
-            await _analytics.TrackGameCompletedAsync(game.Mode, finalScores);
 
             var leaderboardScores = game.Mode == GameMode.VersusComputer
                 ? finalScores.Take(1).ToList()
@@ -212,25 +222,39 @@ public sealed class GameService : IGameService
             bool highScore = false;
             foreach (var player in leaderboardScores)
             {
-                if (await _leaderboardService.SubmitScoreAsync(columnCount, player.Name, player.Score))
+                if (await _leaderboardService.SubmitScoreAsync(columnCount, game.Id, player.Name, player.Score))
                     highScore = true;
             }
 
+            try { await _analytics.TrackGameCompletedAsync(game.Mode, finalScores); }
+            catch (Exception ex) { _logger.LogWarning(ex, "Could not track completion for game {GameId}.", game.Id); }
+
             if (highScore)
             {
-                var bestScore = leaderboardScores.Max(s => s.Score);
-                await _analytics.TrackHighScoreAchievedAsync(
-                    bestScore, string.Join(", ", leaderboardScores.Select(s => s.Name)));
+                try
+                {
+                    var bestScore = leaderboardScores.Max(s => s.Score);
+                    await _analytics.TrackHighScoreAchievedAsync(
+                        bestScore, string.Join(", ", leaderboardScores.Select(s => s.Name)));
+                }
+                catch (Exception ex) { _logger.LogWarning(ex, "Could not track high score for game {GameId}.", game.Id); }
             }
 
             if (game.Mode == GameMode.VersusComputer && game.Players.Count > 1)
             {
-                int human = game.Players[0].Scoresheet.FinalScore ?? 0;
-                int bot = game.Players[1].Scoresheet.FinalScore ?? 0;
-                double outcome = bot > human ? 0.2 : bot < human ? -0.2 : 0;
-                double reward = Math.Clamp((bot - human) / 120.0 + outcome, -1, 1);
-                await _experience.CompleteGameAsync(game.Id, reward);
+                try
+                {
+                    int human = game.Players[0].Scoresheet.FinalScore ?? 0;
+                    int bot = game.Players[1].Scoresheet.FinalScore ?? 0;
+                    double outcome = bot > human ? 0.2 : bot < human ? -0.2 : 0;
+                    double reward = Math.Clamp((bot - human) / 120.0 + outcome, -1, 1);
+                    await _experience.CompleteGameAsync(game.Id, reward);
+                }
+                catch (Exception ex) { _logger.LogWarning(ex, "Could not complete bot experience for game {GameId}.", game.Id); }
             }
+
+            game.MarkCompletionRecorded();
+            await _gameRepository.SaveAsync(game);
         }
         catch (Exception ex)
         {
@@ -265,10 +289,17 @@ public sealed class GameService : IGameService
             foreach (var row in ColumnValidator.GetAvailableRows(column, cells, context))
             {
                 int previewScore = game.PreviewScore(row);
-                if (column == Column.Maximum && previewScore != game.GetMaximumScore(row))
-                    continue;
-
-                moves.Add(new AvailableMoveDto(column, row, previewScore));
+                if (column == Column.Maximum)
+                {
+                    int max = game.GetMaximumScore(row);
+                    // Maximum column: write the maximum when achieved, otherwise allow 0 (scratch)
+                    // so the game cannot deadlock.
+                    moves.Add(new AvailableMoveDto(column, row, previewScore == max ? previewScore : 0));
+                }
+                else
+                {
+                    moves.Add(new AvailableMoveDto(column, row, previewScore));
+                }
             }
         }
 
@@ -309,9 +340,9 @@ public sealed class GameService : IGameService
     private static void EnsureActingPlayer(YambGame game, int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= game.Players.Count)
-            throw new GameException($"Invalid player index {playerIndex}.", ErrorCode.InvalidPlayerIndex);
+            throw new GameException($"Invalid player index {playerIndex}.", GameErrorCode.InvalidRequest);
         if (playerIndex != game.CurrentPlayerIndex)
-            throw new GameException($"It is {game.CurrentPlayer.Name}'s turn.");
+            throw new GameException($"It is {game.CurrentPlayer.Name}'s turn.", GameErrorCode.InvalidState);
     }
 
     private static GameDto ToDto(YambGame game) => new(
@@ -363,3 +394,4 @@ public sealed class GameService : IGameService
             sheet.FinalScore);
     }
 }
+

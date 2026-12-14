@@ -32,8 +32,10 @@ public static class YambInfrastructureExtensions
     {
         services.AddLogging();
         services.AddDbContextFactory<YambDbContext>(options => options.UseSqlite(connectionString));
-        services.AddScoped<IGameRepository, EfGameRepository>();
-        services.AddScoped<ILeaderboardRepository, EfLeaderboardRepository>();
+        // Also register scoped DbContext for components that still resolve it.
+        services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<YambDbContext>>().CreateDbContext());
+        services.AddSingleton<IGameRepository, EfGameRepository>();
+        services.AddSingleton<ILeaderboardRepository, EfLeaderboardRepository>();
         services.RemoveAll<IBotExperienceStore>();
         services.AddSingleton<IBotExperienceStore, JsonBotExperienceStore>();
         services.RemoveAll<IAnalyticsService>();
@@ -51,8 +53,7 @@ public static class YambInfrastructureExtensions
 
     public static async Task InitializeYambDatabaseAsync(this IServiceProvider provider)
     {
-        using var scope = provider.CreateScope();
-        var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<YambDbContext>>();
+        var factory = provider.GetRequiredService<IDbContextFactory<YambDbContext>>();
         await using var db = await factory.CreateDbContextAsync();
 
         await StampLegacyDatabaseAsync(db);
@@ -82,11 +83,38 @@ public static class YambInfrastructureExtensions
             await TableExistsAsync(connection, "LeaderboardEntries");
         if (!legacySchema) return;
 
+        // Additive upgrades for legacy/EnsureCreated databases (no migration history).
+        await EnsureColumnExistsAsync(connection, "LeaderboardEntries", "GameId", "TEXT NULL");
+        await EnsureIndexExistsAsync(connection, "LeaderboardEntries", "IX_LeaderboardEntries_GameId_Participants",
+            "\"GameId\", \"PlayerName\"");
+        await EnsureColumnExistsAsync(connection, "LeaderboardEntries", "ColumnCount", "INTEGER NOT NULL DEFAULT 7");
+        await EnsureIndexExistsAsync(connection, "LeaderboardEntries", "IX_LeaderboardEntries_ColumnCount_Score",
+            "\"ColumnCount\", \"Score\"");
+
         await db.Database.ExecuteSqlRawAsync(
             "INSERT OR IGNORE INTO \"__EFMigrationsHistory\" " +
             "(\"MigrationId\", \"ProductVersion\") VALUES ({0}, {1})",
             InitialMigrationId,
             InitialMigrationProductVersion);
+
+        // If schema already contains columns added by later migrations, mark them applied.
+        if (await ColumnExistsAsync(connection, "LeaderboardEntries", "GameId"))
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT OR IGNORE INTO \"__EFMigrationsHistory\" " +
+                "(\"MigrationId\", \"ProductVersion\") VALUES ({0}, {1})",
+                "20261210120000_AddLeaderboardGameId",
+                InitialMigrationProductVersion);
+        }
+
+        if (await ColumnExistsAsync(connection, "LeaderboardEntries", "ColumnCount"))
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT OR IGNORE INTO \"__EFMigrationsHistory\" " +
+                "(\"MigrationId\", \"ProductVersion\") VALUES ({0}, {1})",
+                "20261214153631_LeaderboardByColumnCount",
+                InitialMigrationProductVersion);
+        }
     }
 
     private static async Task<bool> TableExistsAsync(
@@ -106,5 +134,41 @@ public static class YambInfrastructureExtensions
             command.Parameters.Add(parameter);
         }
         return Convert.ToInt32(await command.ExecuteScalarAsync()) > 0;
+    }
+
+    private static async Task<bool> ColumnExistsAsync(System.Data.Common.DbConnection connection, string tableName, string columnName)
+    {
+        using var check = connection.CreateCommand();
+        check.CommandText = $"PRAGMA table_info(\"{tableName}\")";
+        await using var reader = await check.ExecuteReaderAsync();
+        while (await reader.ReadAsync())
+        {
+            if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
+    }
+
+    private static async Task EnsureColumnExistsAsync(
+        System.Data.Common.DbConnection connection,
+        string tableName,
+        string columnName,
+        string columnSqlType)
+    {
+        if (await ColumnExistsAsync(connection, tableName, columnName)) return;
+        using var alter = connection.CreateCommand();
+        alter.CommandText = $"ALTER TABLE \"{tableName}\" ADD COLUMN \"{columnName}\" {columnSqlType}";
+        await alter.ExecuteNonQueryAsync();
+    }
+
+    private static async Task EnsureIndexExistsAsync(
+        System.Data.Common.DbConnection connection,
+        string tableName,
+        string indexName,
+        string columnsSql)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = $"CREATE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" ({columnsSql})";
+        await command.ExecuteNonQueryAsync();
     }
 }

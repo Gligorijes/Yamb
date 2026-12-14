@@ -93,7 +93,7 @@ public class YambGameTests
 
         var act = () => game.Roll();
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(ErrorCode.MaxRolls);
+            .Which.Code.Should().Be(DomainErrorCode.MaxRolls);
     }
 
     [Fact]
@@ -421,16 +421,19 @@ public class YambGameTests
     }
 
     [Fact]
-    public void Maximum_RequiresHighestPossibleScore()
+    public void Maximum_AllowsMaximumOrZeroScratch()
     {
         var columns = SheetDefinitions.GetColumns(SheetVariant.Ten);
         var game = SinglePlayerGame(columns: columns);
 
-        var act = () => game.WriteScore(Column.Maximum, Row.Ones);
-        act.Should().Throw<DomainException>().WithMessage("*Maximum column*");
+        // Not the maximum (ones max is 5, dice give 1) -> allowed as 0 scratch so game never deadlocks.
+        game.WriteScore(Column.Maximum, Row.Ones);
+        game.Players[0].Scoresheet.GetCell(Column.Maximum, Row.Ones).Should().Be(0);
 
-        game.WriteScore(Column.Maximum, Row.Yamb);
-        game.Players[0].Scoresheet.GetCell(Column.Maximum, Row.Yamb).Should().Be(80);
+        // True maximum is accepted as-is.
+        var game2 = SinglePlayerGame(columns: columns);
+        game2.WriteScore(Column.Maximum, Row.Yamb);
+        game2.Players[0].Scoresheet.GetCell(Column.Maximum, Row.Yamb).Should().Be(80);
     }
 
     [Fact]
@@ -532,7 +535,7 @@ public class YambGameTests
     }
 
     [Fact]
-    public void MaximumColumn_Min_RejectsLegacyValueFive()
+    public void MaximumColumn_Min_NonMaximumBecomesZeroScratch()
     {
         var columns = SheetDefinitions.GetColumns(SheetVariant.Ten);
         var cells = columns
@@ -544,8 +547,8 @@ public class YambGameTests
             .ToList();
         var game = SinglePlayerGame(cells: cells, columns: columns, dice: new[] { 1, 1, 1, 1, 1, 6 });
 
-        var write = () => game.WriteScore(Column.Maximum, Row.Min);
+        game.WriteScore(Column.Maximum, Row.Min);
 
-        write.Should().Throw<DomainException>().WithMessage("*Maximum column*");
+        game.Players[0].Scoresheet.GetCell(Column.Maximum, Row.Min).Should().Be(0);
     }
 }

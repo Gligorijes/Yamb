@@ -136,7 +136,7 @@ public class FullGameIntegrationTests
 
         act.Should().Throw<DomainException>()
             .WithMessage("*already over*")
-            .Which.Code.Should().Be(ErrorCode.GameOver);
+            .Which.Code.Should().Be(DomainErrorCode.GameOver);
     }
 
     private static (Column Column, Row Row) FindTarget(

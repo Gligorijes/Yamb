@@ -2,33 +2,82 @@
 
 ## [Unreleased]
 - Dodata je petokolonska varijanta table, pa izbor sada pokriva sve veličine od 4 do 10 kolona.
-- Konzolni režim protiv bota sada traži dva igrača (čovek + bot) i više ne pada pri pokretanju.
-- Konzolni izbor tabele prihvata numeričke opcije bez tumačenja broja kao nepostojeće enum vrednosti.
-- DbContext se sada pravi po operaciji preko `IDbContextFactory`, umesto da živi koliko i aplikacija.
-- WPF i konzolni host sada validiraju DI scope i ne drže scoped servise u root provider-u.
+- Konzolni režim protiv bota sada traži dva igrača (čovek + bot) i više ne pada pri pokretanju; numerički izbor tabele više ne tumači broj kao nepostojeću enum vrednost.
 - U tabeli su sada klikabilna samo legalna polja; najava je i dalje dostupna posle prvog bacanja.
 - Help tekst objašnjava da varijante sa manje kolona preskaču kolone kojih nema.
-- Greške sada nose stabilne kodove, pa prevod više ne zavisi od tačnog engleskog teksta poruke.
 - Lokalna telemetrija je jasno označena kao lokalna, a ne anonimna.
-- Installer čuva kopiju sebe u instalacionom direktorijumu, pa deinstalacija radi i ako je originalni setup obrisan.
-- Rang lista je sada razdvojena po broju kolona (4–10), pa se rezultati za 7 kolona više ne mešaju sa 4 ili 10 kolona; postojeći rezultati se migriraju u grupu za 7 kolona.
-- WPF rang lista ima izbor broja kolona, a ekran posle završene partije otvara tabelu za upravo odigrani broj kolona.
-- Bot sada u svakom čvoru razmatra i „upiši sada”, a ne samo „baci ponovo”; uklonjena je i opcija „zadrži sve kockice” koja je trošila prazno bacanje.
-- Ispravljeni su obračun preostalih poteza, Max–Min potencijal jedinica, sigurnost zadržavanja kockica i keširanje plana po potezu.
-- Najava sada razmatra sve kandidate umesto fiksnog top-7 spiska i fiksnog praga.
-- Dodati su nivoi težine bota (Normal, Hard, Expert, Master) u podešavanjima i konzoli; Expert koristi egzaktne ishode na korenu i rollout simulaciju ostatka partije u okviru 500 ms budžeta, a Master proširuje budžet na 1500 ms, broj kandidata i broj rollouts.
-- Rollout politika sada vrednuje i bonuse (gornja sekcija, Max–Min), a svi kandidati u istom krugu dele isti tok kockica radi pravednijeg poređenja.
-- Bot testovi više ne koriste refleksiju za privatne metode; interni API je dostupan test projektu.
-- JSONL log više ne čita ceo fajl pri svakom upisu, već samo kada stvarno treba skratiti log.
-- Aplikacija, testovi i installer su prešli na .NET 10 LTS; CI i Stryker su ažurirani na odgovarajuće verzije.
-- Konzola sada podrazumevano koristi istu `%LOCALAPPDATA%\Yamb` bazu kao WPF; `appsettings.json` više ne nameće `yamb.db` u radnom direktorijumu.
-- Benchmarkski alat je uključen u solution, poštuje `--seed`, može da pravi izlazni direktorijum i podržava `--fixed-rollouts` za reproducibilne partije.
-- Bot self-play test koristi fiksni seed, a vremenski pragovi u rollout testovima su ublaženi radi stabilnijeg CI-ja.
-- Bot sada za poslednji potez računa tačan finalni skor umesto heurističke procene.
-- Dodat je `Yamb.Bot.Trainer` za offline self-play treniranje lokalnog iskustva bota (`bot-experience.json`).
-- Benchmark alat podržava `--audit-every` i `--audit-budget` za nezavisnu rollout procenu regret-a i analizu poteza u izgubljenim partijama.
-- `build-release.ps1` podržava opciono Authenticode potpisivanje preko `-CertificatePath` / `-CertificatePassword`; bez sertifikata artefakti ostaju nepotpisani.
+- Rang lista je razdvojena po broju kolona (4–10), sa zasebnim tabovima u WPF-u i migracijom postojećih rezultata u grupu za 7 kolona; ekran posle partije otvara tabelu za upravo odigrani broj kolona.
+- Bot sada u svakom čvoru razmatra i „upiši sada”, uklonjena je opcija „zadrži sve kockice”, ispravljeni su obračun preostalih poteza, Max–Min potencijal jedinica, sigurnost zadržavanja kockica i keširanje plana po potezu.
+- Najava razmatra sve kandidate umesto fiksnog top-7 spiska i fiksnog praga.
+- Dodati su nivoi težine bota (Normal, Hard, Expert, Master); Expert i Master koriste egzaktne ishode na korenu, full-game rollout simulator i sve kandidate za najavu, a Master ima budžet 1500 ms i više kandidata/rollouta.
+- Rollout politika vrednuje bonuse (gornja sekcija, Max–Min), a svi kandidati u istom krugu dele isti tok kockica.
+- Bot za poslednji potez računa tačan finalni skor; dodat je `BotAdvisor.AuditMove` i benchmark opcije `--audit-every` / `--audit-budget` za regret audit i analizu poteza u izgubljenim partijama.
+- Dodat je `Yamb.Bot.Benchmark` (deterministički `--seed`, `--fixed-rollouts`, izlazni direktorijum) i `Yamb.Bot.Trainer` za offline self-play treniranje lokalnog iskustva bota.
+- Konzola sada podrazumevano koristi istu `%LOCALAPPDATA%\Yamb` bazu kao WPF.
 - Lokalizacija je prebačena sa ručnog C# dictionary-ja na `.resx` resurse (`Strings.resx` i `Strings.en.resx`).
+- DI kontejneri u WPF i konzoli validiraju scope i build (`ValidateOnBuild`, `ValidateScopes`).
+- Bot self-play test koristi fiksni seed, a vremenski pragovi u rollout testovima su ublaženi.
+
+
+## [1.2.3] - 2026-12-07
+- Uklonjen slajder za FPS animacija; animacije uvek rade glatko na maksimalnoj brzini.
+
+## [1.2.2] - 2026-12-04
+- Instalater je redizajniran u tamnu temu sa zaglavljem inspirisanim igrom: pet kockica, naziv "Yamb", opis "Balkanska igra kockicama" i verzija na jednom mestu.
+- Pre instalacije sada se bira jezik instalatera (srpski ili engleski).
+- Dodat je jasan izbor instalacionog foldera sa dugmetom "Promeni...", precica na Desktopu i opcija da se Yamb odmah pokrene posle instalacije.
+- Status instalacije i uklanjanja se sada prikazuje unutar prozora, umesto u odvojenim porukama.
+- Dugme "Zatvori" sada ispravno zatvara instalater; `Esc` radi isto, a `Enter` pokrece instalaciju.
+- Uklanjanje vise ne prikazuje dodatnu poruku o uspehu jer je rezultat vidljiv u prozoru.
+- Dodat je updater u aplikaciji (bez sopstvenog servera): pozadinska provera GitHub izdanja i dugme "Ažuriraj" pored verzije kada postoji nova verzija.
+- Dodat je LAN multiplayer MVP (dva računara na istoj mreži): domaćin kreira partiju, gost se pridružuje preko IP:port adrese, potezi se sinhronizuju preko hosta.
+
+## [1.2.1] - 2026-12-04
+- Kockice sada imaju kraće i kontrolisanije bacanje: kratak pad, blago rasipanje i tumbanje, mali odskok i suptilan 3D gradijent na površini.
+- Dodati su tihi, umirujući zvučni efekti za bacanje, zadržavanje kockice, upis rezultata, Jamb, pobedu i poraz; zvuk se može isključiti u podešavanjima.
+- Dodata je `tools/bump-version.ps1` komanda koja jednim potezom menja verziju u oba projekta, `app.manifest`-u, `BuildInfo` fallback-u, testovima, E2E skripti, `build-release.ps1`, README-u, release dokumentaciji i CHANGELOG-u.
+- Release workflow sada proverava verziju i u installer projektu, `app.manifest`-u i `BuildInfo` fallback-u, ne samo u WPF projektu.
+- `build` broj u objavljenim installerima sada dolazi iz GitHub Actions run broja umesto da uvek bude `1`.
+- `build-release.ps1` podržava potpisivanje sertifikatom iz Windows store-a preko `YAMB_SIGNING_THUMBPRINT` i proverava da je potpis validan posle potpisivanja.
+- Dodata je `tools/check-signing.ps1` skripta za pregled dostupnih code-signing sertifikata i proveru potpisa artifacts fajlova.
+- Uključeni su .NET analizeri i build tretira upozorenja kao greške (NuGet audit upozorenja ostaju upozorenja).
+- Verzije NuGet paketa su centralizovane u `Directory.Packages.props`, a Dependabot prati NuGet i GitHub Actions.
+- Dodat je CodeQL workflow za C# bezbednosnu analizu na svaki push na `main`, pull request i nedeljno.
+- Instalater sada podržava `--silent` bez eksplicitne putanje (instalira u podrazumevani per-user folder) i upisuje `QuietUninstallString` za tiho uklanjanje.
+- Dodata je `tools/new-winget-manifest.ps1` skripta i `docs/WINGET.md` uputstvo za objavljivanje na winget.
+- README sada ima „Install“ sekciju sa SmartScreen uputstvom, a `docs/UPGRADE_CHECKLIST.md` pokriva ručne provere nadogradnje i čistog Windowsa.
+- Ažurirani su NuGet paketi i GitHub Actions preko Dependabota: Microsoft.Extensions `11.0.0`, test stack i SQLitePCLRaw `3.0.5`.
+
+## [1.2.0] - 2026-12-03
+- Aplikacija je prebačena sa .NET 8 (čija je LTS podrška istekla 10. novembra 2026) na **.NET 10 LTS**; svi projekti, testovi, instalater i CI sada ciljaju `net10.0` / `net10.0-windows`.
+- Microsoft.Extensions i EF Core paketi su podignuti na `10.0.15`, a SDK je pinovan kroz `global.json`.
+- Release workflow je sada tag-driven: svaki tag oblika `v<major>.<minor>.<patch>` sam pravi izdanje, proverava da se verzija poklapa sa projektom i kači samo `YambSetup.exe`. Ručno pokretanje prima tag kao ulaz.
+- Workflow odbija da menja zamrznuti `v1.0.0` release i nikada ne kači prenosivi `Yamb.exe`.
+- Tag `v1.1.0` je pomeren na commit sa kojeg je installer za to izdanje stvarno napravljen.
+- Dodata je `docs/RELEASE.md` sa procedurom izdanja i uputstvom za potpisivanje (PFX ili Azure Trusted Signing).
+- Ispravljeno je da release workflow ispravno pronađe `dotnet` na CI runneru kada je `DOTNET_ROOT` postavljen.
+- E2E fullscreen provera više ne zahteva ćelije veće od 40 px na malim rezolucijama; provera čitljivosti se izvodi na desktopima od 1600×900 i većim.
+
+## [1.1.0] - 2026-12-03
+- Verzija je podignuta na `1.1.0` i prikazuje se u „Pomoć → O aplikaciji”; novo izdanje nosi samo `YambSetup.exe`, dok `v1.0.0` ostaje netaknut.
+- Redizajniran je WPF interfejs: novi shell sa levom navigacionom trakom, ujednačena zaglavlja i kartice na svim ekranima, osveženi meni, podešavanja, pomoć, rezultati, sačuvane partije i ekran partije, uz očuvane tokove i UIA identifikatore.
+- Ispravljeno je da se sadržaj menija sekao preko navigacione trake, kao i da je skrovita traka u celom ekranu i dalje ostavljala prazan prostor.
+- Uklonjene su dekorativne pilule i prateći tekst iz menija i zaglavlja partije; navigaciona traka sada ostaje vidljiva u celom ekranu, a sadržaj se širi sa prozorom.
+- Dodata je kartica „Podrška razvoju” u podešavanjima sa dugmetom ka Ko-fi stranici; donacije su opcione i ne utiču na sadržaj igre.
+- README sada opisuje kako se može podržati razvoj projekta.
+- Ikone su preimenovane u `assets/icons` radi dosledne strukture projekta.
+- Ažurirani su EF Core i SQLitePCLRaw paketi na zakrpljene verzije (`8.0.34`, odnosno `2.1.14`) zbog CVE-2025-6965.
+- Neočekivane greške se sada upisuju u `%LOCALAPPDATA%\Yamb\logs\crash.log` i prikazuju u dijalogu sa detaljima koji se mogu kopirati; ništa se ne šalje automatski.
+- Samo jedna igra može da radi po direktorijumu podataka: pokretanje druge kopije fokusira već otvoren prozor. E2E i snimci koriste izdvojeni direktorijum, pa ne smetaju pokrenutoj igri.
+- Dodata je Per-MonitorV2 svest o DPI-ju, tako da interfejs ostaje oštar na monitorima sa različitim skaliranjem.
+- Dodata je opcija „Smanji animacije” u podešavanjima; kada je uključena, animacije se preskaču i odmah se prikazuje konačno stanje.
+- Dodata je opciona provera ažuriranja u Pomoći, putem javnog GitHub Releases API-ja; provera se pokreće samo na zahtev i ne šalje podatke igre.
+- Telemetrija se sada skraćuje u serijama umesto prepisivanja cele datoteke posle svakog događaja.
+- Instaler sada ostavlja kopiju sebe u instalacionom direktorijumu, pa uninstall radi i kada se preuzeti `YambSetup.exe` obriše; veličina uninstall unosa se računa od stvarnih fajlova.
+- `build-release.ps1` ima opciono potpisivanje koda ako je sertifikat dostupan; bez njega build ostaje nepoptisan i SmartScreen može upozoriti pri prvom pokretanju.
+- Workflow za izdanje objavljuje `v1.1.0` sa samo `YambSetup.exe` assetom; prethodni `v1.0.0` release, tag, naslov, napomene i datum ostaju nepromenjeni.
+- Dodati su WPF unit testovi za čiste pomoćne klase, uz zadržan prag pokrivenosti; konzolni front end je označen kao nasleđeni developerski alat.
+- Snimci u `docs/screenshots` regenerisani su sa novim podešavanjima, uključujući karticu podrške.
 
 ## [1.0.0] - 2026-11-30
 - Sprečeno je da poslednji potez ostane bez legalnog polja: zadržavanje kockica se odbija kada bi zaključalo jedino otvorenu Ručnu kolonu, a stari snimci se oporavljaju otpuštanjem zadržanih kockica na trećem bacanju — u domenu, WPF interfejsu i konzolnom/WPF botu.

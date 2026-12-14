@@ -4,5 +4,6 @@ public enum GameMode
 {
     SinglePlayer,
     TwoPlayer,
-    VersusComputer
+    VersusComputer,
+    Lan
 }

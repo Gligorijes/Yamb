@@ -2,10 +2,10 @@ namespace Yamb.Domain.Exceptions;
 
 public class DomainException : Exception
 {
-    public DomainException(string message, string? code = null) : base(message)
+    public DomainErrorCode Code { get; }
+
+    public DomainException(string message, DomainErrorCode code = DomainErrorCode.Unknown) : base(message)
     {
         Code = code;
     }
-
-    public string? Code { get; }
 }

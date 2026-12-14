@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -14,6 +15,8 @@ namespace Yamb.Presentation.Wpf;
 
 public partial class MainWindow : Window
 {
+    private const string KofiUrl = "https://ko-fi.com/gligorijes";
+
     private readonly IGameService _gameService;
     private readonly ILeaderboardService _leaderboardService;
     private readonly IBotAdvisor _botAdvisor;
@@ -22,6 +25,7 @@ public partial class MainWindow : Window
     private bool _isFullscreen;
     private string _breadcrumbKey = "L.Nav.Menu";
     private WindowState _previousState = WindowState.Normal;
+    private string? _updateReleaseUrl;
 
     public MainWindow(
         IGameService gameService,
@@ -50,6 +54,7 @@ public partial class MainWindow : Window
         BreadcrumbText.Text = Localization.Text(_breadcrumbKey);
         FullscreenButton.ToolTip = Localization.Text(
             _isFullscreen ? "L.Main.ExitFullscreen" : "L.Main.Fullscreen");
+        RefreshUpdateButtonText();
     }
 
     private async void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -58,6 +63,7 @@ public partial class MainWindow : Window
         if (_started) return;
         _started = true;
         await ShowMenuAsync();
+        _ = CheckForUpdatesInBackgroundAsync();
     }
 
     private async Task ShowMenuAsync()
@@ -87,13 +93,167 @@ public partial class MainWindow : Window
     {
         _breadcrumbKey = breadcrumbKey;
         BreadcrumbText.Text = Localization.Text(breadcrumbKey);
+        SetActiveNav(breadcrumbKey);
         PageHost.Content = view;
         UiAnimations.SlideIn(view);
     }
 
+    private void SetActiveNav(string breadcrumbKey)
+    {
+        Button? active = breadcrumbKey switch
+        {
+            "L.Nav.Menu" => NavHome,
+            "L.Nav.NewGame" => NavNewGame,
+            "L.Nav.SavedGames" => NavSaved,
+            "L.Nav.Leaderboard" => NavLeaderboard,
+            "L.Nav.Settings" => NavSettings,
+            "L.Nav.Help" => NavHelp,
+            _ => null
+        };
+
+        foreach (var button in new[] { NavHome, NavNewGame, NavSaved, NavLeaderboard, NavSettings, NavHelp })
+            button.Tag = ReferenceEquals(button, active) ? "active" : null;
+    }
+
+    private void OnNavHomeClick(object sender, RoutedEventArgs e) => GoMenu();
+
+    private void OnNavNewGameClick(object sender, RoutedEventArgs e) => OnNewGameRequested();
+
+    private void OnNavSavedClick(object sender, RoutedEventArgs e) => OnResumeRequested();
+
+    private void OnNavLeaderboardClick(object sender, RoutedEventArgs e) => OnLeaderboardRequested();
+
+    private void OnNavSettingsClick(object sender, RoutedEventArgs e) => OnSettingsRequested();
+
+    private void OnNavHelpClick(object sender, RoutedEventArgs e) => OnHelpRequested();
+
+    private void OnNavSupportClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(KofiUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(
+                this,
+                Localization.Format("L.Settings.SupportOpenError", KofiUrl),
+                Localization.Text("L.Settings.SupportOpenErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private async Task CheckForUpdatesInBackgroundAsync()
+    {
+        try
+        {
+            // Show a cached result immediately so the button appears even offline.
+            if (!string.IsNullOrWhiteSpace(WpfSettings.LatestAvailableVersion)
+                && UpdateChecker.IsNewer(WpfSettings.LatestAvailableVersion, BuildInfo.Version))
+            {
+                _updateReleaseUrl = WpfSettings.LatestReleaseUrl;
+                ShowUpdateAvailable(WpfSettings.LatestAvailableVersion);
+            }
+
+            var lastCheck = WpfSettings.LastUpdateCheckUtc;
+            if (lastCheck.HasValue && DateTime.UtcNow - lastCheck.Value < TimeSpan.FromHours(6))
+                return;
+
+            var result = await UpdateChecker.CheckAsync();
+            WpfSettings.LastUpdateCheckUtc = DateTime.UtcNow;
+
+            if (result.Status == UpdateCheckStatus.Available && !string.IsNullOrWhiteSpace(result.LatestVersion))
+            {
+                string? bestUrl = result.ReleaseUrl ?? result.DownloadUrl;
+                WpfSettings.LatestAvailableVersion = result.LatestVersion;
+                WpfSettings.LatestReleaseUrl = bestUrl;
+                WpfSettings.Save();
+                _updateReleaseUrl = bestUrl;
+                ShowUpdateAvailable(result.LatestVersion);
+                return;
+            }
+
+            if (result.Status == UpdateCheckStatus.UpToDate)
+            {
+                WpfSettings.LatestAvailableVersion = null;
+                WpfSettings.LatestReleaseUrl = null;
+                WpfSettings.Save();
+                HideUpdateButton();
+            }
+            // On failure keep cached state (might just be offline).
+        }
+        catch
+        {
+            // Update check is optional and must never affect app startup.
+        }
+    }
+
+    private void HideUpdateButton()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Invoke(HideUpdateButton);
+            return;
+        }
+
+        UpdateButton.Visibility = Visibility.Collapsed;
+        UpdateButton.ToolTip = null;
+        UpdateButtonText.Text = Localization.Text("L.Update.Button");
+    }
+
+    private void ShowUpdateAvailable(string latestVersion)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.Invoke(() => ShowUpdateAvailable(latestVersion));
+            return;
+        }
+
+        UpdateButton.Visibility = Visibility.Visible;
+        UpdateButton.ToolTip = Localization.Format("L.Update.AvailableTooltip", latestVersion);
+        UpdateButtonText.Text = Localization.Format("L.Update.ButtonWithVersion", latestVersion);
+    }
+
+    private void RefreshUpdateButtonText()
+    {
+        if (UpdateButton.Visibility != Visibility.Visible) return;
+        string version = WpfSettings.LatestAvailableVersion ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(version))
+        {
+            UpdateButtonText.Text = Localization.Text("L.Update.Button");
+            UpdateButton.ToolTip = Localization.Text("L.Update.Button");
+            return;
+        }
+
+        UpdateButton.ToolTip = Localization.Format("L.Update.AvailableTooltip", version);
+        UpdateButtonText.Text = Localization.Format("L.Update.ButtonWithVersion", version);
+    }
+
+    private void OnUpdateButtonClick(object sender, RoutedEventArgs e)
+    {
+        string url = _updateReleaseUrl
+            ?? WpfSettings.LatestReleaseUrl
+            ?? "https://github.com/Gligorijes/Yamb-C-/releases/latest";
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(
+                this,
+                Localization.Format("L.Help.UpdateError", url),
+                Localization.Text("L.Help.UpdateErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
     private void OnNewGameRequested()
     {
-        Navigate(new NewGameView(OnGameStartRequested, GoMenu), "L.Nav.NewGame");
+        Navigate(new NewGameView(_gameService, OnGameStartRequested, OnLanGameReady, GoMenu), "L.Nav.NewGame");
     }
 
     private async void OnGameStartRequested(StartGameCommand command)
@@ -101,12 +261,17 @@ public partial class MainWindow : Window
         try
         {
             var game = await _gameService.StartGameAsync(command);
-            ShowGame(game.Id);
+            ShowGame(_gameService, game.Id, localPlayerIndex: -1, lanSession: null);
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+    }
+
+    private void OnLanGameReady(IGameService service, Guid gameId, int localPlayerIndex, Lan.LanSession session)
+    {
+        ShowGame(service, gameId, localPlayerIndex, session);
     }
 
     private async void OnResumeRequested()
@@ -132,8 +297,13 @@ public partial class MainWindow : Window
 
     private void ShowGame(Guid gameId)
     {
+        ShowGame(_gameService, gameId, localPlayerIndex: -1, lanSession: null);
+    }
+
+    private void ShowGame(IGameService service, Guid gameId, int localPlayerIndex, Lan.LanSession? lanSession)
+    {
         Navigate(
-            new GameView(_gameService, _botAdvisor, _rules, gameId, GoMenu, OnGameCompleted, () => ShowHelp(1)),
+            new GameView(service, _botAdvisor, _rules, gameId, localPlayerIndex, lanSession, GoMenu, OnGameCompleted, () => ShowHelp(1)),
             "L.Nav.Game");
     }
 

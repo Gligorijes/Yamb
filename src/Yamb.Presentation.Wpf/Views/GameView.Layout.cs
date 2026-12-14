@@ -25,6 +25,7 @@ public partial class GameView : UserControl
         {
             GameMode.VersusComputer => L("L.Game.Bot"),
             GameMode.TwoPlayer => L("L.Game.TwoPlayer"),
+            GameMode.Lan => L("L.Game.Lan"),
             _ => L("L.Game.SinglePlayer")
         };
         _columns = game.Columns;
@@ -48,7 +49,7 @@ public partial class GameView : UserControl
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(460) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(360) });
 
         var sheet = BuildSheetCard(0);
         var sheetHost = BuildSheetHost(sheet, SingleSheetWidth, SheetNaturalHeight);
@@ -250,7 +251,7 @@ public partial class GameView : UserControl
             Background = _sheetFrameBrush,
             BorderBrush = _borderBrush,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(11),
+            CornerRadius = new CornerRadius(14),
             Padding = new Thickness(4),
             Child = sheetGrid
         };
@@ -280,7 +281,7 @@ public partial class GameView : UserControl
         var resultStrip = new Border
         {
             Background = _sumBandBrush,
-            CornerRadius = new CornerRadius(12),
+            CornerRadius = new CornerRadius(16),
             Padding = new Thickness(14, 7, 14, 7),
             Margin = new Thickness(0, 10, 0, 0),
             Child = footer
@@ -557,7 +558,7 @@ public partial class GameView : UserControl
         Background = _panelGradientBrush,
         BorderBrush = _borderBrush,
         BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(18),
+        CornerRadius = new CornerRadius(22),
         Padding = padding,
         Effect = _cardShadow,
         Child = content,

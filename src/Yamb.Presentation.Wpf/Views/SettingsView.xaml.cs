@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -11,6 +12,8 @@ namespace Yamb.Presentation.Wpf.Views;
 
 public partial class SettingsView : UserControl
 {
+    private const string KofiUrl = "https://ko-fi.com/gligorijes";
+
     private readonly Action _onBack;
     private readonly Effect _dieShadow;
     private readonly Thickness _dieMargin = new(4);
@@ -517,12 +520,13 @@ public partial class SettingsView : UserControl
         BotHardRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Hard;
         BotExpertRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Expert;
         BotMasterRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Master;
+        ReduceMotionCheck.IsChecked = WpfSettings.ReduceMotion;
+        SoundCheck.IsChecked = WpfSettings.SoundEnabled;
         DiceFiveRadio.IsChecked = WpfSettings.DiceCount == 5;
         DiceSixRadio.IsChecked = WpfSettings.DiceCount == 6;
         SizeSlider.Value = WpfSettings.DieSize;
         SizeText.Text = $"{(int)WpfSettings.DieSize} px";
-        AnimationFpsSlider.Value = WpfSettings.AnimationFps;
-        AnimationFpsText.Text = $"{WpfSettings.AnimationFps} fps";
+
     }
 
     private void SaveSettings()
@@ -598,6 +602,26 @@ public partial class SettingsView : UserControl
         SaveSettings();
     }
 
+    private void OnReduceMotionChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        WpfSettings.ReduceMotion = ReduceMotionCheck.IsChecked == true;
+        SaveSettings();
+    }
+
+    private void OnSoundChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        WpfSettings.SoundEnabled = SoundCheck.IsChecked == true;
+        SaveSettings();
+        if (!WpfSettings.SoundEnabled) return;
+
+        GameSounds.Preload();
+        GameSounds.Play(GameSound.Score);
+    }
+
     private void OnDiceCountChanged(object sender, RoutedEventArgs e)
     {
         if (!_loaded) return;
@@ -617,14 +641,6 @@ public partial class SettingsView : UserControl
         RenderPreview();
     }
 
-    private void OnAnimationFpsChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
-    {
-        if (!_loaded) return;
-
-        WpfSettings.AnimationFps = (int)Math.Round(e.NewValue);
-        if (AnimationFpsText is not null) AnimationFpsText.Text = $"{WpfSettings.AnimationFps} fps";
-        SaveSettings();
-    }
 
     private void RenderPreview()
     {
@@ -686,6 +702,23 @@ public partial class SettingsView : UserControl
                 Window.GetWindow(this),
                 Localization.Format("L.Settings.SaveError", WpfSettings.LastError ?? ""),
                 Localization.Text("L.Settings.SaveErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private void OnSupportClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(KofiUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.Settings.SupportOpenError", KofiUrl),
+                Localization.Text("L.Settings.SupportOpenErrorTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }

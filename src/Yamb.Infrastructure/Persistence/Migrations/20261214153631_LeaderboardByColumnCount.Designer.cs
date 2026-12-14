@@ -32,6 +32,9 @@ namespace Yamb.Infrastructure.Persistence.Migrations
                     b.Property<int>("ColumnCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<Guid?>("GameId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Participants")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -45,6 +48,11 @@ namespace Yamb.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ColumnCount", "Score")
                         .IsDescending(false, true);
+
+                    b.HasIndex("GameId", "Participants");
+
+                    b.HasIndex("Score")
+                        .IsDescending();
 
                     b.ToTable("LeaderboardEntries");
                 });

@@ -6,14 +6,17 @@ A modern Windows implementation of the Balkan dice game **Yamb**, built with .NE
 
 ![Yamb game view](docs/screenshots/06-game-light.png)
 
-The application icon is a five-pip die on a dark rounded tile; sources are kept in `ikonice(folder za sad)` and packaged from `src/Yamb.Presentation.Wpf/Assets`.
+The application icon is a five-pip die on a dark rounded tile; sources are kept in `assets/icons` and packaged from `src/Yamb.Presentation.Wpf/Assets`.
 
 ## Features
 
 - Single-player, local two-player and play-against-bot games with expected-value dice holding, stop/roll comparison, announcement decisions, maximum-column targeting, upper-section bonus planning and Max–Min optimization.
 - Bot opponent with four difficulty levels (Normal, Hard, Expert, Master). Expert and Master use exact dice outcomes, a full-game rollout simulator and all legal announcement candidates; Master allows a larger rollout budget (1500 ms) and more candidates. Normal and Hard use progressively cheaper turn search.
 - Persistent local bot experience is coarsely generalized across similar positions and capped so learned bias cannot override a clearly better move.
-- Smooth high-refresh-rate animations with a configurable 24–999 FPS slider, reduced roll dead time and fewer redundant UI rebuilds.
+- Smooth high-refresh-rate animations with an optional reduced-motion mode, reduced roll dead time and fewer redundant UI rebuilds.
+- Weighty dice throws with tumble, bounce and landing impact, plus optional synthesised sound cues for rolls, holds, scores, Jamb and game over.
+- Per-monitor DPI awareness, so the UI stays sharp when moved between displays with different scaling.
+- Local crash log with a copyable diagnostic report; optional read-only update check under Help, using the public GitHub release feed.
 - 4 to 10 score columns, with 5 or 6 dice.
 - Live score totals with an option to hide them until the game ends.
 - Manual announcement confirmation right after the first roll of a turn.
@@ -24,6 +27,27 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 - Keyboard shortcuts, F1 help and searchable rules.
 - Pips, numbers and Roman-numeral dice faces.
 - Special celebration for a handwritten Jamb in the Hand column.
+- Optional Ko-fi support card in Settings for anyone who wants to help fund development.
+
+## Install
+
+Download `YambSetup.exe` from the [latest release](https://github.com/Gligorijes/Yamb-C-/releases/latest) and run it. The installer is per-user and needs no administrator rights; it installs to `%LOCALAPPDATA%\Programs\Yamb` by default and creates a Start Menu shortcut.
+
+1. Run `YambSetup.exe`.
+2. Keep the default folder or choose another one.
+3. Launch Yamb from the Start Menu.
+
+The current installer is not code-signed yet, so Windows SmartScreen may show **Windows protected your PC**. If you downloaded the file from this repository's Releases page, choose **More info -> Run anyway**. Saved games and settings live in `%LOCALAPPDATA%\Yamb` and are preserved across upgrades and uninstalls.
+
+Windows 10 or newer is required; the .NET runtime is bundled, so nothing else needs to be installed.
+
+## Support the project
+
+Yamb is developed in the open and stays free. If you enjoy the game and want to support further development, you can buy the developer a coffee:
+
+[![Support on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/gligorijes)
+
+The same option is available in the app inside **Settings**, in the support card. Donations are always optional and never unlock or lock any game content.
 
 ## Screenshots
 
@@ -43,6 +67,10 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 | --- | --- |
 | ![Bot mode](docs/screenshots/12-bot-mode.png) | ![Bot game](docs/screenshots/13-bot-game.png) |
 
+| Settings — support card |
+| --- |
+| ![Support card](docs/screenshots/14-settings-support.png) |
+
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -61,9 +89,9 @@ The solution follows a Clean Architecture layout:
 - `Yamb.Domain` - game rules, scoring and domain model.
 - `Yamb.Application` - use cases, DTOs and service interfaces.
 - `Yamb.Infrastructure` - SQLite persistence with EF Core.
-- `Yamb.Presentation` - console front end.
-- `Yamb.Presentation.Wpf` - WPF desktop application.
-- `tests` - domain, application and infrastructure tests.
+- `Yamb.Presentation` - legacy console front end for developers; it shares the domain and bot logic, but does not have WPF feature parity.
+- `Yamb.Presentation.Wpf` - WPF desktop application (the supported front end).
+- `tests` - domain, application, infrastructure and WPF helper tests.
 
 ## Requirements
 
@@ -77,11 +105,13 @@ dotnet build YambGame.sln -c Release
 dotnet run --project src/Yamb.Presentation.Wpf/Yamb.Presentation.Wpf.csproj -c Release
 ```
 
-The console front end is available too:
+The console front end is a legacy developer tool for exercising rules and bot decisions; it is not the supported game UI:
 
 ```powershell
 dotnet run --project src/Yamb.Presentation/Yamb.Presentation.csproj -c Release
 ```
+
+Builds treat warnings as errors and run the .NET analyzers. NuGet versions are pinned centrally in `Directory.Packages.props`.
 
 ## Tests
 
@@ -96,7 +126,7 @@ dotnet test YambGame.sln -c Release --collect:"XPlat Code Coverage;Format=cobert
 powershell -ExecutionPolicy Bypass -File tools/check-coverage.ps1
 ```
 
-CI runs the same build, test and coverage gate on `windows-latest`. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold.
+CI runs the same build, test and coverage gate on `windows-latest`. The line gate covers the domain, application and infrastructure layers; the WPF and console front ends are excluded because the WPF UI is validated by the UI Automation E2E suite. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold. Dependabot keeps NuGet and GitHub Actions current, and CodeQL scans the C# code on every push to `main`.
 
 ## Development tools
 
@@ -108,7 +138,7 @@ powershell -ExecutionPolicy Bypass -File tools/wpf-screenshots.ps1
 ```
 
 - `wpf-e2e-test.ps1` drives the real WPF app through UI Automation and checks the main flows. It runs against an isolated temporary data directory via `YAMB_DATA_DIR`, so your real saved games are never touched. Set `YAMB_E2E_CLEANUP=0` to keep the temporary data for debugging.
-- `wpf-screenshots.ps1` regenerates the images in `docs/screenshots`, also restoring local data afterwards.
+- `wpf-screenshots.ps1` regenerates the images in `docs/screenshots` against an isolated temporary data directory (`YAMB_DATA_DIR`), leaving your real saved games untouched.
 - `wpf-visual-check.ps1` captures diagnostic screenshots and colour metrics for theme checks.
 - `check-coverage.ps1` aggregates all Cobertura reports and fails below the configured line-coverage threshold.
 - `Yamb.Bot.Benchmark` (part of the solution) plays headless bot-vs-bot matches:
@@ -134,32 +164,27 @@ Saved games, settings, the leaderboard and best-effort local telemetry (`analyti
 %LOCALAPPDATA%\Yamb
 ```
 
-Telemetry stays on the machine and never leaves it. It is not anonymous: the analytics log can contain player names entered during the game. The database and local settings are intentionally excluded from the repository.
+Telemetry stays on the machine and never leaves it. It is not anonymous: the analytics log can contain player names entered during the game. The database and local settings are intentionally excluded from the repository. Unhandled errors are appended to `%LOCALAPPDATA%\Yamb\logs\crash.log`; only one running game per data directory is allowed, and a second launch focuses the existing window.
 
 ## Release build
 
-A release consists of two self-contained artifacts for Windows x64:
+The build script produces two self-contained Windows x64 artifacts locally:
 
-- `Yamb.exe` — a single portable file; no .NET runtime and no extra files are required.
-- `YambSetup.exe` — a real installer that embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
+- `Yamb.exe` — a portable file; no .NET runtime and no extra files are required.
+- `YambSetup.exe` — the published installer. It embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
 
 Build both with:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.2.3
 ```
 
 Artifacts and their SHA-256 hashes are printed at the end and written to `artifacts/release`. Use `-SkipTests` only when re-publishing an already verified build.
 
-To Authenticode-sign both artifacts, pass a PFX certificate (requires `signtool.exe` from the Windows SDK):
+The release workflow is tag-driven: pushing a tag such as `v1.2.3` builds and attaches **only `YambSetup.exe`**. The frozen `v1.0.0` release stays exactly as it was, and no portable executable is uploaded to new releases. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.0.0 `
-  -CertificatePath C:\secure\yamb.pfx -CertificatePassword $env:YAMB_CERT_PASSWORD
-```
-
-The standalone `Yamb.exe` is signed before the installer embeds it, so the installed copy is signed as well. Without `-CertificatePath`, artifacts are built unsigned.
+Code signing is optional: set `YAMB_SIGNING_PFX` and `YAMB_SIGNING_PASSWORD`, or `YAMB_SIGNING_THUMBPRINT` for a certificate already installed in the Windows store (plus optional `YAMB_TIMESTAMP_URL` / `SIGNTOOL_PATH`). In CI, use the `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` secrets, or Azure Trusted Signing. Without a certificate the build stays unsigned and Windows SmartScreen may warn on first run. Use `tools/check-signing.ps1` to list available certificates and verify the produced executables.
 
 ## Versioning
 
-The version shown under **Help > About** comes from assembly metadata and is `1.0.0` for this release. Build history is documented in [CHANGELOG.md](CHANGELOG.md).
+The version shown under **Help > About** comes from assembly metadata and is `1.2.3` for this release. Patch releases (`1.2.1`, `1.2.2`) are used for fixes and small changes; minor releases (`1.3.0`) are reserved for larger feature sets. Bump every reference with `tools/bump-version.ps1`, then follow [docs/RELEASE.md](docs/RELEASE.md). Build history is documented in [CHANGELOG.md](CHANGELOG.md).

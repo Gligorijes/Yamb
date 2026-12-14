@@ -15,14 +15,6 @@ public partial class MenuView : UserControl
     {
         InitializeComponent();
 
-        DiceChipText.Text = Localization.Format("L.Menu.DiceCount", WpfSettings.DiceCount);
-        var theme = ThemeManager.Info(WpfSettings.Theme);
-        ThemeChipText.Text = Localization.Format(
-            "L.Menu.ThemeChip",
-            Localization.Text(theme.NameKey));
-        ScoringChipText.Text = Localization.Text(
-            WpfSettings.AutoCalculate ? "L.Menu.AutoOn" : "L.Menu.AutoOff");
-
         ResumeButton.IsEnabled = hasSavedGame;
         ResumeSubtitle.Text = Localization.Text(
             hasSavedGame ? "L.Menu.ResumeSubtitle" : "L.Menu.NoSaved");

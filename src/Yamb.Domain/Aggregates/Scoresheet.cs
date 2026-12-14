@@ -44,9 +44,7 @@ public sealed class Scoresheet
     public void WriteScore(Column column, Row row, int score)
     {
         if (IsCellFilled(column, row))
-            throw new DomainException(
-                $"Cell [{column}][{row}] is already filled.",
-                ErrorCode.CellAlreadyFilled);
+            throw new DomainException($"Cell [{column}][{row}] is already filled.");
 
         _cells[column][row] = _cells[column][row].Fill(score);
         _domainEvents.Add(new CellFilledEvent(column, row, score, DateTime.UtcNow));

@@ -165,5 +165,7 @@ internal sealed class NullLeaderboardService : ILeaderboardService
 
     public Task<bool> SubmitScoreAsync(int columnCount, string participants, int score) => Task.FromResult(true);
 
+    public Task<bool> SubmitScoreAsync(int columnCount, Guid gameId, string participants, int score) => Task.FromResult(true);
+
     public Task ClearScoresAsync(int columnCount) => Task.CompletedTask;
 }

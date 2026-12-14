@@ -2,6 +2,7 @@ using Yamb.Application.DTOs;
 using Yamb.Application.Interfaces;
 using Yamb.Application.Models;
 using Yamb.Domain.Aggregates;
+using Yamb.Domain.Enums;
 using Yamb.Domain.Events;
 
 namespace Yamb.Application.Tests;
@@ -48,8 +49,10 @@ internal sealed class FakeDomainEventPublisher : IDomainEventPublisher
 internal sealed class FakeLeaderboardRepository : ILeaderboardRepository
 {
     private readonly List<LeaderboardEntry> _entries = new();
+    private readonly HashSet<string> _submittedKeys = new();
 
     public IReadOnlyList<LeaderboardEntry> Entries => _entries.OrderByDescending(e => e.Score).ToList();
+    public int SubmitCalls { get; private set; }
 
     public IReadOnlyList<LeaderboardEntry> EntriesFor(int columnCount) =>
         _entries
@@ -89,6 +92,49 @@ internal sealed class FakeLeaderboardRepository : ILeaderboardRepository
     public Task ClearAsync(int columnCount)
     {
         _entries.RemoveAll(e => e.ColumnCount == columnCount);
+        _submittedKeys.RemoveWhere(key => key.Contains($"|{columnCount}|", StringComparison.Ordinal));
+        return Task.CompletedTask;
+    }
+
+    public async Task<bool> SubmitScoreAsync(
+        Guid? gameId,
+        int columnCount,
+        string participants,
+        int score,
+        int maxEntries)
+    {
+        SubmitCalls++;
+        string trimmed = participants.Trim();
+        string key = gameId.HasValue && gameId.Value != Guid.Empty
+            ? gameId.Value + "|" + columnCount + "|" + trimmed
+            : Guid.NewGuid().ToString("N");
+        if (gameId.HasValue && gameId.Value != Guid.Empty && !_submittedKeys.Add(key))
+            return false;
+        if (!await QualifiesAsync(columnCount, score, maxEntries)) return false;
+        _entries.Add(new LeaderboardEntry(Guid.NewGuid(), columnCount, trimmed, score, DateTime.UtcNow));
+        await TrimToAsync(columnCount, maxEntries);
+        return true;
+    }
+}
+
+internal sealed class ThrowingAnalytics : IAnalyticsService
+{
+    public bool ThrowOnTrackColumnUsage { get; set; } = true;
+    public bool ThrowOnTrackGameStarted { get; set; }
+    public int ColumnUsageCalls { get; private set; }
+
+    public Task TrackGameStartedAsync(GameMode mode)
+    {
+        if (ThrowOnTrackGameStarted) throw new InvalidOperationException("analytics boom");
+        return Task.CompletedTask;
+    }
+
+    public Task TrackGameCompletedAsync(GameMode mode, IReadOnlyList<PlayerScoreDto> finalScores) => Task.CompletedTask;
+    public Task TrackHighScoreAchievedAsync(int score, string playerName) => Task.CompletedTask;
+    public Task TrackColumnUsageAsync(Column column, Row row, int score)
+    {
+        ColumnUsageCalls++;
+        if (ThrowOnTrackColumnUsage) throw new InvalidOperationException("analytics boom");
         return Task.CompletedTask;
     }
 }

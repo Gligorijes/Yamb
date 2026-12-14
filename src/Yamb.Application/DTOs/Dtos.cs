@@ -96,4 +96,7 @@ public record StartGameCommand(
     GameMode Mode,
     IReadOnlyList<string> PlayerNames,
     SheetVariant Variant = SheetVariant.Seven,
-    int DiceCount = 6);
+    int DiceCount = 6,
+    bool LanHost = false,
+    string? LanAddress = null,
+    int? LanPort = null);

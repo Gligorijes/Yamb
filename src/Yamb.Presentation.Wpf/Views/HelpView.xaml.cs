@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace Yamb.Presentation.Wpf.Views;
 
@@ -10,6 +12,7 @@ public partial class HelpView : UserControl
     private readonly List<Button> _tabs = new();
     private int _page;
     private string _query = "";
+    private string? _releaseUrl;
 
     public HelpView(Action onBack, int initialPage = 0)
     {
@@ -88,6 +91,63 @@ public partial class HelpView : UserControl
         int page = _page + 1;
         if (page >= HelpText.Pages.Count) page = 0;
         ShowPage(page);
+    }
+
+    private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        OpenUpdateButton.Visibility = Visibility.Collapsed;
+        UpdateStatusText.Visibility = Visibility.Visible;
+        UpdateStatusText.Foreground = (Brush)FindResource("MutedTextBrush");
+        UpdateStatusText.Text = Localization.Text("L.Help.CheckingUpdates");
+
+        var result = new UpdateCheckResult(UpdateCheckStatus.Failed, null, null, null, null);
+        try
+        {
+            result = await UpdateChecker.CheckAsync();
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+        }
+
+        switch (result.Status)
+        {
+            case UpdateCheckStatus.Available:
+                UpdateStatusText.Foreground = (Brush)FindResource("AccentBrush");
+                UpdateStatusText.Text = Localization.Format("L.Help.UpdateAvailable", result.LatestVersion ?? "");
+                _releaseUrl = result.DownloadUrl ?? result.ReleaseUrl;
+                OpenUpdateButton.Visibility = string.IsNullOrWhiteSpace(_releaseUrl)
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+                break;
+            case UpdateCheckStatus.UpToDate:
+                UpdateStatusText.Text = Localization.Text("L.Help.UpdateUpToDate");
+                break;
+            default:
+                UpdateStatusText.Foreground = (Brush)FindResource("DangerBrush");
+                UpdateStatusText.Text = Localization.Text("L.Help.UpdateFailed");
+                break;
+        }
+    }
+
+    private void OnOpenUpdateClick(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_releaseUrl)) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(_releaseUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.Help.UpdateError", _releaseUrl),
+                Localization.Text("L.Help.UpdateErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
     }
 
     private void OnBackClick(object sender, RoutedEventArgs e)

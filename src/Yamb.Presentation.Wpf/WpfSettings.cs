@@ -19,9 +19,6 @@ public enum AppLanguage
 
 public static class WpfSettings
 {
-    public const int MinAnimationFps = 24;
-    public const int MaxAnimationFps = 999;
-    public const int DefaultAnimationFps = 165;
     public const string DataDirectoryEnvironmentVariable = "YAMB_DATA_DIR";
 
     public static string DataDirectory
@@ -55,13 +52,18 @@ public static class WpfSettings
 
     public static BotDifficulty BotDifficulty { get; set; } = BotDifficulty.Hard;
 
-    private static int _animationFps = DefaultAnimationFps;
+    public static bool ReduceMotion { get; set; }
 
-    public static int AnimationFps
-    {
-        get => _animationFps;
-        set => _animationFps = Math.Clamp(value, MinAnimationFps, MaxAnimationFps);
-    }
+    public static bool SoundEnabled { get; set; } = true;
+
+    // Animations always run at max smoothness; kept for settings compatibility.
+    public static int AnimationFps { get; set; } = 120;
+
+    public static DateTime? LastUpdateCheckUtc { get; set; }
+
+    public static string? LatestAvailableVersion { get; set; }
+
+    public static string? LatestReleaseUrl { get; set; }
 
     public static string? LastError { get; private set; }
 
@@ -88,7 +90,12 @@ public static class WpfSettings
             BotDifficulty = Enum.TryParse<BotDifficulty>(data.BotDifficulty, ignoreCase: true, out var botDifficulty)
                 ? botDifficulty
                 : BotDifficulty.Hard;
-            AnimationFps = data.AnimationFps ?? DefaultAnimationFps;
+            ReduceMotion = data.ReduceMotion ?? false;
+            SoundEnabled = data.SoundEnabled ?? true;
+            AnimationFps = 120;
+            LastUpdateCheckUtc = data.LastUpdateCheckUtc;
+            LatestAvailableVersion = string.IsNullOrWhiteSpace(data.LatestAvailableVersion) ? null : data.LatestAvailableVersion;
+            LatestReleaseUrl = string.IsNullOrWhiteSpace(data.LatestReleaseUrl) ? null : data.LatestReleaseUrl;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
@@ -115,7 +122,12 @@ public static class WpfSettings
                 Language = Language.ToString(),
                 AutoCalculate = AutoCalculate,
                 BotDifficulty = BotDifficulty.ToString(),
-                AnimationFps = AnimationFps
+                ReduceMotion = ReduceMotion,
+                SoundEnabled = SoundEnabled,
+                AnimationFps = 120,
+                LastUpdateCheckUtc = LastUpdateCheckUtc,
+                LatestAvailableVersion = LatestAvailableVersion,
+                LatestReleaseUrl = LatestReleaseUrl
             };
 
             tempPath = FilePath + ".tmp";
@@ -146,7 +158,12 @@ public static class WpfSettings
         Language = AppLanguage.Serbian;
         AutoCalculate = true;
         BotDifficulty = BotDifficulty.Hard;
-        AnimationFps = DefaultAnimationFps;
+        ReduceMotion = false;
+        SoundEnabled = true;
+        AnimationFps = 120;
+        LastUpdateCheckUtc = null;
+        LatestAvailableVersion = null;
+        LatestReleaseUrl = null;
     }
 
     private sealed class SettingsData
@@ -167,6 +184,16 @@ public static class WpfSettings
 
         public string BotDifficulty { get; set; } = "Hard";
 
+        public bool? ReduceMotion { get; set; }
+
+        public bool? SoundEnabled { get; set; }
+
         public int? AnimationFps { get; set; }
+
+        public DateTime? LastUpdateCheckUtc { get; set; }
+
+        public string? LatestAvailableVersion { get; set; }
+
+        public string? LatestReleaseUrl { get; set; }
     }
 }

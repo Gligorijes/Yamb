@@ -18,6 +18,30 @@
   <data name="L.App.StartErrorTitle" xml:space="preserve">
     <value>Yamb failed to start</value>
   </data>
+  <data name="L.Crash.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="L.Crash.Copied" xml:space="preserve">
+    <value>Details copied.</value>
+  </data>
+  <data name="L.Crash.Copy" xml:space="preserve">
+    <value>Copy details</value>
+  </data>
+  <data name="L.Crash.CopyError" xml:space="preserve">
+    <value>Copy failed. Select the text manually.</value>
+  </data>
+  <data name="L.Crash.Eyebrow" xml:space="preserve">
+    <value>UNEXPECTED ERROR</value>
+  </data>
+  <data name="L.Crash.Heading" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="L.Crash.Message" xml:space="preserve">
+    <value>The details were saved to a local log and can be copied below. Nothing is sent anywhere automatically.</value>
+  </data>
+  <data name="L.Crash.Title" xml:space="preserve">
+    <value>Yamb – error report</value>
+  </data>
   <data name="L.Error.AlreadyAnnounced" xml:space="preserve">
     <value>A row has already been announced this turn.</value>
   </data>
@@ -45,7 +69,7 @@
   <data name="L.Error.Generic" xml:space="preserve">
     <value>An unexpected error occurred.</value>
   </data>
-  <data name="L.Error.HandHoldBlocked" xml:space="preserve">
+  <data name="L.Error.HoldWouldBlockHand" xml:space="preserve">
     <value>Cannot hold this die: the Hand column would become unavailable and no other move would remain.</value>
   </data>
   <data name="L.Error.HoldsAfterFinal" xml:space="preserve">
@@ -58,7 +82,7 @@
     <value>Maximum three rolls per turn. Write a score first.</value>
   </data>
   <data name="L.Error.MaximumColumn" xml:space="preserve">
-    <value>The Maximum column requires the highest possible score for the selected row.</value>
+    <value>The Maximum column requires the highest possible score for the selected row, or 0 when that maximum is not possible.</value>
   </data>
   <data name="L.Error.NameEmpty" xml:space="preserve">
     <value>Player names cannot be empty.</value>
@@ -248,6 +272,12 @@
   <data name="L.Game.HoldTooltip" xml:space="preserve">
     <value>Held - click to release</value>
   </data>
+  <data name="L.Game.Lan" xml:space="preserve">
+    <value>LAN game</value>
+  </data>
+  <data name="L.Game.LanDisconnected" xml:space="preserve">
+    <value>LAN connection lost.</value>
+  </data>
   <data name="L.Game.Menu" xml:space="preserve">
     <value>Menu</value>
   </data>
@@ -386,6 +416,9 @@
   <data name="L.Game.TwoPlayer" xml:space="preserve">
     <value>two player game</value>
   </data>
+  <data name="L.Game.WaitingOpponent" xml:space="preserve">
+    <value>Waiting for the other player's move...</value>
+  </data>
   <data name="L.Game.Winner" xml:space="preserve">
     <value>{0} wins!</value>
   </data>
@@ -438,6 +471,12 @@ Bonus 3 - the sum of Straight, Three of a kind, Full house,
 
 Each section's result is written in its Sum row, and the sum
 of all columns for that section in the YAMB column.</value>
+  </data>
+  <data name="L.Help.CheckUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="L.Help.CheckingUpdates" xml:space="preserve">
+    <value>Checking for the latest version...</value>
   </data>
   <data name="L.Help.Columns" xml:space="preserve">
     <value>Columns</value>
@@ -550,6 +589,9 @@ In a two-player game, the player with the higher total wins.</value>
   <data name="L.Help.NoResults" xml:space="preserve">
     <value>No results for that search.</value>
   </data>
+  <data name="L.Help.OpenUpdate" xml:space="preserve">
+    <value>Open download</value>
+  </data>
   <data name="L.Help.Previous" xml:space="preserve">
     <value>&lt; Previous</value>
   </data>
@@ -583,6 +625,21 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   </data>
   <data name="L.Help.Title" xml:space="preserve">
     <value>Rules and gameplay</value>
+  </data>
+  <data name="L.Help.UpdateAvailable" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="L.Help.UpdateError" xml:space="preserve">
+    <value>The link could not be opened in your browser: {0}</value>
+  </data>
+  <data name="L.Help.UpdateErrorTitle" xml:space="preserve">
+    <value>Link could not be opened</value>
+  </data>
+  <data name="L.Help.UpdateFailed" xml:space="preserve">
+    <value>The check failed. Check your internet connection.</value>
+  </data>
+  <data name="L.Help.UpdateUpToDate" xml:space="preserve">
+    <value>You have the latest version.</value>
   </data>
   <data name="L.Help.VersionLabel" xml:space="preserve">
     <value>APP VERSION</value>
@@ -719,14 +776,23 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   <data name="L.Nav.Menu" xml:space="preserve">
     <value>Menu</value>
   </data>
+  <data name="L.Nav.MoreSection" xml:space="preserve">
+    <value>MORE</value>
+  </data>
   <data name="L.Nav.NewGame" xml:space="preserve">
     <value>New game</value>
+  </data>
+  <data name="L.Nav.PlaySection" xml:space="preserve">
+    <value>PLAY</value>
   </data>
   <data name="L.Nav.SavedGames" xml:space="preserve">
     <value>Saved games</value>
   </data>
   <data name="L.Nav.Settings" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="L.Nav.Support" xml:space="preserve">
+    <value>Support the project</value>
   </data>
   <data name="L.New.Back" xml:space="preserve">
     <value>Back</value>
@@ -760,6 +826,81 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   </data>
   <data name="L.New.Eyebrow" xml:space="preserve">
     <value>NEW GAME</value>
+  </data>
+  <data name="L.New.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="L.New.LanAddress" xml:space="preserve">
+    <value>Host address (IP:port)</value>
+  </data>
+  <data name="L.New.LanBadAddress" xml:space="preserve">
+    <value>Enter host address as IP:port.</value>
+  </data>
+  <data name="L.New.LanBadPin" xml:space="preserve">
+    <value>Invalid PIN.</value>
+  </data>
+  <data name="L.New.LanBadge" xml:space="preserve">
+    <value>2P</value>
+  </data>
+  <data name="L.New.LanCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="L.New.LanConnected" xml:space="preserve">
+    <value>Connected. Starting...</value>
+  </data>
+  <data name="L.New.LanConnecting" xml:space="preserve">
+    <value>Connecting to {0}...</value>
+  </data>
+  <data name="L.New.LanCopied" xml:space="preserve">
+    <value>Copied: {0}</value>
+  </data>
+  <data name="L.New.LanCopyAddress" xml:space="preserve">
+    <value>Copy address</value>
+  </data>
+  <data name="L.New.LanErrorTitle" xml:space="preserve">
+    <value>LAN error</value>
+  </data>
+  <data name="L.New.LanHint" xml:space="preserve">
+    <value>Host creates the game and waits. The other player enters the host IP address (e.g. 192.168.1.5:7777). PIN and guest approval are optional but recommended.</value>
+  </data>
+  <data name="L.New.LanHost" xml:space="preserve">
+    <value>Host (create)</value>
+  </data>
+  <data name="L.New.LanHostStart" xml:space="preserve">
+    <value>Create LAN game</value>
+  </data>
+  <data name="L.New.LanJoin" xml:space="preserve">
+    <value>Join</value>
+  </data>
+  <data name="L.New.LanJoinRequestBody" xml:space="preserve">
+    <value>Player '{0}' wants to join the game. Accept?</value>
+  </data>
+  <data name="L.New.LanJoinRequestTitle" xml:space="preserve">
+    <value>LAN request</value>
+  </data>
+  <data name="L.New.LanJoinStart" xml:space="preserve">
+    <value>Join game</value>
+  </data>
+  <data name="L.New.LanPin" xml:space="preserve">
+    <value>PIN (optional)</value>
+  </data>
+  <data name="L.New.LanPinHint" xml:space="preserve">
+    <value>If you set a PIN, the guest must enter the same PIN. PIN is not encrypted (LAN MVP).</value>
+  </data>
+  <data name="L.New.LanRejected" xml:space="preserve">
+    <value>Host rejected the connection.</value>
+  </data>
+  <data name="L.New.LanRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="L.New.LanSubtitle" xml:space="preserve">
+    <value>Two computers on the same network</value>
+  </data>
+  <data name="L.New.LanWaiting" xml:space="preserve">
+    <value>Waiting for another player... Your address: {0}</value>
+  </data>
+  <data name="L.New.LanYourName" xml:space="preserve">
+    <value>Your name</value>
   </data>
   <data name="L.New.Next" xml:space="preserve">
     <value>Next</value>
@@ -878,6 +1019,9 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   <data name="L.SavedGames.Meta" xml:space="preserve">
     <value>{0} columns · {1} dice</value>
   </data>
+  <data name="L.SavedGames.Mode.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
   <data name="L.SavedGames.Progress" xml:space="preserve">
     <value>{0}/{1} cells filled</value>
   </data>
@@ -892,9 +1036,6 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   </data>
   <data name="L.SavedGames.Turn" xml:space="preserve">
     <value>Turn: {0}</value>
-  </data>
-  <data name="L.Settings.AnimationFps" xml:space="preserve">
-    <value>ANIMATION FPS</value>
   </data>
   <data name="L.Settings.AnimationFpsHint" xml:space="preserve">
     <value>Frames per second for all animations (24-999).</value>
@@ -1016,6 +1157,12 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   <data name="L.Settings.Preview" xml:space="preserve">
     <value>Preview of the dice.</value>
   </data>
+  <data name="L.Settings.ReduceMotion" xml:space="preserve">
+    <value>REDUCED MOTION</value>
+  </data>
+  <data name="L.Settings.ReduceMotionOption" xml:space="preserve">
+    <value>Turn animations off and show the final state immediately.</value>
+  </data>
   <data name="L.Settings.Reset" xml:space="preserve">
     <value>Reset to defaults</value>
   </data>
@@ -1040,11 +1187,35 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   <data name="L.Settings.Size" xml:space="preserve">
     <value>DICE SIZE</value>
   </data>
+  <data name="L.Settings.Sound" xml:space="preserve">
+    <value>SOUND</value>
+  </data>
+  <data name="L.Settings.SoundOption" xml:space="preserve">
+    <value>Play dice, score and game-over sounds.</value>
+  </data>
   <data name="L.Settings.StraightInfo" xml:space="preserve">
     <value>Straight: 66 points from the first roll, 56 from the second, 46 from the third.</value>
   </data>
   <data name="L.Settings.Subtitle" xml:space="preserve">
     <value>Choose the dice, look, language and scoring behavior</value>
+  </data>
+  <data name="L.Settings.SupportButton" xml:space="preserve">
+    <value>Support on Ko-fi</value>
+  </data>
+  <data name="L.Settings.SupportEyebrow" xml:space="preserve">
+    <value>SUPPORT THE DEVELOPMENT</value>
+  </data>
+  <data name="L.Settings.SupportOpenError" xml:space="preserve">
+    <value>The link could not be opened in your browser. Visit it manually: {0}</value>
+  </data>
+  <data name="L.Settings.SupportOpenErrorTitle" xml:space="preserve">
+    <value>Link could not be opened</value>
+  </data>
+  <data name="L.Settings.SupportText" xml:space="preserve">
+    <value>If you enjoy the game, you can support its development on Ko-fi. Every donation helps bring new features and improvements. Thank you!</value>
+  </data>
+  <data name="L.Settings.SupportTitle" xml:space="preserve">
+    <value>Yamb grows with you</value>
   </data>
   <data name="L.Settings.Theme" xml:space="preserve">
     <value>THEME</value>
@@ -1096,5 +1267,14 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   </data>
   <data name="L.Settings.Title" xml:space="preserve">
     <value>Customize the game</value>
+  </data>
+  <data name="L.Update.AvailableTooltip" xml:space="preserve">
+    <value>Version {0} is available. Click to open the download page.</value>
+  </data>
+  <data name="L.Update.Button" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="L.Update.ButtonWithVersion" xml:space="preserve">
+    <value>Update v{0}</value>
   </data>
 </root>

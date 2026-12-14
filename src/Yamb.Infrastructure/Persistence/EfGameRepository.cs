@@ -42,15 +42,15 @@ public sealed class EfGameRepository : IGameRepository
         catch (Exception ex) when (ex is JsonException or DomainException or ArgumentException or InvalidOperationException)
         {
             _logger.LogWarning(ex, "Saved game {GameId} could not be restored.", id);
-            throw new GameException("This saved game is damaged and cannot be loaded.", ex, ErrorCode.DamagedGame);
+            throw new GameException("This saved game is damaged and cannot be loaded.", ex);
         }
     }
 
     public async Task SaveAsync(YambGame game)
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         var json = JsonSerializer.Serialize(game.ToSnapshot());
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
         var entity = await db.SavedGames.FirstOrDefaultAsync(g => g.Id == game.Id);
         if (entity is null)
         {

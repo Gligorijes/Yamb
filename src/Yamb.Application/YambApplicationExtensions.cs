@@ -11,8 +11,9 @@ public static class YambApplicationExtensions
     public static IServiceCollection AddYambApplication(this IServiceCollection services)
     {
         services.AddSingleton(GameRuleset.Default);
-        services.AddScoped<IGameService, GameService>();
-        services.AddScoped<ILeaderboardService, LeaderboardService>();
+        // Singleton: thread-safe (internal gate) and safe to share across UI/LAN/bot.
+        services.AddSingleton<IGameService, GameService>();
+        services.AddSingleton<ILeaderboardService, LeaderboardService>();
         services.AddSingleton<IBotAdvisor, BotAdvisor>();
         // Infrastructure explicitly replaces this with the JSON-backed store.
         services.TryAddSingleton<IBotExperienceStore, NullBotExperienceStore>();

@@ -18,6 +18,30 @@
   <data name="L.App.StartErrorTitle" xml:space="preserve">
     <value>Yamb nije mogao da se pokrene</value>
   </data>
+  <data name="L.Crash.Close" xml:space="preserve">
+    <value>Zatvori</value>
+  </data>
+  <data name="L.Crash.Copied" xml:space="preserve">
+    <value>Detalji su kopirani.</value>
+  </data>
+  <data name="L.Crash.Copy" xml:space="preserve">
+    <value>Kopiraj detalje</value>
+  </data>
+  <data name="L.Crash.CopyError" xml:space="preserve">
+    <value>Kopiranje nije uspelo. Označite tekst ručno.</value>
+  </data>
+  <data name="L.Crash.Eyebrow" xml:space="preserve">
+    <value>NEOČEKIVANA GREŠKA</value>
+  </data>
+  <data name="L.Crash.Heading" xml:space="preserve">
+    <value>Nešto je pošlo naopako</value>
+  </data>
+  <data name="L.Crash.Message" xml:space="preserve">
+    <value>Detalji su sačuvani u lokalni log i možete ih kopirati ispod. Podaci se nigde ne šalju automatski.</value>
+  </data>
+  <data name="L.Crash.Title" xml:space="preserve">
+    <value>Yamb – izveštaj o grešci</value>
+  </data>
   <data name="L.Error.AlreadyAnnounced" xml:space="preserve">
     <value>U ovom potezu je već postavljena najava.</value>
   </data>
@@ -45,8 +69,8 @@
   <data name="L.Error.Generic" xml:space="preserve">
     <value>Došlo je do neočekivane greške.</value>
   </data>
-  <data name="L.Error.HandHoldBlocked" xml:space="preserve">
-    <value>Ne možete da zadržite ovu kockicu: kolona Ručno bi ostala nedostupna i ne bi bilo drugog poteza.</value>
+  <data name="L.Error.HoldWouldBlockHand" xml:space="preserve">
+    <value>Ne možete zadržati ovu kockicu: kolona Ruka bi postala nedostupna i ne bi ostao nijedan potez.</value>
   </data>
   <data name="L.Error.HoldsAfterFinal" xml:space="preserve">
     <value>Zadržane kockice se ne mogu menjati posle trećeg bacanja.</value>
@@ -58,7 +82,7 @@
     <value>Najviše tri bacanja u potezu. Prvo upišite rezultat.</value>
   </data>
   <data name="L.Error.MaximumColumn" xml:space="preserve">
-    <value>Maksimalna kolona zahteva najveći mogući rezultat za izabrani red.</value>
+    <value>Maksimalna kolona: upišite najveći mogući rezultat, ili 0 ako maksimum nije moguć.</value>
   </data>
   <data name="L.Error.NameEmpty" xml:space="preserve">
     <value>Ime igrača ne može biti prazno.</value>
@@ -248,6 +272,12 @@
   <data name="L.Game.HoldTooltip" xml:space="preserve">
     <value>Držite - kliknite da otpustite</value>
   </data>
+  <data name="L.Game.Lan" xml:space="preserve">
+    <value>lan partija</value>
+  </data>
+  <data name="L.Game.LanDisconnected" xml:space="preserve">
+    <value>LAN veza je prekinuta.</value>
+  </data>
   <data name="L.Game.Menu" xml:space="preserve">
     <value>Meni</value>
   </data>
@@ -386,6 +416,9 @@
   <data name="L.Game.TwoPlayer" xml:space="preserve">
     <value>igra za 2 igrača</value>
   </data>
+  <data name="L.Game.WaitingOpponent" xml:space="preserve">
+    <value>Čeka se potez drugog igrača...</value>
+  </data>
   <data name="L.Game.Winner" xml:space="preserve">
     <value>{0} pobeđuje!</value>
   </data>
@@ -438,6 +471,12 @@ Bonus 3 - zbir Kente, Trilinga, Fula, Pokera i Jamba
 
 Rezultat svake sekcije upisuje se u red Suma, a zbir svih
 kolona za tu sekciju u kolonu YAMB.</value>
+  </data>
+  <data name="L.Help.CheckUpdates" xml:space="preserve">
+    <value>Proveri ažuriranja</value>
+  </data>
+  <data name="L.Help.CheckingUpdates" xml:space="preserve">
+    <value>Proveravam najnoviju verziju...</value>
   </data>
   <data name="L.Help.Columns" xml:space="preserve">
     <value>Kolone</value>
@@ -545,6 +584,9 @@ rezultatom.</value>
   <data name="L.Help.NoResults" xml:space="preserve">
     <value>Nema rezultata za uneti pojam.</value>
   </data>
+  <data name="L.Help.OpenUpdate" xml:space="preserve">
+    <value>Otvori preuzimanje</value>
+  </data>
   <data name="L.Help.Previous" xml:space="preserve">
     <value>&lt; Prethodno</value>
   </data>
@@ -578,6 +620,21 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   </data>
   <data name="L.Help.Title" xml:space="preserve">
     <value>Pravila i tok igre</value>
+  </data>
+  <data name="L.Help.UpdateAvailable" xml:space="preserve">
+    <value>Dostupna je verzija {0}.</value>
+  </data>
+  <data name="L.Help.UpdateError" xml:space="preserve">
+    <value>Nije moguće otvoriti link u pregledaču: {0}</value>
+  </data>
+  <data name="L.Help.UpdateErrorTitle" xml:space="preserve">
+    <value>Link nije otvoren</value>
+  </data>
+  <data name="L.Help.UpdateFailed" xml:space="preserve">
+    <value>Provera nije uspela. Proverite internet vezu.</value>
+  </data>
+  <data name="L.Help.UpdateUpToDate" xml:space="preserve">
+    <value>Imate najnoviju verziju.</value>
   </data>
   <data name="L.Help.VersionLabel" xml:space="preserve">
     <value>VERZIJA APLIKACIJE</value>
@@ -714,14 +771,23 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   <data name="L.Nav.Menu" xml:space="preserve">
     <value>Meni</value>
   </data>
+  <data name="L.Nav.MoreSection" xml:space="preserve">
+    <value>VIŠE</value>
+  </data>
   <data name="L.Nav.NewGame" xml:space="preserve">
     <value>Nova partija</value>
+  </data>
+  <data name="L.Nav.PlaySection" xml:space="preserve">
+    <value>IGRA</value>
   </data>
   <data name="L.Nav.SavedGames" xml:space="preserve">
     <value>Sačuvane partije</value>
   </data>
   <data name="L.Nav.Settings" xml:space="preserve">
     <value>Podešavanja</value>
+  </data>
+  <data name="L.Nav.Support" xml:space="preserve">
+    <value>Podrži projekat</value>
   </data>
   <data name="L.New.Back" xml:space="preserve">
     <value>Nazad</value>
@@ -755,6 +821,81 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   </data>
   <data name="L.New.Eyebrow" xml:space="preserve">
     <value>NOVA PARTIJA</value>
+  </data>
+  <data name="L.New.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="L.New.LanAddress" xml:space="preserve">
+    <value>Adresa domaćina (IP:port)</value>
+  </data>
+  <data name="L.New.LanBadAddress" xml:space="preserve">
+    <value>Unesite adresu domaćina u obliku IP:port.</value>
+  </data>
+  <data name="L.New.LanBadPin" xml:space="preserve">
+    <value>Pogrešan PIN.</value>
+  </data>
+  <data name="L.New.LanBadge" xml:space="preserve">
+    <value>2P</value>
+  </data>
+  <data name="L.New.LanCancel" xml:space="preserve">
+    <value>Otkaži</value>
+  </data>
+  <data name="L.New.LanConnected" xml:space="preserve">
+    <value>Povezano. Partija kreće...</value>
+  </data>
+  <data name="L.New.LanConnecting" xml:space="preserve">
+    <value>Povezivanje na {0}...</value>
+  </data>
+  <data name="L.New.LanCopied" xml:space="preserve">
+    <value>Kopirano: {0}</value>
+  </data>
+  <data name="L.New.LanCopyAddress" xml:space="preserve">
+    <value>Kopiraj adresu</value>
+  </data>
+  <data name="L.New.LanErrorTitle" xml:space="preserve">
+    <value>LAN greška</value>
+  </data>
+  <data name="L.New.LanHint" xml:space="preserve">
+    <value>Domaćin kreira partiju i sačeka. Drugi igrač upiše IP adresu domaćina (npr. 192.168.1.5:7777). PIN i prihvatanje gosta su opciona, ali preporučena zaštita.</value>
+  </data>
+  <data name="L.New.LanHost" xml:space="preserve">
+    <value>Domaćin (kreiraj)</value>
+  </data>
+  <data name="L.New.LanHostStart" xml:space="preserve">
+    <value>Kreiraj LAN partiju</value>
+  </data>
+  <data name="L.New.LanJoin" xml:space="preserve">
+    <value>Pridruži se</value>
+  </data>
+  <data name="L.New.LanJoinRequestBody" xml:space="preserve">
+    <value>Igrač '{0}' želi da se pridruži partiji. Prihvatiti?</value>
+  </data>
+  <data name="L.New.LanJoinRequestTitle" xml:space="preserve">
+    <value>LAN zahtev</value>
+  </data>
+  <data name="L.New.LanJoinStart" xml:space="preserve">
+    <value>Pridruži se partiji</value>
+  </data>
+  <data name="L.New.LanPin" xml:space="preserve">
+    <value>PIN (opciono)</value>
+  </data>
+  <data name="L.New.LanPinHint" xml:space="preserve">
+    <value>Ako postavite PIN, gost mora da unese isti PIN. PIN se ne šifruje (LAN MVP).</value>
+  </data>
+  <data name="L.New.LanRejected" xml:space="preserve">
+    <value>Domaćin je odbio povezivanje.</value>
+  </data>
+  <data name="L.New.LanRole" xml:space="preserve">
+    <value>Uloga</value>
+  </data>
+  <data name="L.New.LanSubtitle" xml:space="preserve">
+    <value>Dva računara na istoj mreži</value>
+  </data>
+  <data name="L.New.LanWaiting" xml:space="preserve">
+    <value>Čekam drugog igrača... Vaša adresa: {0}</value>
+  </data>
+  <data name="L.New.LanYourName" xml:space="preserve">
+    <value>Vaše ime</value>
   </data>
   <data name="L.New.Next" xml:space="preserve">
     <value>Dalje</value>
@@ -873,6 +1014,9 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   <data name="L.SavedGames.Meta" xml:space="preserve">
     <value>{0} kolona · {1} kockica</value>
   </data>
+  <data name="L.SavedGames.Mode.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
   <data name="L.SavedGames.Progress" xml:space="preserve">
     <value>Popunjeno {0}/{1} polja</value>
   </data>
@@ -887,9 +1031,6 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   </data>
   <data name="L.SavedGames.Turn" xml:space="preserve">
     <value>Na potezu: {0}</value>
-  </data>
-  <data name="L.Settings.AnimationFps" xml:space="preserve">
-    <value>BRZINA ANIMACIJA (FPS)</value>
   </data>
   <data name="L.Settings.AnimationFpsHint" xml:space="preserve">
     <value>Broj frejmova u sekundi za sve animacije (24–999).</value>
@@ -1011,6 +1152,12 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   <data name="L.Settings.Preview" xml:space="preserve">
     <value>Primer prikaza kockica.</value>
   </data>
+  <data name="L.Settings.ReduceMotion" xml:space="preserve">
+    <value>SMANJI ANIMACIJE</value>
+  </data>
+  <data name="L.Settings.ReduceMotionOption" xml:space="preserve">
+    <value>Isključi animacije i odmah prikaži konačno stanje.</value>
+  </data>
   <data name="L.Settings.Reset" xml:space="preserve">
     <value>Vrati podrazumevano</value>
   </data>
@@ -1035,11 +1182,35 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   <data name="L.Settings.Size" xml:space="preserve">
     <value>VELIČINA KOCKICA</value>
   </data>
+  <data name="L.Settings.Sound" xml:space="preserve">
+    <value>ZVUK</value>
+  </data>
+  <data name="L.Settings.SoundOption" xml:space="preserve">
+    <value>Puštaj zvuk kockica, upisa i kraja partije.</value>
+  </data>
   <data name="L.Settings.StraightInfo" xml:space="preserve">
     <value>Kenta: iz 1. bacanja 66 poena, iz 2. bacanja 56 poena, iz 3. bacanja 46 poena.</value>
   </data>
   <data name="L.Settings.Subtitle" xml:space="preserve">
     <value>Izaberite kockice, izgled, jezik i način računanja</value>
+  </data>
+  <data name="L.Settings.SupportButton" xml:space="preserve">
+    <value>Podrži na Ko-fi</value>
+  </data>
+  <data name="L.Settings.SupportEyebrow" xml:space="preserve">
+    <value>PODRŠKA RAZVOJU</value>
+  </data>
+  <data name="L.Settings.SupportOpenError" xml:space="preserve">
+    <value>Nije moguće otvoriti link u pregledaču. Posetite ga ručno: {0}</value>
+  </data>
+  <data name="L.Settings.SupportOpenErrorTitle" xml:space="preserve">
+    <value>Link nije otvoren</value>
+  </data>
+  <data name="L.Settings.SupportText" xml:space="preserve">
+    <value>Ako uživate u igri, možete podržati njen razvoj na Ko-fi. Svaka donacija pomaže da stignu nove funkcije i poboljšanja. Hvala!</value>
+  </data>
+  <data name="L.Settings.SupportTitle" xml:space="preserve">
+    <value>Yamb raste uz vas</value>
   </data>
   <data name="L.Settings.Theme" xml:space="preserve">
     <value>TEMA</value>
@@ -1091,5 +1262,14 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   </data>
   <data name="L.Settings.Title" xml:space="preserve">
     <value>Prilagodite igru</value>
+  </data>
+  <data name="L.Update.AvailableTooltip" xml:space="preserve">
+    <value>Nova verzija {0} je dostupna. Klikni da otvoriš preuzimanje.</value>
+  </data>
+  <data name="L.Update.Button" xml:space="preserve">
+    <value>Ažuriraj</value>
+  </data>
+  <data name="L.Update.ButtonWithVersion" xml:space="preserve">
+    <value>Ažuriraj v{0}</value>
   </data>
 </root>

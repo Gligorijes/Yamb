@@ -49,8 +49,7 @@ public static class Native {
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $repoRoot 'src\Yamb.Presentation.Wpf\bin\Release\net10.0-windows\Yamb.Presentation.Wpf.exe'
-$dataDir = Join-Path $env:LOCALAPPDATA 'Yamb'
-$backup = Join-Path $env:TEMP ("yamb-screenshot-backup-" + [Guid]::NewGuid().ToString('N'))
+$dataDir = Join-Path $env:TEMP ("yamb-screenshot-data-" + [Guid]::NewGuid().ToString('N'))
 $shotDir = Join-Path $repoRoot 'docs\screenshots'
 $graphicsKey = 'HKCU:\Software\Microsoft\Avalon.Graphics'
 $hwAccelName = 'DISABLEHWACCELERATION'
@@ -184,10 +183,11 @@ function Stop-Game($mainEl) {
     Start-Sleep -Milliseconds 700
 }
 
-if (Test-Path $backup) { Remove-Item -Recurse -Force $backup }
-if (Test-Path $dataDir) { Move-Item -LiteralPath $dataDir -Destination $backup }
+$previousDataDirEnv = $env:YAMB_DATA_DIR
 if (Test-Path $shotDir) { Remove-Item -Recurse -Force $shotDir }
 New-Item -ItemType Directory -Path $shotDir -Force | Out-Null
+New-Item -ItemType Directory -Path $dataDir -Force | Out-Null
+$env:YAMB_DATA_DIR = $dataDir
 
 New-ItemProperty -Path $graphicsKey -Name $hwAccelName -PropertyType DWord -Value 1 -Force | Out-Null
 $p = Start-Process -FilePath $exe -PassThru
@@ -220,6 +220,15 @@ try {
     Select-El $light
     Start-Sleep -Milliseconds 900
     Capture $main '05-settings-light.png'
+    $settingsScroll = Wait-El { Find-ById $mainEl 'SettingsScroll' }
+    if ($settingsScroll) {
+        $scrollPattern = $settingsScroll.GetCurrentPattern([System.Windows.Automation.ScrollPattern]::Pattern)
+        $scrollPattern.SetScrollPercent(-1, 100)
+        Start-Sleep -Milliseconds 450
+        Capture $main '14-settings-support.png'
+        $scrollPattern.SetScrollPercent(-1, 0)
+        Start-Sleep -Milliseconds 300
+    }
     Invoke-ById $mainEl 'SettingsBack'
     if (-not (Wait-El { Find-ById $mainEl 'MenuNewGame' })) { throw 'menu did not return after light theme' }
     Capture $main '03-menu-light.png'
@@ -289,7 +298,7 @@ try {
     if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
     Start-Sleep -Milliseconds 500
     if (Test-Path $dataDir) { Remove-Item -Recurse -Force $dataDir -ErrorAction SilentlyContinue }
-    if (Test-Path $backup) { Move-Item -LiteralPath $backup -Destination $dataDir }
+    $env:YAMB_DATA_DIR = $previousDataDirEnv
     if ($hadHwAccelProperty) {
         New-ItemProperty -Path $graphicsKey -Name $hwAccelName -PropertyType DWord -Value $oldHwAccelValue -Force | Out-Null
     } else {

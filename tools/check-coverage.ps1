@@ -18,6 +18,8 @@ if ($reports.Count -eq 0) {
 
 # One source line can appear in several reports. Count it as covered if any
 # test project exercised it, and ignore generated/migration scaffolding.
+# Front ends are intentionally outside the line gate: WPF is driven by the
+# UI Automation E2E suite, and generated XAML code would swamp core coverage.
 $hitsByLine = @{}
 foreach ($report in $reports) {
     [xml]$xml = Get-Content -Path $report.FullName -Raw
@@ -26,6 +28,7 @@ foreach ($report in $reports) {
         if ([string]::IsNullOrWhiteSpace($file)) { continue }
         $normalized = $file.Replace('\', '/')
         if ($normalized -notmatch '(^|/)Yamb\.' -or
+            $normalized -match '^Yamb\.Presentation(\.Wpf)?/' -or
             $normalized -match '(/obj/|AssemblyInfo\.cs$|\.Designer\.cs$|/Migrations/)') {
             continue
         }

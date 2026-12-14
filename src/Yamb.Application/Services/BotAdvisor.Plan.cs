@@ -268,7 +268,8 @@ public sealed partial class BotAdvisor : IBotAdvisor
                 if (!IsMoveAvailable(move, allThrown)) continue;
 
                 int score = scores[(int)move.Row];
-                if (move.Column == Column.Maximum && !IsMaximumScore(move.Row, score)) continue;
+                if (move.Column == Column.Maximum && !IsMaximumScore(move.Row, score))
+                    score = 0; // scratch allowed to avoid deadlock
 
                 double value = CandidateValue(move, score);
                 if (best is null || value > best.Value)
@@ -338,7 +339,8 @@ public sealed partial class BotAdvisor : IBotAdvisor
                 if (!IsMoveAvailable(move, allThrown)) continue;
 
                 int score = scores[(int)move.Row];
-                if (move.Column == Column.Maximum && !IsMaximumScore(move.Row, score)) continue;
+                if (move.Column == Column.Maximum && !IsMaximumScore(move.Row, score))
+                    continue; // don't "lock in" a scratch as premium
 
                 double premium = LockPremium(move, score, rollNumber);
                 if (premium <= 0) continue;

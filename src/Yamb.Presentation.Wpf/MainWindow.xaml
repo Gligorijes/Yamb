@@ -1,6 +1,7 @@
 ﻿<Window x:Class="Yamb.Presentation.Wpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Yamb.Presentation.Wpf"
         Title="Jamb"
         Icon="pack://application:,,,/Assets/yamb_icon_128.png"
         Width="1180"
@@ -11,7 +12,7 @@
         ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBackgroundBrush}"
-        FontFamily="Segoe UI"
+        FontFamily="{StaticResource AppFontFamily}"
         UseLayoutRounding="True"
         PreviewKeyDown="OnWindowPreviewKeyDown">
     <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
@@ -40,47 +41,23 @@
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0"
-                        Height="62"
+                        Height="54"
                         Background="{DynamicResource TitleBarBrush}"
                         BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="0,0,0,1"
                         MouseLeftButtonDown="OnTitleBarMouseDown">
-                    <Grid Margin="20,0,12,0">
+                    <Grid Margin="22,0,12,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="30"
-                                    Height="30"
-                                    CornerRadius="10"
-                                    Background="{DynamicResource AccentButtonBrush}"
-                                    Effect="{DynamicResource AccentGlow}"
-                                    VerticalAlignment="Center">
-                                <TextBlock Text="Y"
-                                           Foreground="{DynamicResource OnAccentBrush}"
-                                           FontSize="16"
-                                           FontWeight="Bold"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="YAMB"
-                                       FontSize="15"
-                                       FontWeight="Bold"
+                            <Ellipse Width="7"
+                                     Height="7"
+                                     Fill="{DynamicResource AccentBrush}"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,10,0" />
+                            <TextBlock x:Name="BreadcrumbText"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextBrush}"
-                                       VerticalAlignment="Center"
-                                       Margin="11,0,0,0" />
-                            <Border Width="1"
-                                    Height="18"
-                                    Background="{DynamicResource BorderBrush}"
-                                    Margin="16,0"
-                                    VerticalAlignment="Center" />
-                            <Border Background="{DynamicResource SurfaceAltBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="9"
-                                    Padding="11,5">
-                                <TextBlock x:Name="BreadcrumbText"
-                                           FontSize="12.5"
-                                           Foreground="{DynamicResource MutedTextBrush}"
-                                           VerticalAlignment="Center" />
-                            </Border>
+                                       VerticalAlignment="Center" />
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal"
@@ -108,10 +85,232 @@
                     </Grid>
                 </Border>
 
-                <ContentControl x:Name="PageHost"
-                                Grid.Row="1"
-                                Margin="28,12,28,24"
-                                Focusable="False" />
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="NavRail"
+                            Grid.Column="0"
+                            Width="208"
+                            Background="{DynamicResource SurfaceAltBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="0,0,1,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="18,20,12,22">
+                                <Border Width="40"
+                                        Height="40"
+                                        CornerRadius="13"
+                                        Background="{DynamicResource AccentButtonBrush}"
+                                        Effect="{DynamicResource AccentGlow}"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="Y"
+                                               Foreground="{DynamicResource OnAccentBrush}"
+                                               FontSize="20"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="YAMB"
+                                               FontSize="17"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource TextBrush}" />
+                                    <TextBlock Text="{x:Static local:BuildInfo.Version}"
+                                               FontSize="10.5"
+                                               Foreground="{DynamicResource MutedTextBrush}"
+                                               Margin="0,2,0,0" />
+                                    <Button x:Name="UpdateButton"
+                                            Visibility="Collapsed"
+                                            Margin="0,6,0,0"
+                                            Padding="10,4"
+                                            HorizontalAlignment="Left"
+                                            Background="{DynamicResource AccentSoftBrush}"
+                                            BorderBrush="{DynamicResource AccentBrush}"
+                                            BorderThickness="1"
+                                            Foreground="{DynamicResource TextBrush}"
+                                            FontFamily="{StaticResource AppFontFamily}"
+                                            FontSize="10.5"
+                                            FontWeight="SemiBold"
+                                            Cursor="Hand"
+                                            Click="OnUpdateButtonClick"
+                                            AutomationProperties.AutomationId="NavUpdate"
+                                            AutomationProperties.Name="{DynamicResource L.Update.Button}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE895;"
+                                                       FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="11"
+                                                       Margin="0,0,6,0"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentBrush}" />
+                                            <TextBlock x:Name="UpdateButtonText"
+                                                       Text="{DynamicResource L.Update.Button}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Margin="12,0,12,0" VerticalAlignment="Top">
+                                <TextBlock Text="{DynamicResource L.Nav.PlaySection}"
+                                           Style="{StaticResource RailSectionStyle}" />
+                                <Button x:Name="NavHome"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavHomeClick"
+                                        AutomationProperties.AutomationId="NavHome"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.Menu}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE80F;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.Menu}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavNewGame"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavNewGameClick"
+                                        AutomationProperties.AutomationId="NavNewGame"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.NewGame}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE768;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.NewGame}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavSaved"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavSavedClick"
+                                        AutomationProperties.AutomationId="NavSaved"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.SavedGames}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE81C;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.SavedGames}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+
+                                <TextBlock Text="{DynamicResource L.Nav.MoreSection}"
+                                           Style="{StaticResource RailSectionStyle}" />
+                                <Button x:Name="NavLeaderboard"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavLeaderboardClick"
+                                        AutomationProperties.AutomationId="NavLeaderboard"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.Leaderboard}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE734;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.Leaderboard}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavSettings"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavSettingsClick"
+                                        AutomationProperties.AutomationId="NavSettings"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.Settings}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE713;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.Settings}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavHelp"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavHelpClick"
+                                        AutomationProperties.AutomationId="NavHelp"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.Help}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE897;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="15"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.Help}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Margin="12,8,12,16">
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="18,0,18,12" />
+                                <Button x:Name="NavSupport"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavSupportClick"
+                                        AutomationProperties.AutomationId="NavSupport"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.Support}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#x2665;"
+                                                   FontFamily="Segoe UI Symbol"
+                                                   FontSize="14"
+                                                   Foreground="#FF5E5B"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.Support}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <ContentControl x:Name="PageHost"
+                                    Grid.Column="1"
+                                    Margin="28,18,28,24"
+                                    Focusable="False" />
+                </Grid>
             </Grid>
 
             <Rectangle Height="3"

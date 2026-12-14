@@ -10,7 +10,7 @@ namespace Yamb.Presentation.Wpf;
 public partial class App : System.Windows.Application
 {
     private ServiceProvider? _provider;
-    private IServiceScope? _scope;
+    private SingleInstanceGuard? _singleInstance;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -21,15 +21,23 @@ public partial class App : System.Windows.Application
             WpfSettings.Load();
             Localization.Apply(WpfSettings.Language);
             ThemeManager.Apply(WpfSettings.Theme);
+            GameSounds.Preload();
 
             var dataDir = WpfSettings.DataDirectory;
+            _singleInstance = SingleInstanceGuard.Create(dataDir, ActivateMainWindow);
+            if (!_singleInstance.IsFirstInstance)
+            {
+                Shutdown(0);
+                return;
+            }
+
             Directory.CreateDirectory(dataDir);
             var dbPath = Path.Combine(dataDir, "yamb.db");
 
             var services = new ServiceCollection();
             services.AddYambApplication();
             services.AddYambInfrastructure($"Data Source={dbPath}");
-            services.AddScoped<MainWindow>();
+            services.AddSingleton<MainWindow>();
             _provider = services.BuildServiceProvider(new ServiceProviderOptions
             {
                 ValidateOnBuild = true,
@@ -38,18 +46,13 @@ public partial class App : System.Windows.Application
 
             await _provider.InitializeYambDatabaseAsync();
 
-            _scope = _provider.CreateScope();
-            var mainWindow = _scope.ServiceProvider.GetRequiredService<MainWindow>();
+            var mainWindow = _provider.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;
             mainWindow.Show();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
-                ErrorText.From(ex),
-                Localization.Text("L.App.StartErrorTitle"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
+            CrashReporter.Show(ex, "L.App.StartErrorTitle", "startup");
             Shutdown(-1);
         }
     }
@@ -57,18 +60,28 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         WpfSettings.Save();
-        _scope?.Dispose();
+        _singleInstance?.Dispose();
         _provider?.Dispose();
         base.OnExit(e);
     }
 
     private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show(
-            ErrorText.From(e.Exception),
-            Localization.Text("L.App.ErrorTitle"),
-            MessageBoxButton.OK,
-            MessageBoxImage.Error);
+        CrashReporter.Show(e.Exception, "L.App.ErrorTitle", "dispatcher");
         e.Handled = true;
+    }
+
+    private void ActivateMainWindow()
+    {
+        if (MainWindow is not { } window) return;
+
+        if (window.WindowState == WindowState.Minimized)
+            window.WindowState = WindowState.Normal;
+
+        window.Show();
+        window.Activate();
+        window.Topmost = true;
+        window.Topmost = false;
+        window.Focus();
     }
 }
