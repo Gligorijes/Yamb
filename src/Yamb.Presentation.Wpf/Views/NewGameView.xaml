@@ -58,6 +58,8 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="14" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="14" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -89,9 +91,33 @@
                             </StackPanel>
                         </RadioButton>
 
-                        <RadioButton x:Name="ColumnSixRadio"
+                        <RadioButton x:Name="ColumnFiveRadio"
                                      Grid.Row="0"
                                      Grid.Column="2"
+                                     GroupName="Columns"
+                                      MinHeight="118"
+                                     Style="{StaticResource ModeCardStyle}"
+                                     AutomationProperties.AutomationId="ColumnFive">
+                            <StackPanel>
+                                <TextBlock Text="5"
+                                           FontSize="26"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentBrush}" />
+                                <TextBlock Text="{DynamicResource L.New.ColumnsMany}"
+                                           FontSize="15"
+                                           FontWeight="SemiBold"
+                                           Margin="0,2,0,0" />
+                                <TextBlock Text="{DynamicResource L.New.Variant5}"
+                                            FontSize="11.5"
+                                            Foreground="{DynamicResource MutedTextBrush}"
+                                            TextWrapping="Wrap"
+                                            Margin="0,6,0,0" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="ColumnSixRadio"
+                                     Grid.Row="0"
+                                     Grid.Column="4"
                                      GroupName="Columns"
                                       MinHeight="118"
                                      Style="{StaticResource ModeCardStyle}"
@@ -115,7 +141,7 @@
 
                         <RadioButton x:Name="ColumnSevenRadio"
                                      Grid.Row="0"
-                                     Grid.Column="4"
+                                     Grid.Column="6"
                                      GroupName="Columns"
                                       MinHeight="118"
                                      IsChecked="True"

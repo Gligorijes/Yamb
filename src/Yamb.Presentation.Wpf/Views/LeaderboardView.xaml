@@ -6,6 +6,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -26,7 +27,15 @@
                        Margin="0,6,0,0" />
         </StackPanel>
 
-        <Grid Grid.Row="1" Margin="16,22,16,8">
+        <StackPanel Grid.Row="1" Margin="16,18,16,0">
+            <TextBlock Text="{DynamicResource L.Leaderboard.VariantLabel}"
+                       FontSize="11"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource MutedTextBrush}" />
+            <WrapPanel x:Name="VariantTabs" Margin="0,6,0,0" />
+        </StackPanel>
+
+        <Grid Grid.Row="2" Margin="16,12,16,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="70" />
                 <ColumnDefinition Width="*" />
@@ -43,7 +52,7 @@
                        Foreground="{DynamicResource MutedTextBrush}" HorizontalAlignment="Right" />
         </Grid>
 
-        <Border Grid.Row="2"
+        <Border Grid.Row="3"
                 Background="{DynamicResource PanelGradientBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1"
@@ -55,7 +64,7 @@
             </ScrollViewer>
         </Border>
 
-        <Grid Grid.Row="3" Margin="0,20,0,0">
+        <Grid Grid.Row="4" Margin="0,20,0,0">
             <Button Content="{DynamicResource L.Leaderboard.Back}"
                     HorizontalAlignment="Left"
                     Style="{StaticResource DialogButtonStyle}"
@@ -69,7 +78,7 @@
         </Grid>
 
         <Grid x:Name="PopupOverlay"
-              Grid.RowSpan="4"
+              Grid.RowSpan="5"
               Visibility="Collapsed"
               Background="{DynamicResource PopupShadeBrush}">
             <Border Style="{StaticResource PopupPanelStyle}"

@@ -28,7 +28,7 @@ public sealed class Player
     private static string NormalizeName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
-            throw new DomainException("Player name cannot be empty.");
+            throw new DomainException("Player name cannot be empty.", ErrorCode.PlayerNameEmpty);
         return name.Trim();
     }
 }

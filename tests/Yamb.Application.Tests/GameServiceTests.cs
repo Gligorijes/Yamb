@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Yamb.Application.DTOs;
 using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
+using Yamb.Application.Models;
 using Yamb.Application.Options;
 using Yamb.Application.Services;
 using Yamb.Domain.Aggregates;
@@ -451,8 +452,81 @@ public class GameServiceTests
     }
 }
 
+public class BotSelfPlayTests
+{
+    [Fact]
+    public async Task NormalBot_CompletesAFullFourColumnGame()
+    {
+        var gameRepository = new FakeGameRepository();
+        var leaderboard = new LeaderboardService(
+            new FakeLeaderboardRepository(),
+            Microsoft.Extensions.Options.Options.Create(new LeaderboardOptions { MaxEntries = 10 }));
+        var service = new GameService(
+            gameRepository,
+            leaderboard,
+            new NoOpAnalyticsService(),
+            GameRuleset.Default,
+            random: new Random(12345));
+        var bot = new BotAdvisor(GameRuleset.Default)
+        {
+            Difficulty = BotDifficulty.Normal
+        };
+        var game = await service.StartGameAsync(new StartGameCommand(
+            GameMode.SinglePlayer,
+            new[] { "Bot" },
+            SheetVariant.Four,
+            5));
+
+        int guard = 0;
+        while (!game.IsGameOver && guard++ < 500)
+        {
+            int player = game.CurrentPlayerIndex;
+            if (game.RollNumber == 0)
+            {
+                game = await service.RollDiceAsync(game.Id, player);
+                continue;
+            }
+
+            if (game.Phase == RollPhase.AfterFirstRoll && game.AnnouncedRow is null)
+            {
+                var announcementMoves = await service.GetAvailableMovesAsync(game.Id, player);
+                var candidates = await service.GetAnnouncementCandidatesAsync(game.Id, player);
+                var row = bot.ChooseAnnouncement(game, announcementMoves, candidates);
+                if (row.HasValue)
+                {
+                    game = await service.AnnounceAsync(game.Id, player, row.Value);
+                    continue;
+                }
+            }
+
+            var moves = await service.GetAvailableMovesAsync(game.Id, player);
+            moves.Should().NotBeEmpty();
+
+            if (game.RollNumber >= game.MaxRollsPerTurn || bot.ShouldFinishTurn(game, moves))
+            {
+                var move = bot.ChooseMove(game, moves);
+                move.Should().NotBeNull();
+                game = await service.WriteScoreAsync(game.Id, player, move!.Column, move.Row);
+                continue;
+            }
+
+            foreach (int index in bot.ChooseDiceToHold(game, moves))
+                game = await service.ToggleHoldAsync(game.Id, player, index);
+
+            game = await service.RollDiceAsync(game.Id, player);
+        }
+
+        game.IsGameOver.Should().BeTrue();
+        game.Players[0].Scoresheet.FinalScore.Should().NotBeNull();
+        game.Players[0].Scoresheet.FinalScore.Should().BeGreaterThanOrEqualTo(0);
+    }
+}
+
 public class LeaderboardServiceTests
 {
+    private const int SevenColumns = 7;
+    private const int TenColumns = 10;
+
     private readonly FakeLeaderboardRepository _repository = new();
     private readonly LeaderboardService _service;
 
@@ -465,20 +539,21 @@ public class LeaderboardServiceTests
     [Fact]
     public async Task Submit_QualifyingScore_IsAdded()
     {
-        var added = await _service.SubmitScoreAsync("Ana", 500);
+        var added = await _service.SubmitScoreAsync(SevenColumns, "Ana", 500);
 
         added.Should().BeTrue();
         _repository.Entries.Should().ContainSingle().Which.Score.Should().Be(500);
+        _repository.Entries.Single().ColumnCount.Should().Be(SevenColumns);
     }
 
     [Fact]
     public async Task Submit_NonQualifyingScore_IsRejected()
     {
-        await _service.SubmitScoreAsync("A", 100);
-        await _service.SubmitScoreAsync("B", 90);
-        await _service.SubmitScoreAsync("C", 80);
+        await _service.SubmitScoreAsync(SevenColumns, "A", 100);
+        await _service.SubmitScoreAsync(SevenColumns, "B", 90);
+        await _service.SubmitScoreAsync(SevenColumns, "C", 80);
 
-        var added = await _service.SubmitScoreAsync("D", 10);
+        var added = await _service.SubmitScoreAsync(SevenColumns, "D", 10);
 
         added.Should().BeFalse();
         _repository.Entries.Should().HaveCount(3);
@@ -487,26 +562,40 @@ public class LeaderboardServiceTests
     [Fact]
     public async Task GetTop_RanksByScoreDescending()
     {
-        await _service.SubmitScoreAsync("A", 30);
-        await _service.SubmitScoreAsync("B", 50);
-        await _service.SubmitScoreAsync("C", 40);
+        await _service.SubmitScoreAsync(SevenColumns, "A", 30);
+        await _service.SubmitScoreAsync(SevenColumns, "B", 50);
+        await _service.SubmitScoreAsync(SevenColumns, "C", 40);
 
-        var top = await _service.GetTopScoresAsync();
+        var top = await _service.GetTopScoresAsync(SevenColumns);
 
         top.Select(e => e.Score).Should().ContainInOrder(50, 40, 30);
         top.Select(e => e.Rank).Should().ContainInOrder(1, 2, 3);
+        top.Should().OnlyContain(e => e.ColumnCount == SevenColumns);
+    }
+
+    [Fact]
+    public async Task GetTop_IsolatedByColumnCount()
+    {
+        await _service.SubmitScoreAsync(SevenColumns, "Seven", 100);
+        await _service.SubmitScoreAsync(TenColumns, "Ten", 900);
+
+        var seven = await _service.GetTopScoresAsync(SevenColumns);
+        var ten = await _service.GetTopScoresAsync(TenColumns);
+
+        seven.Should().ContainSingle().Which.Participants.Should().Be("Seven");
+        ten.Should().ContainSingle().Which.Participants.Should().Be("Ten");
     }
 
     [Fact]
     public async Task Submit_TrimsToMaxEntries()
     {
-        await _service.SubmitScoreAsync("A", 10);
-        await _service.SubmitScoreAsync("B", 20);
-        await _service.SubmitScoreAsync("C", 30);
-        await _service.SubmitScoreAsync("D", 40);
+        await _service.SubmitScoreAsync(SevenColumns, "A", 10);
+        await _service.SubmitScoreAsync(SevenColumns, "B", 20);
+        await _service.SubmitScoreAsync(SevenColumns, "C", 30);
+        await _service.SubmitScoreAsync(SevenColumns, "D", 40);
 
-        _repository.Entries.Should().HaveCount(3);
-        _repository.Entries.Select(e => e.Score).Should().ContainInOrder(40, 30, 20);
+        _repository.EntriesFor(SevenColumns).Should().HaveCount(3);
+        _repository.EntriesFor(SevenColumns).Select(e => e.Score).Should().ContainInOrder(40, 30, 20);
     }
 
     [Fact]
@@ -514,22 +603,36 @@ public class LeaderboardServiceTests
     {
         for (int i = 0; i < 5; i++)
         {
-            await _repository.AddAsync(new Yamb.Application.Models.LeaderboardEntry(Guid.NewGuid(), $"P{i}", i * 100, DateTime.UtcNow));
+            await _repository.AddAsync(new Yamb.Application.Models.LeaderboardEntry(
+                Guid.NewGuid(), SevenColumns, $"P{i}", i * 100, DateTime.UtcNow));
         }
 
-        var top = await _service.GetTopScoresAsync(count: 100);
+        var top = await _service.GetTopScoresAsync(SevenColumns, count: 100);
 
         top.Should().HaveCount(3);
     }
 
     [Fact]
-    public async Task ClearScores_RemovesAllEntries()
+    public async Task ClearScores_RemovesOnlySelectedColumnCount()
     {
-        await _service.SubmitScoreAsync("A", 10);
-        await _service.SubmitScoreAsync("B", 20);
+        await _service.SubmitScoreAsync(SevenColumns, "A", 10);
+        await _service.SubmitScoreAsync(TenColumns, "B", 20);
 
-        await _service.ClearScoresAsync();
+        await _service.ClearScoresAsync(SevenColumns);
 
-        _repository.Entries.Should().BeEmpty();
+        _repository.EntriesFor(SevenColumns).Should().BeEmpty();
+        _repository.EntriesFor(TenColumns).Should().ContainSingle();
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(11)]
+    public async Task UnsupportedColumnCount_IsRejected(int columnCount)
+    {
+        var submit = () => _service.SubmitScoreAsync(columnCount, "A", 10);
+        var read = () => _service.GetTopScoresAsync(columnCount);
+
+        await submit.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        await read.Should().ThrowAsync<ArgumentOutOfRangeException>();
     }
 }

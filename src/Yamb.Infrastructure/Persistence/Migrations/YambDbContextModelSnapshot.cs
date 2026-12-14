@@ -15,7 +15,7 @@ namespace Yamb.Infrastructure.Persistence.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "8.0.11");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Yamb.Infrastructure.Persistence.LeaderboardEntryEntity", b =>
                 {
@@ -25,6 +25,9 @@ namespace Yamb.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("AchievedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("ColumnCount")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Participants")
                         .IsRequired()
@@ -37,8 +40,8 @@ namespace Yamb.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Score")
-                        .IsDescending();
+                    b.HasIndex("ColumnCount", "Score")
+                        .IsDescending(false, true);
 
                     b.ToTable("LeaderboardEntries");
                 });

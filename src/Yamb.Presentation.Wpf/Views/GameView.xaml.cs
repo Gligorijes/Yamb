@@ -74,7 +74,7 @@ public partial class GameView : UserControl
     private readonly IBotAdvisor _botAdvisor;
     private readonly Guid _gameId;
     private readonly Action _onExitToMenu;
-    private readonly Action _onGameOver;
+    private readonly Action<int> _onGameOver;
     private readonly Action _onHelp;
 
     private readonly Brush _panelGradientBrush;
@@ -120,12 +120,13 @@ public partial class GameView : UserControl
         GameRuleset rules,
         Guid gameId,
         Action onExitToMenu,
-        Action onGameOver,
+        Action<int> onGameOver,
         Action onHelp)
     {
         InitializeComponent();
         _gameService = gameService;
         _botAdvisor = botAdvisor;
+        _botAdvisor.Difficulty = WpfSettings.BotDifficulty;
         _rules = rules;
         _gameId = gameId;
         _onExitToMenu = onExitToMenu;
@@ -393,7 +394,7 @@ public partial class GameView : UserControl
                 }
                 catch (DomainException)
                 {
-                    ShowPopup(L("L.Game.Row.Yamb"), L("L.Game.NotAvailable"), (L("L.Game.Ok"), HidePopup));
+                    ShowPopup(L("L.Game.CellUnavailableTitle"), L("L.Game.NotAvailable"), (L("L.Game.Ok"), HidePopup));
                 }
 
                 return;
@@ -422,7 +423,7 @@ public partial class GameView : UserControl
             catch (DomainException)
             {
                 var message = game.AnnouncedRow is not null ? L("L.Game.CannotWrite") : L("L.Game.NotAvailable");
-                ShowPopup(L("L.Game.Row.Yamb"), message, (L("L.Game.Ok"), HidePopup));
+                ShowPopup(L("L.Game.CellUnavailableTitle"), message, (L("L.Game.Ok"), HidePopup));
             }
         });
     }
@@ -685,13 +686,11 @@ public partial class GameView : UserControl
 
         await _gameService.DeleteGameAsync(_gameId);
 
-        ShowPopup(L("L.Game.GameOver"), message.ToString(), (L("L.Game.Ok"), OnGameOverConfirmed));
-    }
-
-    private void OnGameOverConfirmed()
-    {
-        HidePopup();
-        _onGameOver();
+        ShowPopup(L("L.Game.GameOver"), message.ToString(), (L("L.Game.Ok"), () =>
+        {
+            HidePopup();
+            _onGameOver(game.Columns.Count);
+        }));
     }
 
     private void ShowPopup(string title, string message, params (string Label, Action Handler)[] buttons)

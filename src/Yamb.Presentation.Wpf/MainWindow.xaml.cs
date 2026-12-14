@@ -137,9 +137,9 @@ public partial class MainWindow : Window
             "L.Nav.Game");
     }
 
-    private void OnGameCompleted()
+    private void OnGameCompleted(int columnCount)
     {
-        Navigate(new LeaderboardView(_leaderboardService, GoMenu), "L.Nav.Leaderboard");
+        Navigate(new LeaderboardView(_leaderboardService, GoMenu, columnCount), "L.Nav.Leaderboard");
     }
 
     private void OnSettingsRequested()
@@ -149,7 +149,7 @@ public partial class MainWindow : Window
 
     private void OnLeaderboardRequested()
     {
-        Navigate(new LeaderboardView(_leaderboardService, GoMenu), "L.Nav.Leaderboard");
+        Navigate(new LeaderboardView(_leaderboardService, GoMenu, 7), "L.Nav.Leaderboard");
     }
 
     private void OnHelpRequested()

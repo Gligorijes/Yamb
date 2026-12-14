@@ -11,16 +11,26 @@ var configuration = new ConfigurationBuilder()
 
 string? dataDir = Environment.GetEnvironmentVariable(
     InfrastructureDataPaths.DataDirectoryEnvironmentVariable);
+string connectionString = configuration.GetConnectionString("YambDb") ?? string.Empty;
 if (!string.IsNullOrWhiteSpace(dataDir))
-    configuration["ConnectionStrings:YambDb"] = $"Data Source={Path.Combine(dataDir, "yamb.db")}";
+    connectionString = $"Data Source={Path.Combine(dataDir, "yamb.db")}";
+else if (string.IsNullOrWhiteSpace(connectionString))
+    connectionString = $"Data Source={Path.Combine(InfrastructureDataPaths.DataDirectory, "yamb.db")}";
+configuration["ConnectionStrings:YambDb"] = connectionString;
 
 var services = new ServiceCollection();
 services.AddYambApplication();
 services.AddYambInfrastructure(configuration);
-services.AddSingleton<GameShell>();
+services.AddScoped<GameShell>();
 
-await using var provider = services.BuildServiceProvider();
+await using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+{
+    ValidateOnBuild = true,
+    ValidateScopes = true
+});
 await provider.InitializeYambDatabaseAsync();
-await provider.GetRequiredService<GameShell>().RunAsync();
+
+await using var scope = provider.CreateAsyncScope();
+await scope.ServiceProvider.GetRequiredService<GameShell>().RunAsync();
 
 return 0;

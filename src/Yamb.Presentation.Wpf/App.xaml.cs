@@ -10,6 +10,7 @@ namespace Yamb.Presentation.Wpf;
 public partial class App : System.Windows.Application
 {
     private ServiceProvider? _provider;
+    private IServiceScope? _scope;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -28,12 +29,17 @@ public partial class App : System.Windows.Application
             var services = new ServiceCollection();
             services.AddYambApplication();
             services.AddYambInfrastructure($"Data Source={dbPath}");
-            services.AddSingleton<MainWindow>();
-            _provider = services.BuildServiceProvider();
+            services.AddScoped<MainWindow>();
+            _provider = services.BuildServiceProvider(new ServiceProviderOptions
+            {
+                ValidateOnBuild = true,
+                ValidateScopes = true
+            });
 
             await _provider.InitializeYambDatabaseAsync();
 
-            var mainWindow = _provider.GetRequiredService<MainWindow>();
+            _scope = _provider.CreateScope();
+            var mainWindow = _scope.ServiceProvider.GetRequiredService<MainWindow>();
             MainWindow = mainWindow;
             mainWindow.Show();
         }
@@ -51,6 +57,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         WpfSettings.Save();
+        _scope?.Dispose();
         _provider?.Dispose();
         base.OnExit(e);
     }

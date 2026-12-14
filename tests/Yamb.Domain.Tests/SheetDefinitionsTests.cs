@@ -8,6 +8,7 @@ public class SheetDefinitionsTests
 {
     [Theory]
     [InlineData(SheetVariant.Four, 4)]
+    [InlineData(SheetVariant.Five, 5)]
     [InlineData(SheetVariant.Six, 6)]
     [InlineData(SheetVariant.Seven, 7)]
     [InlineData(SheetVariant.Eight, 8)]
@@ -26,6 +27,7 @@ public class SheetDefinitionsTests
 
     [Theory]
     [InlineData(SheetVariant.Four)]
+    [InlineData(SheetVariant.Five)]
     [InlineData(SheetVariant.Six)]
     [InlineData(SheetVariant.Seven)]
     [InlineData(SheetVariant.Eight)]

@@ -46,7 +46,7 @@ public static class Native {
 [void][Native]::SetProcessDPIAware()
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $repoRoot 'src\Yamb.Presentation.Wpf\bin\Release\net8.0-windows\Yamb.Presentation.Wpf.exe'
+$exe = Join-Path $repoRoot 'src\Yamb.Presentation.Wpf\bin\Release\net10.0-windows\Yamb.Presentation.Wpf.exe'
 $dataDir = Join-Path $env:LOCALAPPDATA 'Yamb'
 $backup = Join-Path $env:TEMP ("yamb-visual-backup-" + [Guid]::NewGuid().ToString('N'))
 $shotDir = Join-Path $env:TEMP 'yamb-visual-shots'

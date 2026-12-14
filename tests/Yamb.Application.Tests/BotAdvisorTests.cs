@@ -1,5 +1,4 @@
-using System.Collections;
-using System.Reflection;
+using System.Diagnostics;
 using FluentAssertions;
 using Yamb.Application.DTOs;
 using Yamb.Application.Interfaces;
@@ -17,25 +16,10 @@ public class BotAdvisorTests
     [Fact]
     public void Outcomes_ReducedSample_KeepsFullProbabilityMass()
     {
-        var method = typeof(BotAdvisor).GetMethod(
-            "Outcomes",
-            BindingFlags.Static | BindingFlags.NonPublic,
-            null,
-            new[] { typeof(int), typeof(int) },
-            null);
-        method.Should().NotBeNull();
+        var outcomes = BotAdvisor.Outcomes(6, 16);
 
-        var outcomes = (IEnumerable)method!.Invoke(null, new object[] { 6, 16 })!;
-        double total = 0;
-        int count = 0;
-        foreach (var outcome in outcomes)
-        {
-            total += (double)outcome!.GetType().GetProperty("Probability")!.GetValue(outcome)!;
-            count++;
-        }
-
-        count.Should().Be(16);
-        total.Should().BeApproximately(1.0, 1e-9);
+        outcomes.Should().HaveCount(16);
+        outcomes.Sum(outcome => outcome.Probability).Should().BeApproximately(1.0, 1e-9);
     }
 
     [Fact]
@@ -114,6 +98,28 @@ public class BotAdvisorTests
 
         held.Should().NotBeEmpty();
         held.Should().OnlyContain(index => game.Dice.Dice[index].Value == 6);
+    }
+
+    [Fact]
+    public void ChooseDiceToHold_NeverHoldsEveryDie()
+    {
+        var game = CreateGame(
+            1,
+            null,
+            null,
+            (6, false), (6, false), (6, false), (6, false), (6, false), (6, false));
+        var moves = new[]
+        {
+            new AvailableMoveDto(Column.Free, Row.Sixes, 30),
+            new AvailableMoveDto(Column.Free, Row.Yamb, 80)
+        };
+
+        var toggles = _advisor.ChooseDiceToHold(game, moves);
+        int heldAfter = game.Dice.Dice
+            .Select((die, index) => die.IsHeld ^ toggles.Contains(index))
+            .Count(held => held);
+
+        heldAfter.Should().BeLessThan(game.Dice.Dice.Count);
     }
 
     [Fact]
@@ -202,6 +208,90 @@ public class BotAdvisorTests
         var move = _advisor.ChooseMove(game, moves);
 
         move.Should().BeEquivalentTo(new AvailableMoveDto(Column.Free, Row.Min, 5));
+    }
+
+    [Theory]
+    [InlineData(BotDifficulty.Expert)]
+    [InlineData(BotDifficulty.Master)]
+    public void RolloutBot_ChooseMove_ReturnsALegalMoveWithinBudget(BotDifficulty difficulty)
+    {
+        var advisor = new BotAdvisor(GameRuleset.Default)
+        {
+            Difficulty = difficulty
+        };
+        var columns = Enum.GetValues<Column>().Where(column => column != Column.Maximum).ToList();
+        var game = CreateGame(
+            1,
+            columns,
+            null,
+            (6, false), (6, false), (5, false), (4, false), (3, false), (2, false));
+        var moves = new[]
+        {
+            new AvailableMoveDto(Column.Free, Row.Sixes, 12),
+            new AvailableMoveDto(Column.Downward, Row.Ones, 0),
+            new AvailableMoveDto(Column.Free, Row.Straight, 46)
+        };
+
+        var stopwatch = Stopwatch.StartNew();
+        var move = advisor.ChooseMove(game, moves);
+        stopwatch.Stop();
+
+        move.Should().NotBeNull();
+        moves.Should().Contain(move!);
+        stopwatch.ElapsedMilliseconds.Should().BeLessThan(8000);
+    }
+
+    [Fact]
+    public void Expert_ChooseAnnouncement_ReturnsCandidateOrNullWithinBudget()
+    {
+        var advisor = new BotAdvisor(GameRuleset.Default)
+        {
+            Difficulty = BotDifficulty.Expert
+        };
+        var game = CreateGame(
+            1,
+            null,
+            null,
+            (1, false), (1, false), (1, false), (1, false), (1, false), (6, false));
+        var moves = new[]
+        {
+            new AvailableMoveDto(Column.Free, Row.Ones, 5),
+            new AvailableMoveDto(Column.Free, Row.Yamb, 55)
+        };
+        var candidates = new[]
+        {
+            new AvailableMoveDto(Column.Announcement, Row.Ones, 5),
+            new AvailableMoveDto(Column.Announcement, Row.Yamb, 55)
+        };
+
+        var stopwatch = Stopwatch.StartNew();
+        var row = advisor.ChooseAnnouncement(game, moves, candidates);
+        stopwatch.Stop();
+
+        (row is null || candidates.Any(candidate => candidate.Row == row.Value)).Should().BeTrue();
+        stopwatch.ElapsedMilliseconds.Should().BeLessThan(4000);
+    }
+
+    [Fact]
+    public void AuditMove_ReportsNonNegativeRegretForALegalMove()
+    {
+        var game = CreateGame(
+            1,
+            null,
+            null,
+            (6, false), (6, false), (5, false), (4, false), (3, false), (2, false));
+        var moves = new[]
+        {
+            new AvailableMoveDto(Column.Free, Row.Sixes, 12),
+            new AvailableMoveDto(Column.Downward, Row.Ones, 0)
+        };
+
+        var audit = _advisor.AuditMove(game, moves, moves[0], budgetMs: 50, rollouts: 2);
+
+        audit.Should().NotBeNull();
+        audit!.Regret.Should().BeGreaterThanOrEqualTo(0);
+        audit.Chosen.Should().Be(moves[0]);
+        audit.ChosenValue.Should().BeLessThanOrEqualTo(audit.BestValue);
     }
 
     [Fact]

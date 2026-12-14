@@ -66,6 +66,10 @@ public partial class GameView : UserControl
         {
             bool filled = sheet.Cells[column].TryGetValue(row, out var value) && value.HasValue;
             bool announced = active && game.AnnouncedRow == row && column == Column.Announcement && !filled;
+            bool canAnnounce = interactive && column == Column.Announcement &&
+                               game.RollNumber == 1 && game.AnnouncedRow is null;
+            bool writable = _availableMoves.ContainsKey((view.PlayerIndex, column, row));
+            bool enabled = interactive && (writable || canAnnounce);
 
             if (filled)
             {
@@ -77,13 +81,13 @@ public partial class GameView : UserControl
             {
                 button.Content = "";
                 button.Tag = "announced";
-                button.IsEnabled = interactive;
+                button.IsEnabled = enabled;
             }
             else
             {
                 button.Content = "";
                 button.Tag = "empty";
-                button.IsEnabled = interactive;
+                button.IsEnabled = enabled;
             }
         }
 

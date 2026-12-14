@@ -92,7 +92,8 @@ public class YambGameTests
         game.Roll();
 
         var act = () => game.Roll();
-        act.Should().Throw<DomainException>();
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(ErrorCode.MaxRolls);
     }
 
     [Fact]

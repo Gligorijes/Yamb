@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
+using Yamb.Application.Models;
 
 namespace Yamb.Presentation.Wpf.Views;
 
@@ -512,6 +513,10 @@ public partial class SettingsView : UserControl
         LanguageSerbianRadio.IsChecked = WpfSettings.Language == AppLanguage.Serbian;
         LanguageEnglishRadio.IsChecked = WpfSettings.Language == AppLanguage.English;
         AutoCalculateCheck.IsChecked = WpfSettings.AutoCalculate;
+        BotNormalRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Normal;
+        BotHardRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Hard;
+        BotExpertRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Expert;
+        BotMasterRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Master;
         DiceFiveRadio.IsChecked = WpfSettings.DiceCount == 5;
         DiceSixRadio.IsChecked = WpfSettings.DiceCount == 6;
         SizeSlider.Value = WpfSettings.DieSize;
@@ -576,6 +581,20 @@ public partial class SettingsView : UserControl
         if (!_loaded) return;
 
         WpfSettings.AutoCalculate = AutoCalculateCheck.IsChecked == true;
+        SaveSettings();
+    }
+
+    private void OnBotDifficultyChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        WpfSettings.BotDifficulty = BotMasterRadio.IsChecked == true
+            ? BotDifficulty.Master
+            : BotExpertRadio.IsChecked == true
+                ? BotDifficulty.Expert
+                : BotNormalRadio.IsChecked == true
+                    ? BotDifficulty.Normal
+                    : BotDifficulty.Hard;
         SaveSettings();
     }
 

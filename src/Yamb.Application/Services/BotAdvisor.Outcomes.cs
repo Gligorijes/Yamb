@@ -53,7 +53,7 @@ public sealed partial class BotAdvisor : IBotAdvisor
             return outcomes;
         });
 
-    private static IReadOnlyList<RollOutcome> Outcomes(int diceCount, int limit)
+    internal static IReadOnlyList<RollOutcome> Outcomes(int diceCount, int limit)
     {
         var all = Outcomes(diceCount);
         if (all.Count <= limit) return all;
@@ -95,7 +95,7 @@ public sealed partial class BotAdvisor : IBotAdvisor
         return result;
     }
 
-    private sealed record RollOutcome(int[] Counts, double Probability);
+    internal sealed record RollOutcome(int[] Counts, double Probability);
 
     private sealed record MoveChoice(double Value, AvailableMoveDto Move);
 

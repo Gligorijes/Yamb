@@ -2,6 +2,9 @@ param(
     [string]$Dotnet = '',
     [string]$Version = '1.0.0',
     [string]$Runtime = 'win-x64',
+    [string]$CertificatePath = '',
+    [string]$CertificatePassword = '',
+    [string]$TimestampUrl = 'http://timestamp.digicert.com',
     [switch]$SkipTests
 )
 
@@ -10,6 +13,45 @@ $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($Dotnet)) {
     if ($env:DOTNET_ROOT) { $Dotnet = $env:DOTNET_ROOT }
     else { $Dotnet = 'dotnet' }
+}
+
+$signTool = $null
+if (-not [string]::IsNullOrWhiteSpace($CertificatePath)) {
+    if (-not (Test-Path -LiteralPath $CertificatePath)) {
+        throw "Signing certificate not found: $CertificatePath"
+    }
+
+    $command = Get-Command signtool.exe -ErrorAction SilentlyContinue
+    if ($command) {
+        $signTool = $command.Source
+    } else {
+        $kitsRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+        if (Test-Path -LiteralPath $kitsRoot) {
+            $candidate = Get-ChildItem -LiteralPath $kitsRoot -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+                Where-Object { $_.FullName -match '\\x64\\' } |
+                Sort-Object FullName -Descending |
+                Select-Object -First 1
+            if ($candidate) { $signTool = $candidate.FullName }
+        }
+    }
+
+    if (-not $signTool) {
+        throw 'signtool.exe was not found. Install the Windows SDK or add signtool to PATH.'
+    }
+}
+
+function Sign-Artifact([string]$Path) {
+    if (-not $signTool) { return }
+    $signArgs = @('sign', '/fd', 'SHA256', '/f', $CertificatePath)
+    if (-not [string]::IsNullOrWhiteSpace($CertificatePassword)) {
+        $signArgs += @('/p', $CertificatePassword)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($TimestampUrl)) {
+        $signArgs += @('/tr', $TimestampUrl, '/td', 'SHA256')
+    }
+    $signArgs += $Path
+    & $signTool @signArgs
+    if ($LASTEXITCODE -ne 0) { throw "Signing failed: $Path" }
 }
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -53,6 +95,7 @@ $publishedGame = Join-Path $payloadDir 'Yamb.Presentation.Wpf.exe'
 if (-not (Test-Path $publishedGame)) { throw 'Published game exe not found.' }
 $standaloneGame = Join-Path $payloadDir 'Yamb.exe'
 Move-Item -LiteralPath $publishedGame -Destination $standaloneGame -Force
+Sign-Artifact $standaloneGame
 
 Write-Host '== Publish installer exe ==' -ForegroundColor Cyan
 if (Test-Path $artifactDir) { Remove-Item -Recurse -Force $artifactDir }
@@ -61,6 +104,7 @@ $null = New-Item -ItemType Directory -Path $artifactDir -Force
 if ($LASTEXITCODE -ne 0) { throw 'Installer publish failed.' }
 
 Copy-Item -LiteralPath $standaloneGame -Destination (Join-Path $artifactDir 'Yamb.exe') -Force
+Sign-Artifact (Join-Path $artifactDir 'YambSetup.exe')
 
 Write-Host ''
 Write-Host '== Release artifacts ==' -ForegroundColor Green

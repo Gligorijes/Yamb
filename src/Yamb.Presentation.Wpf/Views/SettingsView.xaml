@@ -422,6 +422,83 @@
                                            Foreground="{DynamicResource MutedTextBrush}" />
                             </CheckBox>
 
+                            <Border Height="1"
+                                    Background="{DynamicResource BorderBrush}"
+                                    Margin="0,18,0,16" />
+
+                            <TextBlock Text="{DynamicResource L.Settings.BotDifficulty}"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <RadioButton x:Name="BotNormalRadio"
+                                             Grid.Column="0"
+                                             GroupName="BotDifficulty"
+                                             Height="54"
+                                             Padding="8,6"
+                                             HorizontalContentAlignment="Center"
+                                             Style="{StaticResource ModeCardStyle}"
+                                             Checked="OnBotDifficultyChanged"
+                                             AutomationProperties.AutomationId="BotNormal">
+                                    <TextBlock Text="{DynamicResource L.Settings.BotNormal}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold" />
+                                </RadioButton>
+
+                                <RadioButton x:Name="BotHardRadio"
+                                             Grid.Column="2"
+                                             GroupName="BotDifficulty"
+                                             Height="54"
+                                             Padding="8,6"
+                                             HorizontalContentAlignment="Center"
+                                             Style="{StaticResource ModeCardStyle}"
+                                             Checked="OnBotDifficultyChanged"
+                                             AutomationProperties.AutomationId="BotHard">
+                                    <TextBlock Text="{DynamicResource L.Settings.BotHard}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold" />
+                                </RadioButton>
+
+                                <RadioButton x:Name="BotExpertRadio"
+                                             Grid.Column="4"
+                                             GroupName="BotDifficulty"
+                                             Height="54"
+                                             Padding="8,6"
+                                             HorizontalContentAlignment="Center"
+                                             Style="{StaticResource ModeCardStyle}"
+                                             Checked="OnBotDifficultyChanged"
+                                             AutomationProperties.AutomationId="BotExpert">
+                                    <TextBlock Text="{DynamicResource L.Settings.BotExpert}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold" />
+                                </RadioButton>
+
+                                <RadioButton x:Name="BotMasterRadio"
+                                             Grid.Column="6"
+                                             GroupName="BotDifficulty"
+                                             Height="54"
+                                             Padding="8,6"
+                                             HorizontalContentAlignment="Center"
+                                             Style="{StaticResource ModeCardStyle}"
+                                             Checked="OnBotDifficultyChanged"
+                                             AutomationProperties.AutomationId="BotMaster">
+                                    <TextBlock Text="{DynamicResource L.Settings.BotMaster}"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold" />
+                                </RadioButton>
+                            </Grid>
+
                             <Border Background="{DynamicResource AccentSoftBrush}"
                                     BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1"

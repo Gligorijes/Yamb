@@ -7,8 +7,9 @@ using Yamb.Domain.Enums;
 namespace Yamb.Infrastructure.Telemetry;
 
 /// <summary>
-/// Persists anonymous, local-only telemetry events so the analytics interface
-/// is no longer a no-op. No data leaves the machine.
+/// Persists local-only telemetry events so the analytics interface is no
+/// longer a no-op. No data leaves the machine. Events may contain player
+/// names entered in the game, so this is not anonymous telemetry.
 /// </summary>
 public sealed class JsonFileAnalyticsService : IAnalyticsService
 {

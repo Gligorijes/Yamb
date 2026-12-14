@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using Yamb.Application.Models;
 
 namespace Yamb.Presentation.Wpf;
 
@@ -52,6 +53,8 @@ public static class WpfSettings
 
     public static bool AutoCalculate { get; set; } = true;
 
+    public static BotDifficulty BotDifficulty { get; set; } = BotDifficulty.Hard;
+
     private static int _animationFps = DefaultAnimationFps;
 
     public static int AnimationFps
@@ -82,6 +85,9 @@ public static class WpfSettings
             CustomTheme.Normalize();
             Language = Enum.TryParse<AppLanguage>(data.Language, out var language) ? language : AppLanguage.Serbian;
             AutoCalculate = data.AutoCalculate ?? true;
+            BotDifficulty = Enum.TryParse<BotDifficulty>(data.BotDifficulty, ignoreCase: true, out var botDifficulty)
+                ? botDifficulty
+                : BotDifficulty.Hard;
             AnimationFps = data.AnimationFps ?? DefaultAnimationFps;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
@@ -108,6 +114,7 @@ public static class WpfSettings
                 CustomTheme = CustomTheme,
                 Language = Language.ToString(),
                 AutoCalculate = AutoCalculate,
+                BotDifficulty = BotDifficulty.ToString(),
                 AnimationFps = AnimationFps
             };
 
@@ -138,6 +145,7 @@ public static class WpfSettings
         CustomTheme = CustomThemePalette.CreateDefault();
         Language = AppLanguage.Serbian;
         AutoCalculate = true;
+        BotDifficulty = BotDifficulty.Hard;
         AnimationFps = DefaultAnimationFps;
     }
 
@@ -156,6 +164,8 @@ public static class WpfSettings
         public string Language { get; set; } = "Serbian";
 
         public bool? AutoCalculate { get; set; }
+
+        public string BotDifficulty { get; set; } = "Hard";
 
         public int? AnimationFps { get; set; }
     }

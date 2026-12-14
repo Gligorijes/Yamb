@@ -51,9 +51,16 @@ internal sealed class FakeLeaderboardRepository : ILeaderboardRepository
 
     public IReadOnlyList<LeaderboardEntry> Entries => _entries.OrderByDescending(e => e.Score).ToList();
 
-    public Task<IReadOnlyList<LeaderboardEntry>> GetTopAsync(int count) =>
+    public IReadOnlyList<LeaderboardEntry> EntriesFor(int columnCount) =>
+        _entries
+            .Where(e => e.ColumnCount == columnCount)
+            .OrderByDescending(e => e.Score)
+            .ThenBy(e => e.AchievedAt)
+            .ToList();
+
+    public Task<IReadOnlyList<LeaderboardEntry>> GetTopAsync(int columnCount, int count) =>
         Task.FromResult<IReadOnlyList<LeaderboardEntry>>(
-            _entries.OrderByDescending(e => e.Score).ThenBy(e => e.AchievedAt).Take(count).ToList());
+            EntriesFor(columnCount).Take(count).ToList());
 
     public Task AddAsync(LeaderboardEntry entry)
     {
@@ -61,16 +68,17 @@ internal sealed class FakeLeaderboardRepository : ILeaderboardRepository
         return Task.CompletedTask;
     }
 
-    public Task<bool> QualifiesAsync(int score, int topN)
+    public Task<bool> QualifiesAsync(int columnCount, int score, int topN)
     {
-        if (_entries.Count < topN) return Task.FromResult(true);
-        int cutoff = _entries.OrderByDescending(e => e.Score).ThenBy(e => e.AchievedAt).Skip(topN - 1).First().Score;
+        var entries = EntriesFor(columnCount);
+        if (entries.Count < topN) return Task.FromResult(true);
+        int cutoff = entries[topN - 1].Score;
         return Task.FromResult(score > cutoff);
     }
 
-    public Task TrimToAsync(int max)
+    public Task TrimToAsync(int columnCount, int max)
     {
-        var toRemove = _entries.OrderByDescending(e => e.Score).ThenBy(e => e.AchievedAt).Skip(max).ToList();
+        var toRemove = EntriesFor(columnCount).Skip(max).ToList();
         foreach (var entry in toRemove)
         {
             _entries.Remove(entry);
@@ -78,9 +86,9 @@ internal sealed class FakeLeaderboardRepository : ILeaderboardRepository
         return Task.CompletedTask;
     }
 
-    public Task ClearAsync()
+    public Task ClearAsync(int columnCount)
     {
-        _entries.Clear();
+        _entries.RemoveAll(e => e.ColumnCount == columnCount);
         return Task.CompletedTask;
     }
 }

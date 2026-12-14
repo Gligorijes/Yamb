@@ -47,8 +47,11 @@ public sealed partial class BotAdvisor : IBotAdvisor
             desired[i] = true;
         }
 
+        // Apply releases before new holds. This avoids a transient state where
+        // the domain guard rejects a hold before a later release opens a move.
         return Enumerable.Range(0, dice.Count)
             .Where(index => desired[index] != dice[index].IsHeld)
+            .OrderBy(index => dice[index].IsHeld ? 0 : 1)
             .ToList();
     }
 
@@ -80,11 +83,9 @@ public sealed partial class BotAdvisor : IBotAdvisor
         }
 
         int columnEmpty = Math.Max(0, Enum.GetValues<Row>().Length - columnFilled);
-        int remainingTurns = sheet.Cells.Values
-            .Select(column => Enum.GetValues<Row>().Count(row => !column.TryGetValue(row, out var value) || !value.HasValue))
-            .DefaultIfEmpty(1)
-            .Max();
-        remainingTurns = Math.Max(1, remainingTurns);
+        // Each turn fills exactly one cell, so the remaining turn count is the
+        // total number of empty cells, not the emptiest column.
+        int remainingTurns = Math.Max(1, sheet.TotalCells - sheet.FilledCells);
         double columnUrgency = Math.Clamp((double)columnEmpty / remainingTurns, 0, 2.5);
 
         double value = score + bonusDelta;
@@ -199,7 +200,9 @@ public sealed partial class BotAdvisor : IBotAdvisor
         if (cells is null) return 0;
 
         int scoringDice = rules.ScoringDiceCount;
-        int ones = row == Row.Ones ? score : GetCell(cells, Row.Ones) ?? scoringDice - 1;
+        // An unfilled Ones cell is not worth four points; using a high default
+        // made the bot over-value Max-Min potential.
+        double ones = row == Row.Ones ? score : GetCell(cells, Row.Ones) ?? 0;
         int max = row == Row.Max ? score : GetCell(cells, Row.Max) ?? scoringDice * 6 - 4;
         int min = row == Row.Min ? score : GetCell(cells, Row.Min) ?? scoringDice + 4;
         double potential = Math.Max(0, max - min) * Math.Max(0, ones);

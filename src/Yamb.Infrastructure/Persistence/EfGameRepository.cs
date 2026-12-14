@@ -14,23 +14,24 @@ namespace Yamb.Infrastructure.Persistence;
 
 public sealed class EfGameRepository : IGameRepository
 {
-    private readonly YambDbContext _db;
+    private readonly IDbContextFactory<YambDbContext> _dbFactory;
     private readonly GameRuleset _rules;
     private readonly ILogger<EfGameRepository> _logger;
 
     public EfGameRepository(
-        YambDbContext db,
+        IDbContextFactory<YambDbContext> dbFactory,
         GameRuleset rules,
         ILogger<EfGameRepository>? logger = null)
     {
-        _db = db;
+        _dbFactory = dbFactory;
         _rules = rules;
         _logger = logger ?? NullLogger<EfGameRepository>.Instance;
     }
 
     public async Task<YambGame?> GetByIdAsync(Guid id)
     {
-        var entity = await _db.SavedGames.AsNoTracking().FirstOrDefaultAsync(g => g.Id == id);
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var entity = await db.SavedGames.AsNoTracking().FirstOrDefaultAsync(g => g.Id == id);
         if (entity is null) return null;
 
         try
@@ -41,7 +42,7 @@ public sealed class EfGameRepository : IGameRepository
         catch (Exception ex) when (ex is JsonException or DomainException or ArgumentException or InvalidOperationException)
         {
             _logger.LogWarning(ex, "Saved game {GameId} could not be restored.", id);
-            throw new GameException("This saved game is damaged and cannot be loaded.", ex);
+            throw new GameException("This saved game is damaged and cannot be loaded.", ex, ErrorCode.DamagedGame);
         }
     }
 
@@ -49,10 +50,11 @@ public sealed class EfGameRepository : IGameRepository
     {
         var json = JsonSerializer.Serialize(game.ToSnapshot());
 
-        var entity = await _db.SavedGames.FirstOrDefaultAsync(g => g.Id == game.Id);
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var entity = await db.SavedGames.FirstOrDefaultAsync(g => g.Id == game.Id);
         if (entity is null)
         {
-            _db.SavedGames.Add(new SavedGameEntity
+            db.SavedGames.Add(new SavedGameEntity
             {
                 Id = game.Id,
                 Mode = game.Mode,
@@ -69,21 +71,23 @@ public sealed class EfGameRepository : IGameRepository
             entity.SavedAt = DateTime.UtcNow;
         }
 
-        await _db.SaveChangesAsync();
+        await db.SaveChangesAsync();
     }
 
     public async Task DeleteAsync(Guid id)
     {
-        var entity = await _db.SavedGames.FirstOrDefaultAsync(g => g.Id == id);
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var entity = await db.SavedGames.FirstOrDefaultAsync(g => g.Id == id);
         if (entity is null) return;
 
-        _db.SavedGames.Remove(entity);
-        await _db.SaveChangesAsync();
+        db.SavedGames.Remove(entity);
+        await db.SaveChangesAsync();
     }
 
     public async Task<IReadOnlyList<GameSummaryDto>> ListSummariesAsync()
     {
-        var rows = await _db.SavedGames
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var rows = await db.SavedGames
             .AsNoTracking()
             .OrderByDescending(g => g.SavedAt)
             .Select(g => new { g.SnapshotJson, g.SavedAt })

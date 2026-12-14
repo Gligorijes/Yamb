@@ -1,5 +1,35 @@
 # Istorija verzija / Build history
 
+## [Unreleased]
+- Dodata je petokolonska varijanta table, pa izbor sada pokriva sve veličine od 4 do 10 kolona.
+- Konzolni režim protiv bota sada traži dva igrača (čovek + bot) i više ne pada pri pokretanju.
+- Konzolni izbor tabele prihvata numeričke opcije bez tumačenja broja kao nepostojeće enum vrednosti.
+- DbContext se sada pravi po operaciji preko `IDbContextFactory`, umesto da živi koliko i aplikacija.
+- WPF i konzolni host sada validiraju DI scope i ne drže scoped servise u root provider-u.
+- U tabeli su sada klikabilna samo legalna polja; najava je i dalje dostupna posle prvog bacanja.
+- Help tekst objašnjava da varijante sa manje kolona preskaču kolone kojih nema.
+- Greške sada nose stabilne kodove, pa prevod više ne zavisi od tačnog engleskog teksta poruke.
+- Lokalna telemetrija je jasno označena kao lokalna, a ne anonimna.
+- Installer čuva kopiju sebe u instalacionom direktorijumu, pa deinstalacija radi i ako je originalni setup obrisan.
+- Rang lista je sada razdvojena po broju kolona (4–10), pa se rezultati za 7 kolona više ne mešaju sa 4 ili 10 kolona; postojeći rezultati se migriraju u grupu za 7 kolona.
+- WPF rang lista ima izbor broja kolona, a ekran posle završene partije otvara tabelu za upravo odigrani broj kolona.
+- Bot sada u svakom čvoru razmatra i „upiši sada”, a ne samo „baci ponovo”; uklonjena je i opcija „zadrži sve kockice” koja je trošila prazno bacanje.
+- Ispravljeni su obračun preostalih poteza, Max–Min potencijal jedinica, sigurnost zadržavanja kockica i keširanje plana po potezu.
+- Najava sada razmatra sve kandidate umesto fiksnog top-7 spiska i fiksnog praga.
+- Dodati su nivoi težine bota (Normal, Hard, Expert, Master) u podešavanjima i konzoli; Expert koristi egzaktne ishode na korenu i rollout simulaciju ostatka partije u okviru 500 ms budžeta, a Master proširuje budžet na 1500 ms, broj kandidata i broj rollouts.
+- Rollout politika sada vrednuje i bonuse (gornja sekcija, Max–Min), a svi kandidati u istom krugu dele isti tok kockica radi pravednijeg poređenja.
+- Bot testovi više ne koriste refleksiju za privatne metode; interni API je dostupan test projektu.
+- JSONL log više ne čita ceo fajl pri svakom upisu, već samo kada stvarno treba skratiti log.
+- Aplikacija, testovi i installer su prešli na .NET 10 LTS; CI i Stryker su ažurirani na odgovarajuće verzije.
+- Konzola sada podrazumevano koristi istu `%LOCALAPPDATA%\Yamb` bazu kao WPF; `appsettings.json` više ne nameće `yamb.db` u radnom direktorijumu.
+- Benchmarkski alat je uključen u solution, poštuje `--seed`, može da pravi izlazni direktorijum i podržava `--fixed-rollouts` za reproducibilne partije.
+- Bot self-play test koristi fiksni seed, a vremenski pragovi u rollout testovima su ublaženi radi stabilnijeg CI-ja.
+- Bot sada za poslednji potez računa tačan finalni skor umesto heurističke procene.
+- Dodat je `Yamb.Bot.Trainer` za offline self-play treniranje lokalnog iskustva bota (`bot-experience.json`).
+- Benchmark alat podržava `--audit-every` i `--audit-budget` za nezavisnu rollout procenu regret-a i analizu poteza u izgubljenim partijama.
+- `build-release.ps1` podržava opciono Authenticode potpisivanje preko `-CertificatePath` / `-CertificatePassword`; bez sertifikata artefakti ostaju nepotpisani.
+- Lokalizacija je prebačena sa ručnog C# dictionary-ja na `.resx` resurse (`Strings.resx` i `Strings.en.resx`).
+
 ## [1.0.0] - 2026-11-30
 - Sprečeno je da poslednji potez ostane bez legalnog polja: zadržavanje kockica se odbija kada bi zaključalo jedino otvorenu Ručnu kolonu, a stari snimci se oporavljaju otpuštanjem zadržanih kockica na trećem bacanju — u domenu, WPF interfejsu i konzolnom/WPF botu.
 - Pomoć sada ispravno navodi `Min = 30` i opisuje i 5- i 6-kockične igre; test podaci više ne koriste zastareli `Min = 5`.

@@ -31,7 +31,7 @@ public static class YambInfrastructureExtensions
         string connectionString)
     {
         services.AddLogging();
-        services.AddDbContext<YambDbContext>(options => options.UseSqlite(connectionString));
+        services.AddDbContextFactory<YambDbContext>(options => options.UseSqlite(connectionString));
         services.AddScoped<IGameRepository, EfGameRepository>();
         services.AddScoped<ILeaderboardRepository, EfLeaderboardRepository>();
         services.RemoveAll<IBotExperienceStore>();
@@ -52,7 +52,8 @@ public static class YambInfrastructureExtensions
     public static async Task InitializeYambDatabaseAsync(this IServiceProvider provider)
     {
         using var scope = provider.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<YambDbContext>();
+        var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<YambDbContext>>();
+        await using var db = await factory.CreateDbContextAsync();
 
         await StampLegacyDatabaseAsync(db);
         await db.Database.MigrateAsync();

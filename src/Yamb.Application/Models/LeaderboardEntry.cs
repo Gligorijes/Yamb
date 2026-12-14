@@ -1,3 +1,8 @@
 namespace Yamb.Application.Models;
 
-public sealed record LeaderboardEntry(Guid Id, string Participants, int Score, DateTime AchievedAt);
+public sealed record LeaderboardEntry(
+    Guid Id,
+    int ColumnCount,
+    string Participants,
+    int Score,
+    DateTime AchievedAt);

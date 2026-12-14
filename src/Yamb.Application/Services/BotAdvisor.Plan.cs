@@ -12,10 +12,10 @@ public sealed partial class BotAdvisor : IBotAdvisor
 {
     private sealed class Plan
     {
-        private const int RootHoldLimit = 64;
-        private const int NestedHoldLimit = 6;
-        private const int RootOutcomeLimit = 72;
-        private const int NestedOutcomeLimit = 16;
+        private readonly int _rootHoldLimit;
+        private readonly int _nestedHoldLimit;
+        private readonly int _rootOutcomeLimit;
+        private readonly int _nestedOutcomeLimit;
 
         private readonly BotAdvisor _owner;
         private readonly GameDto _game;
@@ -25,6 +25,7 @@ public sealed partial class BotAdvisor : IBotAdvisor
         private readonly Dictionary<(AvailableMoveDto Move, int Score), int> _bonusDeltas = new();
         private readonly Row? _announcedRow;
         private readonly int _startRoll;
+        private readonly bool _isFinalMove;
         private readonly string _stateKey;
         private readonly Dictionary<string, double> _cache = new(StringComparer.Ordinal);
 
@@ -34,8 +35,37 @@ public sealed partial class BotAdvisor : IBotAdvisor
             GameRuleset rules,
             ScoringEngine engine,
             IReadOnlyList<AvailableMoveDto> candidates,
-            Row? announcedRow)
+            Row? announcedRow,
+            BotDifficulty difficulty)
         {
+            switch (difficulty)
+            {
+                case BotDifficulty.Normal:
+                    _rootHoldLimit = 32;
+                    _nestedHoldLimit = 6;
+                    _rootOutcomeLimit = 72;
+                    _nestedOutcomeLimit = 16;
+                    break;
+                case BotDifficulty.Hard:
+                    _rootHoldLimit = 64;
+                    _nestedHoldLimit = 8;
+                    _rootOutcomeLimit = int.MaxValue;
+                    _nestedOutcomeLimit = 24;
+                    break;
+                case BotDifficulty.Expert:
+                    _rootHoldLimit = 64;
+                    _nestedHoldLimit = 10;
+                    _rootOutcomeLimit = int.MaxValue;
+                    _nestedOutcomeLimit = 48;
+                    break;
+                default:
+                    _rootHoldLimit = 64;
+                    _nestedHoldLimit = 12;
+                    _rootOutcomeLimit = int.MaxValue;
+                    _nestedOutcomeLimit = 64;
+                    break;
+            }
+
             _owner = owner;
             _game = game;
             _rules = rules;
@@ -47,6 +77,7 @@ public sealed partial class BotAdvisor : IBotAdvisor
                 .ToList();
             _announcedRow = announcedRow;
             _startRoll = game.RollNumber;
+            _isFinalMove = IsFinalMove(game);
             _stateKey = BotExperienceKeys.State(game);
         }
 
@@ -133,14 +164,15 @@ public sealed partial class BotAdvisor : IBotAdvisor
 
         private bool IsRoot(int rollNumber) => rollNumber == _startRoll;
 
-        private int HoldLimitFor(int rollNumber) => IsRoot(rollNumber) ? RootHoldLimit : NestedHoldLimit;
+        private int HoldLimitFor(int rollNumber) => IsRoot(rollNumber) ? _rootHoldLimit : _nestedHoldLimit;
 
-        private int OutcomeLimitFor(int rollNumber) => IsRoot(rollNumber) ? RootOutcomeLimit : NestedOutcomeLimit;
+        private int OutcomeLimitFor(int rollNumber) => IsRoot(rollNumber) ? _rootOutcomeLimit : _nestedOutcomeLimit;
 
         private IReadOnlyList<int[]> HoldChoices(int[] counts, int rollNumber)
         {
             int total = Sum(counts);
             var choices = SubCounts(counts)
+                .Where(kept => Sum(kept) < total)
                 .Select(kept => (int[])kept.Clone())
                 .OrderByDescending(kept => TargetedHoldPriority(kept, _candidates))
                 .ThenByDescending(Sum)
@@ -148,14 +180,13 @@ public sealed partial class BotAdvisor : IBotAdvisor
                 .Take(HoldLimitFor(rollNumber))
                 .ToList();
 
-            if (!choices.Any(kept => Sum(kept) == total)) choices.Add((int[])counts.Clone());
             if (!choices.Any(kept => Sum(kept) == 0)) choices.Insert(0, new int[counts.Length]);
             return choices;
         }
 
         private double LockPremium(AvailableMoveDto move, int score, int rollNumber)
         {
-            if (score <= 0) return 0;
+            if (_isFinalMove || score <= 0) return 0;
             int maximum = _engine.GetMaximum(move.Row);
             if (move.Row == Row.Straight) return rollNumber == 1 ? 22 : 8;
             if (IsHighCeilingRow(move.Row) && score == maximum)
@@ -176,21 +207,12 @@ public sealed partial class BotAdvisor : IBotAdvisor
                 return terminal;
             }
 
-            double best = double.NegativeInfinity;
-            if (rollNumber <= 2)
-            {
-                var immediate = BestMoveInternal(counts, rollNumber, allThrown);
-                if (immediate is not null)
-                {
-                    var scores = RowScores(counts, rollNumber, _engine, _rules);
-                    double premium = LockPremium(immediate.Move, scores[(int)immediate.Move.Row], rollNumber);
-                    if (premium > 0)
-                    {
-                        double locked = immediate.Value + premium;
-                        if (locked > best) best = locked;
-                    }
-                }
-            }
+            // Stopping is a legal action at every roll, not only for premium
+            // combinations. Without this, nested evaluations over-value rolling.
+            double best = BestMoveInternal(counts, rollNumber, allThrown)?.Value ?? double.NegativeInfinity;
+            var scores = RowScores(counts, rollNumber, _engine, _rules);
+            double locked = BestLockedValue(counts, rollNumber, allThrown, scores);
+            if (locked > best) best = locked;
 
             foreach (var kept in HoldChoices(counts, rollNumber))
             {
@@ -262,12 +284,42 @@ public sealed partial class BotAdvisor : IBotAdvisor
         private bool IsMaximumScore(Row row, int score) =>
             score == _engine.GetMaximum(row);
 
-        private double CandidateValue(AvailableMoveDto move, int score) =>
-            _owner.MoveValue(_game, _engine, _rules, move, score, BonusDeltaFor(move, score)) +
-            _owner.ExperienceBonus(
-                BotDecisionKind.Move,
-                _stateKey,
-                BotExperienceKeys.Move(move));
+        private double CandidateValue(AvailableMoveDto move, int score)
+        {
+            int bonusDelta = BonusDeltaFor(move, score);
+            if (_isFinalMove)
+            {
+                // The last cell decides the exact final score. Do not dilute it
+                // with heuristic weights or stale experience.
+                return _game.Players[_game.CurrentPlayerIndex].Scoresheet.CurrentScore +
+                       score + bonusDelta;
+            }
+
+            return _owner.MoveValue(_game, _engine, _rules, move, score, bonusDelta) +
+                   _owner.ExperienceBonus(
+                       BotDecisionKind.Move,
+                       _stateKey,
+                       BotExperienceKeys.Move(move));
+        }
+
+        private static bool IsFinalMove(GameDto game)
+        {
+            for (int i = 0; i < game.Players.Count; i++)
+            {
+                var sheet = game.Players[i].Scoresheet;
+                int empty = sheet.TotalCells - sheet.FilledCells;
+                if (i == game.CurrentPlayerIndex)
+                {
+                    if (empty != 1) return false;
+                }
+                else if (empty != 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
 
         /// <summary>
         /// Best immediately lockable score across all candidates, not just the

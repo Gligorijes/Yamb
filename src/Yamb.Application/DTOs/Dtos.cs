@@ -41,13 +41,26 @@ public record GameDto(
     public int MaxRollsPerTurn { get; init; }
 
     public int ScoringDiceCount { get; init; }
+
+    public Row? DirectedRow { get; init; }
+
+    public bool ObligatoryUnlocked { get; init; }
+
+    public Row? LastAnnouncementRow { get; init; }
+
+    public int? LastAnnouncementPlayerIndex { get; init; }
 }
 
 public record AvailableMoveDto(Column Column, Row Row, int PreviewScore);
 
 public record PlayerScoreDto(string Name, int Score);
 
-public record LeaderboardEntryDto(int Rank, string Participants, int Score, DateTime AchievedAt);
+public record LeaderboardEntryDto(
+    int Rank,
+    int ColumnCount,
+    string Participants,
+    int Score,
+    DateTime AchievedAt);
 
 public record SavedPlayerSummaryDto(string Name, int Score, int FilledCells);
 

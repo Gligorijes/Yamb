@@ -17,31 +17,53 @@ using Yamb.Infrastructure.Telemetry;
 
 namespace Yamb.Infrastructure.Tests;
 
-public class EfLeaderboardRepositoryTests
+internal sealed class TestDbContextFactory : IDbContextFactory<YambDbContext>
 {
-    private static YambDbContext CreateContext()
+    private readonly DbContextOptions<YambDbContext> _options;
+
+    public TestDbContextFactory(DbContextOptions<YambDbContext> options) => _options = options;
+
+    public YambDbContext CreateDbContext() => new(_options);
+}
+
+internal sealed class TestDatabase : IDisposable
+{
+    private readonly SqliteConnection _connection;
+
+    public TestDatabase()
     {
-        var connection = new SqliteConnection("Data Source=:memory:");
-        connection.Open();
+        _connection = new SqliteConnection("Data Source=:memory:");
+        _connection.Open();
         var options = new DbContextOptionsBuilder<YambDbContext>()
-            .UseSqlite(connection)
+            .UseSqlite(_connection)
             .Options;
-        var db = new YambDbContext(options);
+        Options = options;
+        Factory = new TestDbContextFactory(options);
+
+        using var db = new YambDbContext(options);
         db.Database.EnsureCreated();
-        return db;
     }
 
+    public DbContextOptions<YambDbContext> Options { get; }
+
+    public TestDbContextFactory Factory { get; }
+
+    public void Dispose() => _connection.Dispose();
+}
+
+public class EfLeaderboardRepositoryTests
+{
     [Fact]
     public async Task AddAndGetTop_OrdersByScoreDescending()
     {
-        using var db = CreateContext();
-        var repo = new EfLeaderboardRepository(db);
+        using var database = new TestDatabase();
+        var repo = new EfLeaderboardRepository(database.Factory);
 
-        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), "A", 100, DateTime.UtcNow));
-        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), "B", 300, DateTime.UtcNow));
-        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), "C", 200, DateTime.UtcNow));
+        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), 7, "A", 100, DateTime.UtcNow));
+        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), 7, "B", 300, DateTime.UtcNow));
+        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), 7, "C", 200, DateTime.UtcNow));
 
-        var top = await repo.GetTopAsync(2);
+        var top = await repo.GetTopAsync(7, 2);
 
         top.Select(e => e.Score).Should().ContainInOrder(300, 200);
     }
@@ -49,63 +71,72 @@ public class EfLeaderboardRepositoryTests
     [Fact]
     public async Task Qualifies_EmptyLeaderboard_ReturnsTrue()
     {
-        using var db = CreateContext();
-        var repo = new EfLeaderboardRepository(db);
+        using var database = new TestDatabase();
+        var repo = new EfLeaderboardRepository(database.Factory);
 
-        (await repo.QualifiesAsync(1, topN: 10)).Should().BeTrue();
+        (await repo.QualifiesAsync(7, 1, topN: 10)).Should().BeTrue();
     }
 
     [Fact]
     public async Task Qualifies_BelowCutoff_ReturnsFalse()
     {
-        using var db = CreateContext();
-        var repo = new EfLeaderboardRepository(db);
+        using var database = new TestDatabase();
+        var repo = new EfLeaderboardRepository(database.Factory);
 
         for (int i = 0; i < 10; i++)
         {
-            await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), $"P{i}", 100 + i, DateTime.UtcNow));
+            await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), 7, $"P{i}", 100 + i, DateTime.UtcNow));
         }
 
-        (await repo.QualifiesAsync(95, topN: 10)).Should().BeFalse();
-        (await repo.QualifiesAsync(999, topN: 10)).Should().BeTrue();
+        (await repo.QualifiesAsync(7, 95, topN: 10)).Should().BeFalse();
+        (await repo.QualifiesAsync(7, 999, topN: 10)).Should().BeTrue();
     }
 
     [Fact]
     public async Task TrimTo_RemovesEntriesBeyondMax()
     {
-        using var db = CreateContext();
-        var repo = new EfLeaderboardRepository(db);
+        using var database = new TestDatabase();
+        var repo = new EfLeaderboardRepository(database.Factory);
 
         for (int i = 0; i < 5; i++)
         {
-            await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), $"P{i}", i * 10, DateTime.UtcNow));
+            await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), 7, $"P{i}", i * 10, DateTime.UtcNow));
         }
 
-        await repo.TrimToAsync(3);
+        await repo.TrimToAsync(7, 3);
 
-        (await repo.GetTopAsync(10)).Should().HaveCount(3);
+        (await repo.GetTopAsync(7, 10)).Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task LeaderboardEntries_AreIsolatedByColumnCount()
+    {
+        using var database = new TestDatabase();
+        var repo = new EfLeaderboardRepository(database.Factory);
+
+        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), 7, "Seven", 100, DateTime.UtcNow));
+        await repo.AddAsync(new LeaderboardEntry(Guid.NewGuid(), 10, "Ten", 900, DateTime.UtcNow));
+
+        var seven = await repo.GetTopAsync(7, 10);
+        var ten = await repo.GetTopAsync(10, 10);
+
+        seven.Should().ContainSingle().Which.Participants.Should().Be("Seven");
+        ten.Should().ContainSingle().Which.Participants.Should().Be("Ten");
+
+        await repo.ClearAsync(7);
+
+        (await repo.GetTopAsync(7, 10)).Should().BeEmpty();
+        (await repo.GetTopAsync(10, 10)).Should().ContainSingle();
     }
 }
 
 public class EfGameRepositoryTests
 {
-    private static YambDbContext CreateContext()
-    {
-        var connection = new SqliteConnection("Data Source=:memory:");
-        connection.Open();
-        var options = new DbContextOptionsBuilder<YambDbContext>()
-            .UseSqlite(connection)
-            .Options;
-        var db = new YambDbContext(options);
-        db.Database.EnsureCreated();
-        return db;
-    }
-
     [Fact]
     public async Task SaveAndLoad_PreservesGameState()
     {
-        using var db = CreateContext();
-        var repo = new EfGameRepository(db, GameRuleset.Default);
+        using var database = new TestDatabase();
+        var repo = new EfGameRepository(database.Factory, GameRuleset.Default);
         var game = new YambGame(GameMode.TwoPlayer,
             new[] { new Player("Ana"), new Player("Bog") });
         game.Roll();
@@ -127,8 +158,8 @@ public class EfGameRepositoryTests
     [Fact]
     public async Task SaveAndLoad_PreservesFiveDiceRules()
     {
-        using var db = CreateContext();
-        var repo = new EfGameRepository(db, GameRuleset.Default);
+        using var database = new TestDatabase();
+        var repo = new EfGameRepository(database.Factory, GameRuleset.Default);
         var rules = GameRuleset.Default with { DiceCount = 5, ScoringDiceCount = 5 };
         var game = new YambGame(
             GameMode.SinglePlayer,
@@ -148,8 +179,8 @@ public class EfGameRepositoryTests
     [Fact]
     public async Task SaveTwice_UpdatesExistingSnapshot()
     {
-        using var db = CreateContext();
-        var repo = new EfGameRepository(db, GameRuleset.Default);
+        using var database = new TestDatabase();
+        var repo = new EfGameRepository(database.Factory, GameRuleset.Default);
         var game = new YambGame(GameMode.SinglePlayer, new[] { new Player("Ana") });
 
         await repo.SaveAsync(game);
@@ -165,8 +196,8 @@ public class EfGameRepositoryTests
     [Fact]
     public async Task WriteOnLoadedGame_PersistsCorrectly()
     {
-        using var db = CreateContext();
-        var repo = new EfGameRepository(db, GameRuleset.Default);
+        using var database = new TestDatabase();
+        var repo = new EfGameRepository(database.Factory, GameRuleset.Default);
         var game = new YambGame(GameMode.SinglePlayer, new[] { new Player("Ana") });
         game.Roll();
         await repo.SaveAsync(game);
@@ -182,8 +213,8 @@ public class EfGameRepositoryTests
     [Fact]
     public async Task ListSummaries_ReturnsSavedGames()
     {
-        using var db = CreateContext();
-        var repo = new EfGameRepository(db, GameRuleset.Default);
+        using var database = new TestDatabase();
+        var repo = new EfGameRepository(database.Factory, GameRuleset.Default);
         var game = new YambGame(GameMode.SinglePlayer, new[] { new Player("Ana") });
         await repo.SaveAsync(game);
 
@@ -202,8 +233,8 @@ public class EfGameRepositoryTests
     [Fact]
     public async Task Delete_RemovesSavedGame()
     {
-        using var db = CreateContext();
-        var repo = new EfGameRepository(db, GameRuleset.Default);
+        using var database = new TestDatabase();
+        var repo = new EfGameRepository(database.Factory, GameRuleset.Default);
         var game = new YambGame(GameMode.SinglePlayer, new[] { new Player("Ana") });
         await repo.SaveAsync(game);
 
@@ -373,12 +404,36 @@ public class DatabaseMigrationTests
             await using (var provider = BuildProvider(freshPath))
                 await provider.InitializeYambDatabaseAsync();
 
-            // Simulate a database created by the old EnsureCreated runner.
-            var legacyOptions = new DbContextOptionsBuilder<YambDbContext>()
-                .UseSqlite($"Data Source={legacyPath}")
-                .Options;
-            await using (var legacyDb = new YambDbContext(legacyOptions))
-                await legacyDb.Database.EnsureCreatedAsync();
+            // Simulate a database created by the old EnsureCreated runner,
+            // before the ColumnCount leaderboard migration existed.
+            await using (var legacyConnection = new SqliteConnection($"Data Source={legacyPath}"))
+            {
+                await legacyConnection.OpenAsync();
+                await using var legacyCommand = legacyConnection.CreateCommand();
+                legacyCommand.CommandText = """
+                    CREATE TABLE "LeaderboardEntries" (
+                        "Id" TEXT NOT NULL CONSTRAINT "PK_LeaderboardEntries" PRIMARY KEY,
+                        "PlayerName" TEXT NOT NULL,
+                        "Score" INTEGER NOT NULL,
+                        "AchievedAt" TEXT NOT NULL
+                    );
+                    CREATE INDEX "IX_LeaderboardEntries_Score" ON "LeaderboardEntries" ("Score");
+                    CREATE TABLE "SavedGames" (
+                        "Id" TEXT NOT NULL CONSTRAINT "PK_SavedGames" PRIMARY KEY,
+                        "Mode" INTEGER NOT NULL,
+                        "SnapshotJson" TEXT NOT NULL,
+                        "PlayerNames" TEXT NOT NULL,
+                        "SavedAt" TEXT NOT NULL
+                    );
+                    CREATE TABLE "SchemaMetadata" (
+                        "Id" INTEGER NOT NULL CONSTRAINT "PK_SchemaMetadata" PRIMARY KEY AUTOINCREMENT,
+                        "Version" INTEGER NOT NULL
+                    );
+                    INSERT INTO "LeaderboardEntries" ("Id", "PlayerName", "Score", "AchievedAt")
+                    VALUES ('11111111-1111-1111-1111-111111111111', 'Legacy', 123, '2026-01-01 00:00:00');
+                    """;
+                await legacyCommand.ExecuteNonQueryAsync();
+            }
 
             await using (var provider = BuildProvider(legacyPath))
                 await provider.InitializeYambDatabaseAsync();
@@ -398,6 +453,15 @@ public class DatabaseMigrationTests
                 }
                 tables.Should().BeEquivalentTo(
                     "LeaderboardEntries", "SavedGames", "__EFMigrationsHistory");
+            }
+
+            await using (var legacyConnection = new SqliteConnection($"Data Source={legacyPath}"))
+            {
+                await legacyConnection.OpenAsync();
+                await using var command = legacyConnection.CreateCommand();
+                command.CommandText =
+                    "SELECT ColumnCount FROM LeaderboardEntries WHERE PlayerName = 'Legacy'";
+                Convert.ToInt32(await command.ExecuteScalarAsync()).Should().Be(7);
             }
         }
         finally

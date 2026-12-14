@@ -1,6 +1,7 @@
 using Yamb.Application.DTOs;
 using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
+using Yamb.Application.Models;
 using Yamb.Domain.Enums;
 using Yamb.Domain.Exceptions;
 
@@ -42,7 +43,7 @@ public sealed class GameShell
                 {
                     case "1": await StartGameFlowAsync(); break;
                     case "2": await ResumeGameFlowAsync(); break;
-                    case "3": await ShowLeaderboardAsync(); break;
+                    case "3": await ShowLeaderboardMenuAsync(); break;
                     case "4": ConsoleRenderer.RenderRules(); WaitForAnyKey(); break;
                     case null:
                     case "0":
@@ -70,28 +71,51 @@ public sealed class GameShell
             "3" => GameMode.VersusComputer,
             _ => GameMode.SinglePlayer
         };
-        var playerCount = mode == GameMode.TwoPlayer ? 2 : 1;
+
+        if (mode == GameMode.VersusComputer)
+        {
+            Console.WriteLine("Bot difficulty: 1) Normal  2) Hard  3) Expert  4) Master  (default 2)");
+            var difficultyInput = Prompt("> ");
+            _botAdvisor.Difficulty = difficultyInput switch
+            {
+                "1" => BotDifficulty.Normal,
+                "3" => BotDifficulty.Expert,
+                "4" => BotDifficulty.Master,
+                _ => BotDifficulty.Hard
+            };
+        }
+
+        var playerCount = mode == GameMode.SinglePlayer ? 1 : 2;
 
         var names = new List<string>();
         for (int i = 1; i <= playerCount; i++)
         {
-            var name = Prompt($"Player {i} name (default 'Player {i}'): ");
-            names.Add(string.IsNullOrWhiteSpace(name) ? $"Player {i}" : name);
+            bool bot = mode == GameMode.VersusComputer && i == playerCount;
+            var name = Prompt(bot
+                ? "Bot name (default 'Bot'): "
+                : $"Player {i} name (default 'Player {i}'): ");
+            string fallback = bot ? "Bot" : $"Player {i}";
+            names.Add(string.IsNullOrWhiteSpace(name) ? fallback : name);
         }
 
-        Console.WriteLine("Sheet: 1) Four  2) Six  3) Seven  4) Eight  5) Nine  6) Ten  (default 3)");
+        Console.WriteLine("Sheet: 1) Four  2) Five  3) Six  4) Seven  5) Eight  6) Nine  7) Ten  (default 4)");
         var variantInput = Prompt("> ");
         var variant = variantInput switch
         {
             "1" => SheetVariant.Four,
-            "2" => SheetVariant.Six,
-            "4" => SheetVariant.Eight,
-            "5" => SheetVariant.Nine,
-            "6" => SheetVariant.Ten,
+            "2" => SheetVariant.Five,
+            "3" => SheetVariant.Six,
+            "4" => SheetVariant.Seven,
+            "5" => SheetVariant.Eight,
+            "6" => SheetVariant.Nine,
+            "7" => SheetVariant.Ten,
             _ => SheetVariant.Seven
         };
-        if (Enum.TryParse<SheetVariant>(variantInput, true, out var parsedVariant))
+        if (!int.TryParse(variantInput, out _) &&
+            Enum.TryParse<SheetVariant>(variantInput, true, out var parsedVariant))
+        {
             variant = parsedVariant;
+        }
 
         Console.WriteLine("Dice: 5 or 6 (default 6)");
         var diceInput = Prompt("> ");
@@ -128,14 +152,24 @@ public sealed class GameShell
         await PlayGameLoopAsync(game.Id);
     }
 
-    private async Task ShowLeaderboardAsync(int count = 10)
+    private async Task ShowLeaderboardMenuAsync()
     {
-        var entries = await _leaderboardService.GetTopScoresAsync(count);
+        Console.WriteLine("Columns: 4, 5, 6, 7, 8, 9, 10 (default 7)");
+        var input = Prompt("> ");
+        int columnCount = int.TryParse(input, out int parsed) && parsed is >= 4 and <= 10
+            ? parsed
+            : 7;
+        await ShowLeaderboardAsync(columnCount);
+    }
+
+    private async Task ShowLeaderboardAsync(int columnCount, int count = 10)
+    {
+        var entries = await _leaderboardService.GetTopScoresAsync(columnCount, count);
         Console.WriteLine();
-        Console.WriteLine($"TOP {entries.Count} SCORES");
+        Console.WriteLine($"TOP {entries.Count} SCORES - {columnCount} COLUMNS");
         if (entries.Count == 0)
         {
-            Info("The leaderboard is empty - go set a score!");
+            Info($"No scores yet for {columnCount} columns - go set a score!");
             return;
         }
         foreach (var entry in entries)
@@ -378,7 +412,7 @@ public sealed class GameShell
         Console.WriteLine();
 
         await _gameService.DeleteGameAsync(game.Id);
-        await ShowLeaderboardAsync();
+        await ShowLeaderboardAsync(game.Columns.Count);
     }
 
     private static string? Prompt(string label)

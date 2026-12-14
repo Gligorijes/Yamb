@@ -38,7 +38,7 @@ public static class Win32Enum {
 "@
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $repoRoot 'src\Yamb.Presentation.Wpf\bin\Release\net8.0-windows\Yamb.Presentation.Wpf.exe'
+$exe = Join-Path $repoRoot 'src\Yamb.Presentation.Wpf\bin\Release\net10.0-windows\Yamb.Presentation.Wpf.exe'
 
 function Get-AppWindows([int]$procId) {
     [Win32Enum]::WindowsOf([uint32]$procId) | ForEach-Object {
@@ -193,13 +193,14 @@ try {
     Check 'new game starts on column step' ($null -ne $columnSeven)
     $columnOptions = @(
         Find-ById $mainEl 'ColumnFour'
+        Find-ById $mainEl 'ColumnFive'
         Find-ById $mainEl 'ColumnSix'
         Find-ById $mainEl 'ColumnSeven'
         Find-ById $mainEl 'ColumnEight'
         Find-ById $mainEl 'ColumnNine'
         Find-ById $mainEl 'ColumnTen'
     ) | Where-Object { $_ }
-    Check 'column step shows six options' ($columnOptions.Count -eq 6)
+    Check 'column step shows seven options' ($columnOptions.Count -eq 7)
     Check 'all column options enabled' (($columnOptions | Where-Object { -not $_.Current.IsEnabled }).Count -eq 0)
     if ($columnSeven) {
         $selPattern = $null
@@ -288,10 +289,9 @@ try {
     Invoke-ById $mainEl 'Cell_0_Announcement_Yamb'
     Start-Sleep -Milliseconds 1500
 
-    Invoke-ById $mainEl 'Cell_0_Downward_Ones'
-    Check 'popup blocks non-announced cell' (Wait-Text $mainEl 'PopupText' 'Ne možete da upišete.')
-    Invoke-Btn $mainEl 'U redu'
-    Check 'popup dismissed' (Wait-Gone { Find-In $mainEl 'Ne možete da upišete.' })
+    $blockedCell = Find-ById $mainEl 'Cell_0_Downward_Ones'
+    Check 'non-announced cell is disabled after announcement' (
+        $null -ne $blockedCell -and -not $blockedCell.Current.IsEnabled)
     Start-Sleep -Milliseconds 300
 
     Invoke-ById $mainEl 'Cell_0_Announcement_Yamb'
@@ -388,6 +388,26 @@ try {
     }
 
     Invoke-ById $mainEl 'MenuNewGame'
+    $columnFive = Wait-El { Find-ById $mainEl 'ColumnFive' }
+    Check 'five column option appears' ($null -ne $columnFive)
+    if ($columnFive) {
+        Select-El $columnFive
+        Start-Sleep -Milliseconds 300
+        Invoke-ById $mainEl 'NewGameNext'
+        Invoke-ById $mainEl 'NewGameNext'
+        Invoke-ById $mainEl 'StartGame'
+
+        Check 'five column game loads' ($null -ne (Wait-El { Find-ById $mainEl 'RollButton' }))
+        Check 'five column progress is 0/65' (Wait-Text $mainEl 'ProgressText' 'popunjeno polja: 0/65')
+        Check 'five column sheet has 65 cells' ((Get-CellsByIdPrefix $mainEl 'Cell_0_').Count -eq 65)
+        Check 'five column has directed column' ($null -ne (Find-ById $mainEl 'Cell_0_Directed_Yamb'))
+
+        Invoke-ById $mainEl 'MenuButton'
+        Invoke-Btn $mainEl 'Da'
+        Check 'five column game returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))
+    }
+
+    Invoke-ById $mainEl 'MenuNewGame'
     $columnTen = Wait-El { Find-ById $mainEl 'ColumnTen' }
     Check 'ten column option appears' ($null -ne $columnTen)
     if ($columnTen) {
@@ -436,14 +456,23 @@ try {
     $lbBack = Wait-El { Find-ById $mainEl 'LeaderboardBack' }
     Check 'leaderboard view appears' ($null -ne $lbBack)
     if ($lbBack) {
-        Check 'leaderboard empty state' ($null -ne (Find-In $mainEl 'Još nema rezultata.'))
+        Check 'leaderboard variant tabs appear' (
+            ($null -ne (Find-ById $mainEl 'LeaderboardVariant4')) -and
+            ($null -ne (Find-ById $mainEl 'LeaderboardVariant5')) -and
+            ($null -ne (Find-ById $mainEl 'LeaderboardVariant7')) -and
+            ($null -ne (Find-ById $mainEl 'LeaderboardVariant10')))
+        Check 'leaderboard empty state' ($null -ne (Find-In $mainEl 'Još nema rezultata za izabrani broj kolona (7).'))
+        Invoke-ById $mainEl 'LeaderboardVariant10'
+        Check 'leaderboard switches to ten columns' ($null -ne (Wait-El { Find-In $mainEl 'Još nema rezultata za izabrani broj kolona (10).' }))
+        Invoke-ById $mainEl 'LeaderboardVariant7'
+        Check 'leaderboard switches back to seven columns' ($null -ne (Wait-El { Find-In $mainEl 'Još nema rezultata za izabrani broj kolona (7).' }))
         Invoke-ById $mainEl 'LeaderboardClear'
-        Check 'clear confirm popup' ($null -ne (Wait-El { Find-In $mainEl 'Da li ste sigurni da želite da obrišete sve rezultate?' }))
+        Check 'clear confirm popup' ($null -ne (Wait-El { Find-In $mainEl 'Da li ste sigurni da želite da obrišete sve rezultate za izabrani broj kolona (7)?' }))
         Invoke-ById $mainEl 'ClearNo'
-        Check 'clear cancelled' (Wait-Gone { Find-In $mainEl 'Da li ste sigurni da želite da obrišete sve rezultate?' })
+        Check 'clear cancelled' (Wait-Gone { Find-In $mainEl 'Da li ste sigurni da želite da obrišete sve rezultate za izabrani broj kolona (7)?' })
         Invoke-ById $mainEl 'LeaderboardClear'
         Invoke-ById $mainEl 'ClearYes'
-        Check 'leaderboard still empty after clear' ($null -ne (Wait-El { Find-In $mainEl 'Još nema rezultata.' }))
+        Check 'leaderboard still empty after clear' ($null -ne (Wait-El { Find-In $mainEl 'Još nema rezultata za izabrani broj kolona (7).' }))
         Invoke-ById $mainEl 'LeaderboardBack'
         Check 'leaderboard returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))
     }
@@ -524,6 +553,19 @@ try {
                 Start-Sleep -Milliseconds 500
                 $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
                 Check 'auto-calculate true persists' ($settingsJson -match '"AutoCalculate":true')
+            }
+
+            $botMaster = Find-ById $mainEl 'BotMaster'
+            Check 'bot difficulty options present' (
+                ($null -ne $botMaster) -and
+                ($null -ne (Find-ById $mainEl 'BotNormal')) -and
+                ($null -ne (Find-ById $mainEl 'BotHard')) -and
+                ($null -ne (Find-ById $mainEl 'BotExpert')))
+            if ($botMaster) {
+                Select-El $botMaster
+                Start-Sleep -Milliseconds 400
+                $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
+                Check 'master bot difficulty persists' ($settingsJson -match '"BotDifficulty":"Master"')
             }
 
             $animationFps = Wait-El { Find-ById $mainEl 'AnimationFpsSlider' }

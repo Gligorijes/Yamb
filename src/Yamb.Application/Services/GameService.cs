@@ -6,6 +6,7 @@ using Yamb.Application.Interfaces;
 using Yamb.Application.Models;
 using Yamb.Domain.Aggregates;
 using Yamb.Domain.Enums;
+using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
 using Yamb.Domain.Services;
 
@@ -20,6 +21,7 @@ public sealed class GameService : IGameService
     private readonly GameRuleset _ruleset;
     private readonly ILogger<GameService> _logger;
     private readonly IDomainEventPublisher _publisher;
+    private readonly Random? _random;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public GameService(
@@ -29,7 +31,8 @@ public sealed class GameService : IGameService
         GameRuleset ruleset,
         IBotExperienceStore? experience = null,
         ILogger<GameService>? logger = null,
-        IDomainEventPublisher? publisher = null)
+        IDomainEventPublisher? publisher = null,
+        Random? random = null)
     {
         _gameRepository = gameRepository;
         _leaderboardService = leaderboardService;
@@ -38,14 +41,15 @@ public sealed class GameService : IGameService
         _ruleset = ruleset;
         _logger = logger ?? NullLogger<GameService>.Instance;
         _publisher = publisher ?? NoOpDomainEventPublisher.Instance;
+        _random = random;
     }
 
     public async Task<GameDto> StartGameAsync(StartGameCommand command)
     {
         if (command.PlayerNames is null || command.PlayerNames.Count == 0)
-            throw new GameException("At least one player name is required.");
+            throw new GameException("At least one player name is required.", ErrorCode.PlayerNameRequired);
         if (command.PlayerNames.Any(string.IsNullOrWhiteSpace))
-            throw new GameException("Player names cannot be empty.");
+            throw new GameException("Player names cannot be empty.", ErrorCode.PlayerNameEmpty);
 
         var columns = SheetDefinitions.GetColumns(command.Variant);
         var diceCount = Math.Clamp(command.DiceCount, 5, 6);
@@ -57,7 +61,7 @@ public sealed class GameService : IGameService
         var players = command.PlayerNames
             .Select(name => new Player(name, ruleset, columns))
             .ToList();
-        var game = new YambGame(command.Mode, players, ruleset, columns: columns);
+        var game = new YambGame(command.Mode, players, ruleset, _random, columns: columns);
 
         await _gameRepository.SaveAsync(game);
         await _analytics.TrackGameStartedAsync(command.Mode);
@@ -204,10 +208,11 @@ public sealed class GameService : IGameService
                 ? finalScores.Take(1).ToList()
                 : finalScores;
 
+            int columnCount = game.Columns.Count;
             bool highScore = false;
             foreach (var player in leaderboardScores)
             {
-                if (await _leaderboardService.SubmitScoreAsync(player.Name, player.Score))
+                if (await _leaderboardService.SubmitScoreAsync(columnCount, player.Name, player.Score))
                     highScore = true;
             }
 
@@ -304,7 +309,7 @@ public sealed class GameService : IGameService
     private static void EnsureActingPlayer(YambGame game, int playerIndex)
     {
         if (playerIndex < 0 || playerIndex >= game.Players.Count)
-            throw new GameException($"Invalid player index {playerIndex}.");
+            throw new GameException($"Invalid player index {playerIndex}.", ErrorCode.InvalidPlayerIndex);
         if (playerIndex != game.CurrentPlayerIndex)
             throw new GameException($"It is {game.CurrentPlayer.Name}'s turn.");
     }
@@ -324,7 +329,11 @@ public sealed class GameService : IGameService
     {
         Phase = game.Phase,
         MaxRollsPerTurn = game.Rules.MaxRollsPerTurn,
-        ScoringDiceCount = game.Rules.ScoringDiceCount
+        ScoringDiceCount = game.Rules.ScoringDiceCount,
+        DirectedRow = game.DirectedRow,
+        ObligatoryUnlocked = game.ObligatoryUnlocked,
+        LastAnnouncementRow = game.LastAnnouncementRow,
+        LastAnnouncementPlayerIndex = game.LastAnnouncementPlayerIndex
     };
 
     private static ScoresheetDto ToSheetDto(Scoresheet sheet)

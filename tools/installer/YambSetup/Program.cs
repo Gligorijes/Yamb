@@ -9,6 +9,7 @@ internal static class Program
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Yamb";
     private const string GameFileName = "Yamb.exe";
     private const string LicenseFileName = "LICENSE.txt";
+    private const string UninstallerFileName = "YambSetup.exe";
 
     [STAThread]
     private static void Main(string[] args)
@@ -60,6 +61,19 @@ internal static class Program
 
             WriteResource("Yamb.exe", exePath);
             WriteResource("LICENSE.txt", Path.Combine(fullPath, LicenseFileName));
+
+            // Keep a copy of the installer next to the game so the uninstall
+            // entry keeps working even if the original download is deleted.
+            string setupSource = Environment.ProcessPath
+                ?? throw new InvalidOperationException("Ne mogu da pronađem instalater.");
+            string uninstallerPath = Path.Combine(fullPath, UninstallerFileName);
+            if (!string.Equals(
+                    Path.GetFullPath(setupSource),
+                    Path.GetFullPath(uninstallerPath),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                File.Copy(setupSource, uninstallerPath, overwrite: true);
+            }
 
             string startMenu = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -127,6 +141,17 @@ internal static class Program
             string license = Path.Combine(directory, LicenseFileName);
             if (File.Exists(license)) File.Delete(license);
 
+            string uninstaller = Path.Combine(directory, UninstallerFileName);
+            string? runningPath = Environment.ProcessPath;
+            if (File.Exists(uninstaller) &&
+                !string.Equals(
+                    Path.GetFullPath(uninstaller),
+                    Path.GetFullPath(runningPath ?? string.Empty),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                File.Delete(uninstaller);
+            }
+
             string startMenu = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "Microsoft", "Windows", "Start Menu", "Programs", "Yamb.lnk");
@@ -171,13 +196,24 @@ internal static class Program
     {
         using var key = Registry.CurrentUser.CreateSubKey(UninstallKey)
             ?? throw new InvalidOperationException("Ne mogu da upišem uninstall podatke.");
+        string gamePath = Path.Combine(installDirectory, GameFileName);
+        string uninstallerPath = Path.Combine(installDirectory, UninstallerFileName);
+        long installedBytes = 0;
+        foreach (string file in new[] { gamePath, uninstallerPath, Path.Combine(installDirectory, LicenseFileName) })
+        {
+            if (File.Exists(file)) installedBytes += new FileInfo(file).Length;
+        }
+
         key.SetValue("DisplayName", "Yamb");
         key.SetValue("DisplayVersion", Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "1.0.0");
         key.SetValue("Publisher", "Yamb");
+        key.SetValue("DisplayIcon", gamePath);
         key.SetValue("InstallLocation", installDirectory);
-        key.SetValue("UninstallString", $"\"{Environment.ProcessPath}\" --uninstall");
-        key.SetValue("EstimatedSize", (int)(new FileInfo(Environment.ProcessPath ?? "").Length / 1024), RegistryValueKind.DWord);
+        key.SetValue("UninstallString", $"\"{uninstallerPath}\" --uninstall");
+        key.SetValue("EstimatedSize", (int)Math.Max(0, installedBytes / 1024), RegistryValueKind.DWord);
+        key.SetValue("NoModify", 1, RegistryValueKind.DWord);
+        key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
     }
 
     private static void CreateShortcut(string shortcutPath, string targetPath, string workingDirectory)

@@ -111,6 +111,7 @@ public partial class NewGameView : UserControl
     private SheetVariant GetSelectedVariant()
     {
         if (ColumnFourRadio.IsChecked == true) return SheetVariant.Four;
+        if (ColumnFiveRadio.IsChecked == true) return SheetVariant.Five;
         if (ColumnSixRadio.IsChecked == true) return SheetVariant.Six;
         if (ColumnEightRadio.IsChecked == true) return SheetVariant.Eight;
         if (ColumnNineRadio.IsChecked == true) return SheetVariant.Nine;

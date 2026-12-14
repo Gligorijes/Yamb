@@ -15,6 +15,8 @@ public class FullGameIntegrationTests
     [Theory]
     [InlineData(SheetVariant.Four, 5)]
     [InlineData(SheetVariant.Four, 6)]
+    [InlineData(SheetVariant.Five, 5)]
+    [InlineData(SheetVariant.Five, 6)]
     [InlineData(SheetVariant.Six, 6)]
     [InlineData(SheetVariant.Seven, 5)]
     [InlineData(SheetVariant.Seven, 6)]
@@ -132,7 +134,9 @@ public class FullGameIntegrationTests
 
         var act = () => game.WriteScore(Column.Downward, Row.Ones);
 
-        act.Should().Throw<DomainException>().WithMessage("*already over*");
+        act.Should().Throw<DomainException>()
+            .WithMessage("*already over*")
+            .Which.Code.Should().Be(ErrorCode.GameOver);
     }
 
     private static (Column Column, Row Row) FindTarget(

@@ -4,11 +4,11 @@ namespace Yamb.Application.Interfaces;
 
 public interface ILeaderboardService
 {
-    Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(int? count = null);
+    Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(int columnCount, int? count = null);
 
-    Task<bool> IsHighScoreAsync(int score);
+    Task<bool> IsHighScoreAsync(int columnCount, int score);
 
-    Task<bool> SubmitScoreAsync(string participants, int score);
+    Task<bool> SubmitScoreAsync(int columnCount, string participants, int score);
 
-    Task ClearScoresAsync();
+    Task ClearScoresAsync(int columnCount);
 }

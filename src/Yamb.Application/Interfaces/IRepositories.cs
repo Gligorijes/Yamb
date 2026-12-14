@@ -17,15 +17,15 @@ public interface IGameRepository
 
 public interface ILeaderboardRepository
 {
-    Task<IReadOnlyList<Models.LeaderboardEntry>> GetTopAsync(int count);
+    Task<IReadOnlyList<Models.LeaderboardEntry>> GetTopAsync(int columnCount, int count);
 
     Task AddAsync(Models.LeaderboardEntry entry);
 
-    Task<bool> QualifiesAsync(int score, int topN);
+    Task<bool> QualifiesAsync(int columnCount, int score, int topN);
 
-    Task TrimToAsync(int max);
+    Task TrimToAsync(int columnCount, int max);
 
-    Task ClearAsync();
+    Task ClearAsync(int columnCount);
 }
 
 public interface IAnalyticsService

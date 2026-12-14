@@ -1,0 +1,1100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="L.App.ErrorTitle" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="L.App.StartErrorTitle" xml:space="preserve">
+    <value>Yamb failed to start</value>
+  </data>
+  <data name="L.Error.AlreadyAnnounced" xml:space="preserve">
+    <value>A row has already been announced this turn.</value>
+  </data>
+  <data name="L.Error.AnnouncePhase" xml:space="preserve">
+    <value>Announcement can only be made after the first roll.</value>
+  </data>
+  <data name="L.Error.AnnouncementFilled" xml:space="preserve">
+    <value>That cell in the Announcement column is already filled.</value>
+  </data>
+  <data name="L.Error.ColumnMissing" xml:space="preserve">
+    <value>The selected column is not part of this sheet.</value>
+  </data>
+  <data name="L.Error.ComputerNotReady" xml:space="preserve">
+    <value>Playing against the computer is not available yet.</value>
+  </data>
+  <data name="L.Error.GameDamaged" xml:space="preserve">
+    <value>This saved game is damaged and cannot be loaded.</value>
+  </data>
+  <data name="L.Error.GameNotFound" xml:space="preserve">
+    <value>The saved game was not found.</value>
+  </data>
+  <data name="L.Error.GameOver" xml:space="preserve">
+    <value>The game is already over.</value>
+  </data>
+  <data name="L.Error.Generic" xml:space="preserve">
+    <value>An unexpected error occurred.</value>
+  </data>
+  <data name="L.Error.HandHoldBlocked" xml:space="preserve">
+    <value>Cannot hold this die: the Hand column would become unavailable and no other move would remain.</value>
+  </data>
+  <data name="L.Error.HoldsAfterFinal" xml:space="preserve">
+    <value>Holds cannot be changed after the final roll.</value>
+  </data>
+  <data name="L.Error.InvalidPlayer" xml:space="preserve">
+    <value>The selected player is invalid.</value>
+  </data>
+  <data name="L.Error.MaxRolls" xml:space="preserve">
+    <value>Maximum three rolls per turn. Write a score first.</value>
+  </data>
+  <data name="L.Error.MaximumColumn" xml:space="preserve">
+    <value>The Maximum column requires the highest possible score for the selected row.</value>
+  </data>
+  <data name="L.Error.NameEmpty" xml:space="preserve">
+    <value>Player names cannot be empty.</value>
+  </data>
+  <data name="L.Error.NameRequired" xml:space="preserve">
+    <value>At least one player name is required.</value>
+  </data>
+  <data name="L.Error.NotAvailable" xml:space="preserve">
+    <value>The selected cell is not available under the current rules.</value>
+  </data>
+  <data name="L.Error.OtherTurn" xml:space="preserve">
+    <value>It is {0}'s turn.</value>
+  </data>
+  <data name="L.Error.PlayerRequired" xml:space="preserve">
+    <value>At least one player is required.</value>
+  </data>
+  <data name="L.Error.RollFirst" xml:space="preserve">
+    <value>Roll the dice first.</value>
+  </data>
+  <data name="L.Error.SinglePlayerCount" xml:space="preserve">
+    <value>Single player mode requires exactly one player.</value>
+  </data>
+  <data name="L.Error.TooManyPlayers" xml:space="preserve">
+    <value>The game supports at most two players.</value>
+  </data>
+  <data name="L.Error.TwoPlayerCount" xml:space="preserve">
+    <value>Two player mode requires exactly two players.</value>
+  </data>
+  <data name="L.Error.WriteAnnouncement" xml:space="preserve">
+    <value>You announced a cell; this turn you can only write that cell in the Announcement column.</value>
+  </data>
+  <data name="L.Error.WriteBeforeRoll" xml:space="preserve">
+    <value>You must roll at least once before writing a score.</value>
+  </data>
+  <data name="L.Game.Active" xml:space="preserve">
+    <value>ACTIVE</value>
+  </data>
+  <data name="L.Game.Bot" xml:space="preserve">
+    <value>bot game</value>
+  </data>
+  <data name="L.Game.BotNoMove" xml:space="preserve">
+    <value>The bot has no available move. The game has been stopped.</value>
+  </data>
+  <data name="L.Game.BotThinking" xml:space="preserve">
+    <value>Bot is thinking...</value>
+  </data>
+  <data name="L.Game.CannotWrite" xml:space="preserve">
+    <value>You cannot write there.</value>
+  </data>
+  <data name="L.Game.CellUnavailableTitle" xml:space="preserve">
+    <value>Cell unavailable</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Name" xml:space="preserve">
+    <value>Announcement</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Short" xml:space="preserve">
+    <value>A</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Tooltip" xml:space="preserve">
+    <value>Announce after the first roll</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Name" xml:space="preserve">
+    <value>Both ends</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Short" xml:space="preserve">
+    <value>▼
+▲</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Tooltip" xml:space="preserve">
+    <value>Alternately from the top and the bottom</value>
+  </data>
+  <data name="L.Game.Column.Directed.Name" xml:space="preserve">
+    <value>Directed</value>
+  </data>
+  <data name="L.Game.Column.Directed.Short" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="L.Game.Column.Directed.Tooltip" xml:space="preserve">
+    <value>Directed - the row from the opponent's announcement</value>
+  </data>
+  <data name="L.Game.Column.Downward.Name" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="L.Game.Column.Downward.Short" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="L.Game.Column.Downward.Tooltip" xml:space="preserve">
+    <value>Filled from top to bottom</value>
+  </data>
+  <data name="L.Game.Column.Free.Name" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="L.Game.Column.Free.Short" xml:space="preserve">
+    <value>▼▲</value>
+  </data>
+  <data name="L.Game.Column.Free.Tooltip" xml:space="preserve">
+    <value>Any order</value>
+  </data>
+  <data name="L.Game.Column.Hand.Name" xml:space="preserve">
+    <value>Hand</value>
+  </data>
+  <data name="L.Game.Column.Hand.Short" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="L.Game.Column.Hand.Tooltip" xml:space="preserve">
+    <value>Hand - when all dice are rolled at once</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Name" xml:space="preserve">
+    <value>Maximum</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Short" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Tooltip" xml:space="preserve">
+    <value>Only the maximum score for the chosen row</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Name" xml:space="preserve">
+    <value>Middle out</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Short" xml:space="preserve">
+    <value>▲
+▼</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Tooltip" xml:space="preserve">
+    <value>Alternately from the middle upwards and downwards</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Name" xml:space="preserve">
+    <value>Obligatory</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Short" xml:space="preserve">
+    <value>O</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Tooltip" xml:space="preserve">
+    <value>Obligatory - unlocked at the end</value>
+  </data>
+  <data name="L.Game.Column.Upward.Name" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="L.Game.Column.Upward.Short" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="L.Game.Column.Upward.Tooltip" xml:space="preserve">
+    <value>Filled from bottom to top</value>
+  </data>
+  <data name="L.Game.Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="L.Game.Dice" xml:space="preserve">
+    <value>DICE</value>
+  </data>
+  <data name="L.Game.DiceHint" xml:space="preserve">
+    <value>Click a die to hold it between rolls.</value>
+  </data>
+  <data name="L.Game.Die.Blue" xml:space="preserve">
+    <value>blue</value>
+  </data>
+  <data name="L.Game.Die.Green" xml:space="preserve">
+    <value>green</value>
+  </data>
+  <data name="L.Game.Die.Magenta" xml:space="preserve">
+    <value>magenta</value>
+  </data>
+  <data name="L.Game.Die.Red" xml:space="preserve">
+    <value>red</value>
+  </data>
+  <data name="L.Game.Die.White" xml:space="preserve">
+    <value>white</value>
+  </data>
+  <data name="L.Game.Die.Yellow" xml:space="preserve">
+    <value>yellow</value>
+  </data>
+  <data name="L.Game.Draw" xml:space="preserve">
+    <value>Draw!</value>
+  </data>
+  <data name="L.Game.GameOver" xml:space="preserve">
+    <value>Game over</value>
+  </data>
+  <data name="L.Game.HandYambText" xml:space="preserve">
+    <value>Hand Yamb! You achieved the ultimate feat in the Hand column. Congratulations!</value>
+  </data>
+  <data name="L.Game.HandYambTitle" xml:space="preserve">
+    <value>Incredible luck!</value>
+  </data>
+  <data name="L.Game.HoldHint" xml:space="preserve">
+    <value>Click to hold</value>
+  </data>
+  <data name="L.Game.HoldTooltip" xml:space="preserve">
+    <value>Held - click to release</value>
+  </data>
+  <data name="L.Game.Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="L.Game.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="L.Game.NotAvailable" xml:space="preserve">
+    <value>That cell is not available.</value>
+  </data>
+  <data name="L.Game.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="L.Game.PausedText" xml:space="preserve">
+    <value>Are you sure you want to stop the current game and return to the main menu?</value>
+  </data>
+  <data name="L.Game.PausedTitle" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="L.Game.PlayerResult" xml:space="preserve">
+    <value>{0}: {1} points</value>
+  </data>
+  <data name="L.Game.Progress" xml:space="preserve">
+    <value>filled cells: {0}/{1}</value>
+  </data>
+  <data name="L.Game.Result" xml:space="preserve">
+    <value>GRAND TOTAL</value>
+  </data>
+  <data name="L.Game.Roll" xml:space="preserve">
+    <value>Roll</value>
+  </data>
+  <data name="L.Game.Rolls0" xml:space="preserve">
+    <value>0 rolls</value>
+  </data>
+  <data name="L.Game.Rolls1" xml:space="preserve">
+    <value>1 roll</value>
+  </data>
+  <data name="L.Game.RollsN" xml:space="preserve">
+    <value>{0} rolls</value>
+  </data>
+  <data name="L.Game.Row.Fives" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="L.Game.Row.Fives.Tooltip" xml:space="preserve">
+    <value>Sum of all dice showing 5</value>
+  </data>
+  <data name="L.Game.Row.FourOfAKind" xml:space="preserve">
+    <value>4 of a kind</value>
+  </data>
+  <data name="L.Game.Row.FourOfAKind.Tooltip" xml:space="preserve">
+    <value>Four of a kind + 40</value>
+  </data>
+  <data name="L.Game.Row.Fours" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="L.Game.Row.Fours.Tooltip" xml:space="preserve">
+    <value>Sum of all dice showing 4</value>
+  </data>
+  <data name="L.Game.Row.FullHouse" xml:space="preserve">
+    <value>Full house</value>
+  </data>
+  <data name="L.Game.Row.FullHouse.Tooltip" xml:space="preserve">
+    <value>Three of a kind and a pair + 30</value>
+  </data>
+  <data name="L.Game.Row.Max" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="L.Game.Row.Max.Tooltip" xml:space="preserve">
+    <value>Sum of the best five dice</value>
+  </data>
+  <data name="L.Game.Row.Min" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="L.Game.Row.Min.Tooltip" xml:space="preserve">
+    <value>Sum of the worst five dice</value>
+  </data>
+  <data name="L.Game.Row.Ones" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="L.Game.Row.Ones.Tooltip" xml:space="preserve">
+    <value>Sum of all dice showing 1</value>
+  </data>
+  <data name="L.Game.Row.Sixes" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="L.Game.Row.Sixes.Tooltip" xml:space="preserve">
+    <value>Sum of all dice showing 6</value>
+  </data>
+  <data name="L.Game.Row.Straight" xml:space="preserve">
+    <value>Straight</value>
+  </data>
+  <data name="L.Game.Row.Straight.Tooltip" xml:space="preserve">
+    <value>Five dice in sequence</value>
+  </data>
+  <data name="L.Game.Row.ThreeOfAKind" xml:space="preserve">
+    <value>3 of a kind</value>
+  </data>
+  <data name="L.Game.Row.ThreeOfAKind.Tooltip" xml:space="preserve">
+    <value>Three of a kind + 20</value>
+  </data>
+  <data name="L.Game.Row.Threes" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="L.Game.Row.Threes.Tooltip" xml:space="preserve">
+    <value>Sum of all dice showing 3</value>
+  </data>
+  <data name="L.Game.Row.Twos" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="L.Game.Row.Twos.Tooltip" xml:space="preserve">
+    <value>Sum of all dice showing 2</value>
+  </data>
+  <data name="L.Game.Row.Yamb" xml:space="preserve">
+    <value>Yamb</value>
+  </data>
+  <data name="L.Game.Row.Yamb.Tooltip" xml:space="preserve">
+    <value>Five of a kind + 50</value>
+  </data>
+  <data name="L.Game.SheetComplete" xml:space="preserve">
+    <value>You filled the whole sheet!</value>
+  </data>
+  <data name="L.Game.Shortcuts" xml:space="preserve">
+    <value>R / Space - roll  ·  1-6 - hold  ·  Enter - write  ·  F1 - help</value>
+  </data>
+  <data name="L.Game.SinglePlayer" xml:space="preserve">
+    <value>single player game</value>
+  </data>
+  <data name="L.Game.Status" xml:space="preserve">
+    <value>STATUS</value>
+  </data>
+  <data name="L.Game.Sum" xml:space="preserve">
+    <value>SUM</value>
+  </data>
+  <data name="L.Game.Turn" xml:space="preserve">
+    <value>Turn: {0}</value>
+  </data>
+  <data name="L.Game.TwoPlayer" xml:space="preserve">
+    <value>two player game</value>
+  </data>
+  <data name="L.Game.Winner" xml:space="preserve">
+    <value>{0} wins!</value>
+  </data>
+  <data name="L.Game.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="L.Help.About" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="L.Help.AboutPage" xml:space="preserve">
+    <value>ABOUT
+
+Yamb is a dice game for one or two players. The goal is to
+fill every column on your sheet and achieve the highest
+possible total score.
+
+On a turn you roll the dice up to three times. Between rolls
+you may hold the dice you want to keep. After rolling you
+write the result into one available cell. When every column
+is filled, the game ends and all points and bonuses are
+added up.
+
+A sheet can have 4, 6, 7, 8, 9 or 10 columns depending on the
+selected rules. The default game uses 7 columns. The game can
+use 6 dice, where Max, Min and combinations count 5 dice, or
+5 dice where all dice count.
+
+Results are stored locally, and the best scores are shown on
+the leaderboard. Settings remember the theme, language, die
+size and count, face style and scoring method.
+
+CURRENT VERSION
+{0}</value>
+  </data>
+  <data name="L.Help.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="L.Help.Bonuses" xml:space="preserve">
+    <value>Bonuses</value>
+  </data>
+  <data name="L.Help.BonusesPage" xml:space="preserve">
+    <value>BONUSES
+
+Bonus 1 - the sum of rows 1-6 in a column. If the sum is 60
+  or more, another 30 points are awarded.
+Bonus 2 - the difference between Max and Min multiplied by the
+  value of row 1 in the same column. It can be negative.
+Bonus 3 - the sum of Straight, Three of a kind, Full house,
+  Four of a kind and Yamb in a column.
+
+Each section's result is written in its Sum row, and the sum
+of all columns for that section in the YAMB column.</value>
+  </data>
+  <data name="L.Help.Columns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="L.Help.ColumnsPage" xml:space="preserve">
+    <value>COLUMNS
+
+A sheet can have 4, 5, 6, 7, 8, 9 or 10 columns. Every column
+has 13 rows, but each one follows its own filling rule. The order
+below is the canonical order; variants with fewer columns simply
+skip the missing ones.
+
+1. DOWN
+   Filled strictly from top to bottom:
+   1, 2, 3, 4, 5, 6, Max, Min, Straight, Three of a kind,
+   Full house, Four of a kind, Yamb.
+   Only the first empty row is available each turn and
+   skipping is not possible. Early rows must absorb weaker
+   rolls, while Yamb comes only at the end.
+
+2. FREE
+   Any empty row can be written in any turn. This is the
+   most flexible column; save it for strong rolls, bonus 1
+   and rows that are hard to hit.
+
+3. UP
+   Filled strictly from bottom to top:
+   Yamb, Four of a kind, Full house, Three of a kind,
+   Straight, Min, Max, 6, 5, 4, 3, 2, 1.
+   The column ends with row 1, so secure a good 1 early.
+
+4. ANNOUNCEMENT
+   After the first roll, click a cell in this column to
+   announce it. The announced cell is marked and only it
+   may be written this turn, in the Announcement column.
+   The announcement cannot be changed. After the third roll
+   the marked cell stays ready and you write it manually by
+   clicking it. Announce a row you can realistically achieve
+   with the current dice.
+
+5. HAND
+   A score may be written only in a turn where all dice were
+   rolled at once, with no die held.
+   If you held a die and rolled again, release all dice
+   and roll once more — the result counts as hand again.
+   Use it when you need a completely fresh set of dice.
+
+6. BOTH ENDS
+   Each turn you choose between the first empty row from the
+   top (1, 2, 3, ...) and the first empty row from the bottom
+   (Yamb, Four of a kind, ...). This speeds up the column and
+   helps avoid writing a weak score into an important row.
+
+7. MIDDLE OUT
+   Choose between the first empty row upwards from Max:
+   Max, 6, 5, 4, 3, 2, 1,
+   and the first empty row downwards from Min:
+   Min, Straight, Three of a kind, Full house,
+   Four of a kind, Yamb.
+   Rows 1 and Yamb come at the end of their chains, so plan
+   them in advance.
+
+8. DIRECTED
+   The row is determined by the latest announcement. In a
+   two-player game it is the row the opponent announced
+   last; in a single-player game it is your own last
+   announced row. If that row is already filled, this
+   column has no available cell that turn. Your announcement
+   therefore also affects the opponent.
+
+9. OBLIGATORY
+   Locked until every other column except Obligatory and
+   Maximum is complete. When it unlocks, it is filled
+   strictly from top to bottom, like the DOWN column. Usually
+   few turns remain, so leave rows there that you can score
+   reliably.
+
+10. MAXIMUM
+    Any empty row can be selected, but the score may be
+    written only if the roll produces the theoretical maximum
+    for that row. For example: 1 = 5, 2 = 10, 3 = 15, 4 = 20,
+    5 = 25, 6 = 30, Max = 30, Min = 30, Straight = 66,
+    Three of a kind = 38, Full house = 58,
+    Four of a kind = 64, Yamb = 80.
+    If the roll is not maximal, the cell cannot be written.</value>
+  </data>
+  <data name="L.Help.Contents" xml:space="preserve">
+    <value>CONTENTS</value>
+  </data>
+  <data name="L.Help.Eyebrow" xml:space="preserve">
+    <value>HELP</value>
+  </data>
+  <data name="L.Help.Goal" xml:space="preserve">
+    <value>Goal</value>
+  </data>
+  <data name="L.Help.GoalPage" xml:space="preserve">
+    <value>GOAL
+
+Fill every cell on your sheet and score as many points as
+possible.
+
+The total result (TOTAL) is the sum of all written cells and
+all earned bonuses.
+
+In a two-player game, the player with the higher total wins.</value>
+  </data>
+  <data name="L.Help.Next" xml:space="preserve">
+    <value>Next &gt;</value>
+  </data>
+  <data name="L.Help.NoResults" xml:space="preserve">
+    <value>No results for that search.</value>
+  </data>
+  <data name="L.Help.Previous" xml:space="preserve">
+    <value>&lt; Previous</value>
+  </data>
+  <data name="L.Help.Rows" xml:space="preserve">
+    <value>Rows</value>
+  </data>
+  <data name="L.Help.RowsPage" xml:space="preserve">
+    <value>ROWS
+
+1, 2, 3, 4, 5, 6 - the sum of all dice showing that number.
+Max - the sum of the best 5 dice (all 5 in a 5-dice game).
+Min - the sum of the worst 5 dice (all 5 in a 5-dice game).
+
+Straight - five dice in sequence (1-2-3-4-5 or 2-3-4-5-6):
+  from the first roll 66 points,
+  from the second roll 56 points,
+  from the third roll 46 points.
+
+Three of a kind - three equal dice + 20 points.
+Full house - three equal + two equal + 30 points.
+Four of a kind - four equal dice + 40 points.
+Yamb - five equal dice + 50 points.
+
+Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-dice game.</value>
+  </data>
+  <data name="L.Help.Search" xml:space="preserve">
+    <value>SEARCH</value>
+  </data>
+  <data name="L.Help.Subtitle" xml:space="preserve">
+    <value>Everything about rows, columns, bonuses and the goal</value>
+  </data>
+  <data name="L.Help.Title" xml:space="preserve">
+    <value>Rules and gameplay</value>
+  </data>
+  <data name="L.Help.VersionLabel" xml:space="preserve">
+    <value>APP VERSION</value>
+  </data>
+  <data name="L.Leaderboard.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="L.Leaderboard.Clear" xml:space="preserve">
+    <value>Clear scores</value>
+  </data>
+  <data name="L.Leaderboard.ClearText" xml:space="preserve">
+    <value>Are you sure you want to delete all scores for the selected column count ({0})?</value>
+  </data>
+  <data name="L.Leaderboard.ClearTitle" xml:space="preserve">
+    <value>Clear scores</value>
+  </data>
+  <data name="L.Leaderboard.Date" xml:space="preserve">
+    <value>DATE</value>
+  </data>
+  <data name="L.Leaderboard.Empty" xml:space="preserve">
+    <value>No scores yet.</value>
+  </data>
+  <data name="L.Leaderboard.EmptyForVariant" xml:space="preserve">
+    <value>No scores yet for the selected column count ({0}).</value>
+  </data>
+  <data name="L.Leaderboard.Eyebrow" xml:space="preserve">
+    <value>LEADERBOARD</value>
+  </data>
+  <data name="L.Leaderboard.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="L.Leaderboard.Players" xml:space="preserve">
+    <value>PLAYERS</value>
+  </data>
+  <data name="L.Leaderboard.Rank" xml:space="preserve">
+    <value>RANK</value>
+  </data>
+  <data name="L.Leaderboard.Score" xml:space="preserve">
+    <value>SCORE</value>
+  </data>
+  <data name="L.Leaderboard.Subtitle" xml:space="preserve">
+    <value>Top fifty scores per column count on this computer</value>
+  </data>
+  <data name="L.Leaderboard.Title" xml:space="preserve">
+    <value>High scores</value>
+  </data>
+  <data name="L.Leaderboard.VariantLabel" xml:space="preserve">
+    <value>COLUMNS</value>
+  </data>
+  <data name="L.Leaderboard.VariantTooltip" xml:space="preserve">
+    <value>Columns: {0}</value>
+  </data>
+  <data name="L.Leaderboard.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="L.Main.ExitFullscreen" xml:space="preserve">
+    <value>Exit fullscreen (F11)</value>
+  </data>
+  <data name="L.Main.Fullscreen" xml:space="preserve">
+    <value>Fullscreen (F11)</value>
+  </data>
+  <data name="L.Menu.AutoOff" xml:space="preserve">
+    <value>Manual scoring</value>
+  </data>
+  <data name="L.Menu.AutoOn" xml:space="preserve">
+    <value>Auto scoring</value>
+  </data>
+  <data name="L.Menu.DiceCount" xml:space="preserve">
+    <value>{0} dice</value>
+  </data>
+  <data name="L.Menu.Exit" xml:space="preserve">
+    <value>Exit</value>
+  </data>
+  <data name="L.Menu.ExitSubtitle" xml:space="preserve">
+    <value>Close the app</value>
+  </data>
+  <data name="L.Menu.Eyebrow" xml:space="preserve">
+    <value>MAIN MENU</value>
+  </data>
+  <data name="L.Menu.Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="L.Menu.HelpSubtitle" xml:space="preserve">
+    <value>Rules and gameplay</value>
+  </data>
+  <data name="L.Menu.Leaderboard" xml:space="preserve">
+    <value>High scores</value>
+  </data>
+  <data name="L.Menu.LeaderboardSubtitle" xml:space="preserve">
+    <value>Rankings on this computer</value>
+  </data>
+  <data name="L.Menu.NewGame" xml:space="preserve">
+    <value>New game</value>
+  </data>
+  <data name="L.Menu.NewGameSubtitle" xml:space="preserve">
+    <value>Start a game for one or two players</value>
+  </data>
+  <data name="L.Menu.NoSaved" xml:space="preserve">
+    <value>No saved game</value>
+  </data>
+  <data name="L.Menu.QuickPlay" xml:space="preserve">
+    <value>QUICK PLAY</value>
+  </data>
+  <data name="L.Menu.Resume" xml:space="preserve">
+    <value>Resume game</value>
+  </data>
+  <data name="L.Menu.ResumeSubtitle" xml:space="preserve">
+    <value>Choose a saved game</value>
+  </data>
+  <data name="L.Menu.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="L.Menu.SettingsSubtitle" xml:space="preserve">
+    <value>Look, language and scoring</value>
+  </data>
+  <data name="L.Menu.Subtitle" xml:space="preserve">
+    <value>Choose your next move.</value>
+  </data>
+  <data name="L.Menu.ThemeChip" xml:space="preserve">
+    <value>Theme: {0}</value>
+  </data>
+  <data name="L.Menu.Title" xml:space="preserve">
+    <value>Ready for a game?</value>
+  </data>
+  <data name="L.Nav.Game" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="L.Nav.Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="L.Nav.Leaderboard" xml:space="preserve">
+    <value>High scores</value>
+  </data>
+  <data name="L.Nav.Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="L.Nav.NewGame" xml:space="preserve">
+    <value>New game</value>
+  </data>
+  <data name="L.Nav.SavedGames" xml:space="preserve">
+    <value>Saved games</value>
+  </data>
+  <data name="L.Nav.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="L.New.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="L.New.Bot" xml:space="preserve">
+    <value>bot</value>
+  </data>
+  <data name="L.New.BotBadge" xml:space="preserve">
+    <value>AI</value>
+  </data>
+  <data name="L.New.BotName" xml:space="preserve">
+    <value>Bot name</value>
+  </data>
+  <data name="L.New.BotSubtitle" xml:space="preserve">
+    <value>Smart opponent</value>
+  </data>
+  <data name="L.New.Columns4" xml:space="preserve">
+    <value>columns</value>
+  </data>
+  <data name="L.New.ColumnsMany" xml:space="preserve">
+    <value>columns</value>
+  </data>
+  <data name="L.New.DefaultBot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="L.New.DefaultPlayer1" xml:space="preserve">
+    <value>Player 1</value>
+  </data>
+  <data name="L.New.DefaultPlayer2" xml:space="preserve">
+    <value>Player 2</value>
+  </data>
+  <data name="L.New.Eyebrow" xml:space="preserve">
+    <value>NEW GAME</value>
+  </data>
+  <data name="L.New.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="L.New.OnePlayer" xml:space="preserve">
+    <value>player</value>
+  </data>
+  <data name="L.New.OnePlayerSubtitle" xml:space="preserve">
+    <value>Solo against the sheet</value>
+  </data>
+  <data name="L.New.Player1" xml:space="preserve">
+    <value>Player 1 name</value>
+  </data>
+  <data name="L.New.Player2" xml:space="preserve">
+    <value>Player 2 name</value>
+  </data>
+  <data name="L.New.Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="L.New.Start" xml:space="preserve">
+    <value>Start game</value>
+  </data>
+  <data name="L.New.Step1" xml:space="preserve">
+    <value>STEP 1 · COLUMN COUNT</value>
+  </data>
+  <data name="L.New.Step1Subtitle" xml:space="preserve">
+    <value>Choose one of the standard Balkan sheets with 4 to 10 columns.</value>
+  </data>
+  <data name="L.New.Step1Title" xml:space="preserve">
+    <value>Choose the sheet size</value>
+  </data>
+  <data name="L.New.Step2" xml:space="preserve">
+    <value>STEP 2 · PLAYERS</value>
+  </data>
+  <data name="L.New.Step2Subtitle" xml:space="preserve">
+    <value>In a two-player game the sheets are filled alternately, and the player with the higher total wins.</value>
+  </data>
+  <data name="L.New.Step2Title" xml:space="preserve">
+    <value>How many players?</value>
+  </data>
+  <data name="L.New.Step3" xml:space="preserve">
+    <value>STEP 3 · NAMES</value>
+  </data>
+  <data name="L.New.Step3Subtitle" xml:space="preserve">
+    <value>Names are shown during the game and on the high score table.</value>
+  </data>
+  <data name="L.New.Step3Title" xml:space="preserve">
+    <value>Enter player names</value>
+  </data>
+  <data name="L.New.StepCount" xml:space="preserve">
+    <value>Step {0}/3</value>
+  </data>
+  <data name="L.New.Subtitle" xml:space="preserve">
+    <value>First choose the number of columns, then the number of players, and finally their names.</value>
+  </data>
+  <data name="L.New.Title" xml:space="preserve">
+    <value>Set up a game in three steps</value>
+  </data>
+  <data name="L.New.TwoPlayers" xml:space="preserve">
+    <value>players</value>
+  </data>
+  <data name="L.New.TwoPlayersSubtitle" xml:space="preserve">
+    <value>Alternating turns</value>
+  </data>
+  <data name="L.New.Variant10" xml:space="preserve">
+    <value>Full board</value>
+  </data>
+  <data name="L.New.Variant4" xml:space="preserve">
+    <value>Classic</value>
+  </data>
+  <data name="L.New.Variant5" xml:space="preserve">
+    <value>Five</value>
+  </data>
+  <data name="L.New.Variant6" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="L.New.Variant7" xml:space="preserve">
+    <value>Sevens</value>
+  </data>
+  <data name="L.New.Variant8" xml:space="preserve">
+    <value>Extended</value>
+  </data>
+  <data name="L.New.Variant9" xml:space="preserve">
+    <value>Knockout</value>
+  </data>
+  <data name="L.SavedGames.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="L.SavedGames.Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="L.SavedGames.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="L.SavedGames.DeleteNo" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="L.SavedGames.DeleteText" xml:space="preserve">
+    <value>The game “{0}” will be permanently deleted.</value>
+  </data>
+  <data name="L.SavedGames.DeleteTitle" xml:space="preserve">
+    <value>Delete game?</value>
+  </data>
+  <data name="L.SavedGames.DeleteYes" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="L.SavedGames.EmptyText" xml:space="preserve">
+    <value>Start a new game and it will be saved automatically after every move.</value>
+  </data>
+  <data name="L.SavedGames.EmptyTitle" xml:space="preserve">
+    <value>No saved games</value>
+  </data>
+  <data name="L.SavedGames.Eyebrow" xml:space="preserve">
+    <value>SAVED GAMES</value>
+  </data>
+  <data name="L.SavedGames.Meta" xml:space="preserve">
+    <value>{0} columns · {1} dice</value>
+  </data>
+  <data name="L.SavedGames.Progress" xml:space="preserve">
+    <value>{0}/{1} cells filled</value>
+  </data>
+  <data name="L.SavedGames.SavedAt" xml:space="preserve">
+    <value>Saved {0}</value>
+  </data>
+  <data name="L.SavedGames.Subtitle" xml:space="preserve">
+    <value>Choose a saved game or delete the ones you no longer need.</value>
+  </data>
+  <data name="L.SavedGames.Title" xml:space="preserve">
+    <value>Continue where you left off</value>
+  </data>
+  <data name="L.SavedGames.Turn" xml:space="preserve">
+    <value>Turn: {0}</value>
+  </data>
+  <data name="L.Settings.AnimationFps" xml:space="preserve">
+    <value>ANIMATION FPS</value>
+  </data>
+  <data name="L.Settings.AnimationFpsHint" xml:space="preserve">
+    <value>Frames per second for all animations (24-999).</value>
+  </data>
+  <data name="L.Settings.AutoCalculate" xml:space="preserve">
+    <value>AUTO CALCULATION</value>
+  </data>
+  <data name="L.Settings.AutoCalculateOption" xml:space="preserve">
+    <value>Show section totals and the overall result during the game</value>
+  </data>
+  <data name="L.Settings.AutoCalculateSubtitle" xml:space="preserve">
+    <value>Shows section totals and the overall result during the game.</value>
+  </data>
+  <data name="L.Settings.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="L.Settings.BotDifficulty" xml:space="preserve">
+    <value>BOT DIFFICULTY</value>
+  </data>
+  <data name="L.Settings.BotExpert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="L.Settings.BotHard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="L.Settings.BotMaster" xml:space="preserve">
+    <value>Master</value>
+  </data>
+  <data name="L.Settings.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.Settings.CustomAccent" xml:space="preserve">
+    <value>Accent</value>
+  </data>
+  <data name="L.Settings.CustomBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="L.Settings.CustomDice" xml:space="preserve">
+    <value>DICE COLOURS</value>
+  </data>
+  <data name="L.Settings.CustomDie1" xml:space="preserve">
+    <value>Die 1</value>
+  </data>
+  <data name="L.Settings.CustomDie2" xml:space="preserve">
+    <value>Die 2</value>
+  </data>
+  <data name="L.Settings.CustomDie3" xml:space="preserve">
+    <value>Die 3</value>
+  </data>
+  <data name="L.Settings.CustomDie4" xml:space="preserve">
+    <value>Die 4</value>
+  </data>
+  <data name="L.Settings.CustomDie5" xml:space="preserve">
+    <value>Die 5</value>
+  </data>
+  <data name="L.Settings.CustomDie6" xml:space="preserve">
+    <value>Die 6</value>
+  </data>
+  <data name="L.Settings.CustomInvalid" xml:space="preserve">
+    <value>Enter a colour as #RRGGBB.</value>
+  </data>
+  <data name="L.Settings.CustomPresets" xml:space="preserve">
+    <value>Quick colours</value>
+  </data>
+  <data name="L.Settings.CustomReset" xml:space="preserve">
+    <value>Restore default colours</value>
+  </data>
+  <data name="L.Settings.CustomSurface" xml:space="preserve">
+    <value>Surfaces</value>
+  </data>
+  <data name="L.Settings.CustomText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="L.Settings.CustomTheme" xml:space="preserve">
+    <value>CUSTOM THEME</value>
+  </data>
+  <data name="L.Settings.CustomThemeHint" xml:space="preserve">
+    <value>Pick colours or type an exact hex code (#RRGGBB). Changes apply instantly.</value>
+  </data>
+  <data name="L.Settings.DiceCount" xml:space="preserve">
+    <value>DICE COUNT</value>
+  </data>
+  <data name="L.Settings.DiceFive" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="L.Settings.DiceSix" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="L.Settings.DiceUnit" xml:space="preserve">
+    <value>dice</value>
+  </data>
+  <data name="L.Settings.Eyebrow" xml:space="preserve">
+    <value>SETTINGS</value>
+  </data>
+  <data name="L.Settings.Face" xml:space="preserve">
+    <value>DICE FACES</value>
+  </data>
+  <data name="L.Settings.Language" xml:space="preserve">
+    <value>LANGUAGE</value>
+  </data>
+  <data name="L.Settings.LoadError" xml:space="preserve">
+    <value>Settings were restored to default values. Details: {0}</value>
+  </data>
+  <data name="L.Settings.LoadErrorTitle" xml:space="preserve">
+    <value>Settings were not loaded</value>
+  </data>
+  <data name="L.Settings.Numbers" xml:space="preserve">
+    <value>Numbers</value>
+  </data>
+  <data name="L.Settings.NumbersSubtitle" xml:space="preserve">
+    <value>Value shown as a number</value>
+  </data>
+  <data name="L.Settings.Pips" xml:space="preserve">
+    <value>Pips</value>
+  </data>
+  <data name="L.Settings.PipsSubtitle" xml:space="preserve">
+    <value>Classic dice look</value>
+  </data>
+  <data name="L.Settings.Preview" xml:space="preserve">
+    <value>Preview of the dice.</value>
+  </data>
+  <data name="L.Settings.Reset" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="L.Settings.ResetConfirm" xml:space="preserve">
+    <value>Do you want to reset all settings to their default values?</value>
+  </data>
+  <data name="L.Settings.ResetTitle" xml:space="preserve">
+    <value>Reset settings</value>
+  </data>
+  <data name="L.Settings.Roman" xml:space="preserve">
+    <value>Roman numerals</value>
+  </data>
+  <data name="L.Settings.RomanSubtitle" xml:space="preserve">
+    <value>Value shown in Roman numerals</value>
+  </data>
+  <data name="L.Settings.SaveError" xml:space="preserve">
+    <value>An error occurred while saving settings: {0}</value>
+  </data>
+  <data name="L.Settings.SaveErrorTitle" xml:space="preserve">
+    <value>Settings were not saved</value>
+  </data>
+  <data name="L.Settings.Size" xml:space="preserve">
+    <value>DICE SIZE</value>
+  </data>
+  <data name="L.Settings.StraightInfo" xml:space="preserve">
+    <value>Straight: 66 points from the first roll, 56 from the second, 46 from the third.</value>
+  </data>
+  <data name="L.Settings.Subtitle" xml:space="preserve">
+    <value>Choose the dice, look, language and scoring behavior</value>
+  </data>
+  <data name="L.Settings.Theme" xml:space="preserve">
+    <value>THEME</value>
+  </data>
+  <data name="L.Settings.ThemeCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="L.Settings.ThemeCustomSubtitle" xml:space="preserve">
+    <value>Your colours</value>
+  </data>
+  <data name="L.Settings.ThemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="L.Settings.ThemeDarkSubtitle" xml:space="preserve">
+    <value>Neutral dark</value>
+  </data>
+  <data name="L.Settings.ThemeEmerald" xml:space="preserve">
+    <value>Emerald</value>
+  </data>
+  <data name="L.Settings.ThemeEmeraldSubtitle" xml:space="preserve">
+    <value>Forest green</value>
+  </data>
+  <data name="L.Settings.ThemeHint" xml:space="preserve">
+    <value>Light: white and light blue. Dark: navy and white. Other themes are there for a stronger accent.</value>
+  </data>
+  <data name="L.Settings.ThemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="L.Settings.ThemeLightSubtitle" xml:space="preserve">
+    <value>Neutral · default</value>
+  </data>
+  <data name="L.Settings.ThemeMidnight" xml:space="preserve">
+    <value>Midnight</value>
+  </data>
+  <data name="L.Settings.ThemeMidnightSubtitle" xml:space="preserve">
+    <value>Deep blue night</value>
+  </data>
+  <data name="L.Settings.ThemeRose" xml:space="preserve">
+    <value>Rose</value>
+  </data>
+  <data name="L.Settings.ThemeRoseSubtitle" xml:space="preserve">
+    <value>Soft berry light</value>
+  </data>
+  <data name="L.Settings.ThemeSunset" xml:space="preserve">
+    <value>Sunset</value>
+  </data>
+  <data name="L.Settings.ThemeSunsetSubtitle" xml:space="preserve">
+    <value>Warm amber glow</value>
+  </data>
+  <data name="L.Settings.Title" xml:space="preserve">
+    <value>Customize the game</value>
+  </data>
+</root>

@@ -1,0 +1,1095 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="L.App.ErrorTitle" xml:space="preserve">
+    <value>Greška</value>
+  </data>
+  <data name="L.App.StartErrorTitle" xml:space="preserve">
+    <value>Yamb nije mogao da se pokrene</value>
+  </data>
+  <data name="L.Error.AlreadyAnnounced" xml:space="preserve">
+    <value>U ovom potezu je već postavljena najava.</value>
+  </data>
+  <data name="L.Error.AnnouncePhase" xml:space="preserve">
+    <value>Najava je moguća samo posle prvog bacanja.</value>
+  </data>
+  <data name="L.Error.AnnouncementFilled" xml:space="preserve">
+    <value>To polje u koloni Najava je već popunjeno.</value>
+  </data>
+  <data name="L.Error.ColumnMissing" xml:space="preserve">
+    <value>Izabrana kolona ne postoji na ovom listu.</value>
+  </data>
+  <data name="L.Error.ComputerNotReady" xml:space="preserve">
+    <value>Igra protiv računara još nije dostupna.</value>
+  </data>
+  <data name="L.Error.GameDamaged" xml:space="preserve">
+    <value>Sačuvana partija je oštećena i ne može se učitati.</value>
+  </data>
+  <data name="L.Error.GameNotFound" xml:space="preserve">
+    <value>Sačuvana partija nije pronađena.</value>
+  </data>
+  <data name="L.Error.GameOver" xml:space="preserve">
+    <value>Partija je već završena.</value>
+  </data>
+  <data name="L.Error.Generic" xml:space="preserve">
+    <value>Došlo je do neočekivane greške.</value>
+  </data>
+  <data name="L.Error.HandHoldBlocked" xml:space="preserve">
+    <value>Ne možete da zadržite ovu kockicu: kolona Ručno bi ostala nedostupna i ne bi bilo drugog poteza.</value>
+  </data>
+  <data name="L.Error.HoldsAfterFinal" xml:space="preserve">
+    <value>Zadržane kockice se ne mogu menjati posle trećeg bacanja.</value>
+  </data>
+  <data name="L.Error.InvalidPlayer" xml:space="preserve">
+    <value>Izabran je nevažeći igrač.</value>
+  </data>
+  <data name="L.Error.MaxRolls" xml:space="preserve">
+    <value>Najviše tri bacanja u potezu. Prvo upišite rezultat.</value>
+  </data>
+  <data name="L.Error.MaximumColumn" xml:space="preserve">
+    <value>Maksimalna kolona zahteva najveći mogući rezultat za izabrani red.</value>
+  </data>
+  <data name="L.Error.NameEmpty" xml:space="preserve">
+    <value>Ime igrača ne može biti prazno.</value>
+  </data>
+  <data name="L.Error.NameRequired" xml:space="preserve">
+    <value>Potrebno je uneti ime igrača.</value>
+  </data>
+  <data name="L.Error.NotAvailable" xml:space="preserve">
+    <value>Izabrano polje nije dostupno po trenutnim pravilima.</value>
+  </data>
+  <data name="L.Error.OtherTurn" xml:space="preserve">
+    <value>Na potezu je {0}.</value>
+  </data>
+  <data name="L.Error.PlayerRequired" xml:space="preserve">
+    <value>Potreban je najmanje jedan igrač.</value>
+  </data>
+  <data name="L.Error.RollFirst" xml:space="preserve">
+    <value>Najpre bacite kockice.</value>
+  </data>
+  <data name="L.Error.SinglePlayerCount" xml:space="preserve">
+    <value>Partija za jednog igrača zahteva tačno jednog igrača.</value>
+  </data>
+  <data name="L.Error.TooManyPlayers" xml:space="preserve">
+    <value>Partija podržava najviše dva igrača.</value>
+  </data>
+  <data name="L.Error.TwoPlayerCount" xml:space="preserve">
+    <value>Partija za dva igrača zahteva tačno dva igrača.</value>
+  </data>
+  <data name="L.Error.WriteAnnouncement" xml:space="preserve">
+    <value>Najavili ste polje; ovog poteza možete upisati samo to polje u koloni Najava.</value>
+  </data>
+  <data name="L.Error.WriteBeforeRoll" xml:space="preserve">
+    <value>Morate baciti kockice pre upisa rezultata.</value>
+  </data>
+  <data name="L.Game.Active" xml:space="preserve">
+    <value>NA POTEZU</value>
+  </data>
+  <data name="L.Game.Bot" xml:space="preserve">
+    <value>igra protiv bota</value>
+  </data>
+  <data name="L.Game.BotNoMove" xml:space="preserve">
+    <value>Bot nema dostupan potez. Partija je zaustavljena.</value>
+  </data>
+  <data name="L.Game.BotThinking" xml:space="preserve">
+    <value>Bot razmišlja...</value>
+  </data>
+  <data name="L.Game.CannotWrite" xml:space="preserve">
+    <value>Ne možete da upišete.</value>
+  </data>
+  <data name="L.Game.CellUnavailableTitle" xml:space="preserve">
+    <value>Polje nije dostupno</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Name" xml:space="preserve">
+    <value>Najava</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Short" xml:space="preserve">
+    <value>N</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Tooltip" xml:space="preserve">
+    <value>Najava posle prvog bacanja</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Name" xml:space="preserve">
+    <value>Odozgo i odozdo</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Short" xml:space="preserve">
+    <value>▼
+▲</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Tooltip" xml:space="preserve">
+    <value>Naizmenično odozgo i odozdo</value>
+  </data>
+  <data name="L.Game.Column.Directed.Name" xml:space="preserve">
+    <value>Dirigovana</value>
+  </data>
+  <data name="L.Game.Column.Directed.Short" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="L.Game.Column.Directed.Tooltip" xml:space="preserve">
+    <value>Dirigovana – red iz protivnikove najave</value>
+  </data>
+  <data name="L.Game.Column.Downward.Name" xml:space="preserve">
+    <value>Dole</value>
+  </data>
+  <data name="L.Game.Column.Downward.Short" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="L.Game.Column.Downward.Tooltip" xml:space="preserve">
+    <value>Popunjava se odozgo nadole</value>
+  </data>
+  <data name="L.Game.Column.Free.Name" xml:space="preserve">
+    <value>Slobodna</value>
+  </data>
+  <data name="L.Game.Column.Free.Short" xml:space="preserve">
+    <value>▼▲</value>
+  </data>
+  <data name="L.Game.Column.Free.Tooltip" xml:space="preserve">
+    <value>Bilo koji redosled</value>
+  </data>
+  <data name="L.Game.Column.Hand.Name" xml:space="preserve">
+    <value>Ručno</value>
+  </data>
+  <data name="L.Game.Column.Hand.Short" xml:space="preserve">
+    <value>R</value>
+  </data>
+  <data name="L.Game.Column.Hand.Tooltip" xml:space="preserve">
+    <value>Ručno – kada su sve kockice bačene</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Name" xml:space="preserve">
+    <value>Maksimalna</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Short" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Tooltip" xml:space="preserve">
+    <value>Samo maksimalni rezultat za izabrani red</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Name" xml:space="preserve">
+    <value>Od sredine</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Short" xml:space="preserve">
+    <value>▲
+▼</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Tooltip" xml:space="preserve">
+    <value>Naizmenično od sredine nagore i nadole</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Name" xml:space="preserve">
+    <value>Obavezna</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Short" xml:space="preserve">
+    <value>O</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Tooltip" xml:space="preserve">
+    <value>Obavezna – otključava se na kraju</value>
+  </data>
+  <data name="L.Game.Column.Upward.Name" xml:space="preserve">
+    <value>Ozgo</value>
+  </data>
+  <data name="L.Game.Column.Upward.Short" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="L.Game.Column.Upward.Tooltip" xml:space="preserve">
+    <value>Popunjava se odozdo nagore</value>
+  </data>
+  <data name="L.Game.Continue" xml:space="preserve">
+    <value>Nastavi</value>
+  </data>
+  <data name="L.Game.Dice" xml:space="preserve">
+    <value>KOCKICE</value>
+  </data>
+  <data name="L.Game.DiceHint" xml:space="preserve">
+    <value>Kliknite kockicu da je zadržite između bacanja.</value>
+  </data>
+  <data name="L.Game.Die.Blue" xml:space="preserve">
+    <value>plava</value>
+  </data>
+  <data name="L.Game.Die.Green" xml:space="preserve">
+    <value>zelena</value>
+  </data>
+  <data name="L.Game.Die.Magenta" xml:space="preserve">
+    <value>magenta</value>
+  </data>
+  <data name="L.Game.Die.Red" xml:space="preserve">
+    <value>crvena</value>
+  </data>
+  <data name="L.Game.Die.White" xml:space="preserve">
+    <value>bela</value>
+  </data>
+  <data name="L.Game.Die.Yellow" xml:space="preserve">
+    <value>žuta</value>
+  </data>
+  <data name="L.Game.Draw" xml:space="preserve">
+    <value>Nerešeno!</value>
+  </data>
+  <data name="L.Game.GameOver" xml:space="preserve">
+    <value>Kraj igre</value>
+  </data>
+  <data name="L.Game.HandYambText" xml:space="preserve">
+    <value>Ručni Jamb! Postigli ste najveći podvig u koloni Ručno. Čestitamo!</value>
+  </data>
+  <data name="L.Game.HandYambTitle" xml:space="preserve">
+    <value>Neverovatna sreća!</value>
+  </data>
+  <data name="L.Game.HoldHint" xml:space="preserve">
+    <value>Kliknite da zadržite</value>
+  </data>
+  <data name="L.Game.HoldTooltip" xml:space="preserve">
+    <value>Držite - kliknite da otpustite</value>
+  </data>
+  <data name="L.Game.Menu" xml:space="preserve">
+    <value>Meni</value>
+  </data>
+  <data name="L.Game.No" xml:space="preserve">
+    <value>Ne</value>
+  </data>
+  <data name="L.Game.NotAvailable" xml:space="preserve">
+    <value>Polje nije na redu.</value>
+  </data>
+  <data name="L.Game.Ok" xml:space="preserve">
+    <value>U redu</value>
+  </data>
+  <data name="L.Game.PausedText" xml:space="preserve">
+    <value>Da li ste sigurni da želite da prekinete trenutnu partiju i vratiti se u glavni meni?</value>
+  </data>
+  <data name="L.Game.PausedTitle" xml:space="preserve">
+    <value>Zaustavljeno</value>
+  </data>
+  <data name="L.Game.PlayerResult" xml:space="preserve">
+    <value>{0}: {1} poena</value>
+  </data>
+  <data name="L.Game.Progress" xml:space="preserve">
+    <value>popunjeno polja: {0}/{1}</value>
+  </data>
+  <data name="L.Game.Result" xml:space="preserve">
+    <value>SVE UKUPNO</value>
+  </data>
+  <data name="L.Game.Roll" xml:space="preserve">
+    <value>Bacaj</value>
+  </data>
+  <data name="L.Game.Rolls0" xml:space="preserve">
+    <value>0 bacanja</value>
+  </data>
+  <data name="L.Game.Rolls1" xml:space="preserve">
+    <value>1 bacanje</value>
+  </data>
+  <data name="L.Game.RollsN" xml:space="preserve">
+    <value>{0} bacanja</value>
+  </data>
+  <data name="L.Game.Row.Fives" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="L.Game.Row.Fives.Tooltip" xml:space="preserve">
+    <value>Zbir svih kockica sa vrednošću 5</value>
+  </data>
+  <data name="L.Game.Row.FourOfAKind" xml:space="preserve">
+    <value>Poker</value>
+  </data>
+  <data name="L.Game.Row.FourOfAKind.Tooltip" xml:space="preserve">
+    <value>Četiri iste kockice + 40</value>
+  </data>
+  <data name="L.Game.Row.Fours" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="L.Game.Row.Fours.Tooltip" xml:space="preserve">
+    <value>Zbir svih kockica sa vrednošću 4</value>
+  </data>
+  <data name="L.Game.Row.FullHouse" xml:space="preserve">
+    <value>Ful</value>
+  </data>
+  <data name="L.Game.Row.FullHouse.Tooltip" xml:space="preserve">
+    <value>Tri iste i dve iste + 30</value>
+  </data>
+  <data name="L.Game.Row.Max" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="L.Game.Row.Max.Tooltip" xml:space="preserve">
+    <value>Zbir najboljih pet kockica</value>
+  </data>
+  <data name="L.Game.Row.Min" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="L.Game.Row.Min.Tooltip" xml:space="preserve">
+    <value>Zbir najlošijih pet kockica</value>
+  </data>
+  <data name="L.Game.Row.Ones" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="L.Game.Row.Ones.Tooltip" xml:space="preserve">
+    <value>Zbir svih kockica sa vrednošću 1</value>
+  </data>
+  <data name="L.Game.Row.Sixes" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="L.Game.Row.Sixes.Tooltip" xml:space="preserve">
+    <value>Zbir svih kockica sa vrednošću 6</value>
+  </data>
+  <data name="L.Game.Row.Straight" xml:space="preserve">
+    <value>Kenta</value>
+  </data>
+  <data name="L.Game.Row.Straight.Tooltip" xml:space="preserve">
+    <value>Pet kockica u nizu</value>
+  </data>
+  <data name="L.Game.Row.ThreeOfAKind" xml:space="preserve">
+    <value>Triling</value>
+  </data>
+  <data name="L.Game.Row.ThreeOfAKind.Tooltip" xml:space="preserve">
+    <value>Tri iste kockice + 20</value>
+  </data>
+  <data name="L.Game.Row.Threes" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="L.Game.Row.Threes.Tooltip" xml:space="preserve">
+    <value>Zbir svih kockica sa vrednošću 3</value>
+  </data>
+  <data name="L.Game.Row.Twos" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="L.Game.Row.Twos.Tooltip" xml:space="preserve">
+    <value>Zbir svih kockica sa vrednošću 2</value>
+  </data>
+  <data name="L.Game.Row.Yamb" xml:space="preserve">
+    <value>Jamb</value>
+  </data>
+  <data name="L.Game.Row.Yamb.Tooltip" xml:space="preserve">
+    <value>Pet istih kockica + 50</value>
+  </data>
+  <data name="L.Game.SheetComplete" xml:space="preserve">
+    <value>Popunili ste ceo list!</value>
+  </data>
+  <data name="L.Game.Shortcuts" xml:space="preserve">
+    <value>R / razmak - bacanje  ·  1-6 - zadrži  ·  Enter - upiši  ·  F1 - pomoć</value>
+  </data>
+  <data name="L.Game.SinglePlayer" xml:space="preserve">
+    <value>igra za jednog igrača</value>
+  </data>
+  <data name="L.Game.Status" xml:space="preserve">
+    <value>STATUS</value>
+  </data>
+  <data name="L.Game.Sum" xml:space="preserve">
+    <value>SUMA</value>
+  </data>
+  <data name="L.Game.Turn" xml:space="preserve">
+    <value>Na potezu: {0}</value>
+  </data>
+  <data name="L.Game.TwoPlayer" xml:space="preserve">
+    <value>igra za 2 igrača</value>
+  </data>
+  <data name="L.Game.Winner" xml:space="preserve">
+    <value>{0} pobeđuje!</value>
+  </data>
+  <data name="L.Game.Yes" xml:space="preserve">
+    <value>Da</value>
+  </data>
+  <data name="L.Help.About" xml:space="preserve">
+    <value>O igri</value>
+  </data>
+  <data name="L.Help.AboutPage" xml:space="preserve">
+    <value>O IGRI
+
+Jamb je igra sa kockicama za jednog ili dva igrača. Cilj je
+da popunite sve kolone svog lista i ostvarite što veći
+ukupan rezultat.
+
+U potezu bacate kockice do tri puta. Između bacanja možete
+zadržati kockice koje vam odgovaraju. Posle bacanja upisujete
+rezultat u jedno dostupno polje. Kada su sve kolone popunjene,
+igra se završava i sabiraju se svi poeni i bonusi.
+
+List može imati 4, 6, 7, 8, 9 ili 10 kolona, u zavisnosti od
+izabranog pravila. Podrazumevana verzija ima 7 kolona. Igra
+može koristiti 6 kockica, pri čemu se za Max, Min i
+kombinacije računa 5 kockica, ili 5 kockica kada sve ulaze u
+rezultat.
+
+Rezultati se čuvaju lokalno, a najbolji rezultati se prikazuju
+na rang listi. Podešavanja pamte temu, jezik, veličinu i broj
+kockica, izgled lica i način računanja.
+
+TRENUTNA VERZIJA
+{0}</value>
+  </data>
+  <data name="L.Help.Back" xml:space="preserve">
+    <value>Nazad</value>
+  </data>
+  <data name="L.Help.Bonuses" xml:space="preserve">
+    <value>Bonusi</value>
+  </data>
+  <data name="L.Help.BonusesPage" xml:space="preserve">
+    <value>BONUSI
+
+Bonus 1 - zbir redova 1-6 u koloni. Ako je zbir 60 ili
+  više, dobija se još 30 poena.
+Bonus 2 - razlika između Max i Min pomnožena vrednošću
+  reda 1 u istoj koloni. Može biti i negativna.
+Bonus 3 - zbir Kente, Trilinga, Fula, Pokera i Jamba
+  u koloni.
+
+Rezultat svake sekcije upisuje se u red Suma, a zbir svih
+kolona za tu sekciju u kolonu YAMB.</value>
+  </data>
+  <data name="L.Help.Columns" xml:space="preserve">
+    <value>Kolone</value>
+  </data>
+  <data name="L.Help.ColumnsPage" xml:space="preserve">
+    <value>KOLONE
+
+Tabela može imati 4, 5, 6, 7, 8, 9 ili 10 kolona. Svaka kolona
+ima 13 redova, ali svaka ima svoje pravilo popunjavanja. Redosled
+ispod je opšti; u varijantama sa manje kolona preskaču se kolone
+kojih nema.
+
+1. DOLE
+   Popunjava se strogo odozgo nadole:
+   1, 2, 3, 4, 5, 6, Max, Min, Kenta, Triling, Ful, Poker, Jamb.
+   U svakom potezu dostupan je samo prvi prazan red i
+   preskakanje nije moguće. Rane redove morate da popunite
+   lošijim bacanjima, a Jamb dolazi tek na kraju.
+
+2. SLOBODNA
+   U svakom potezu možete upisati bilo koji prazan red.
+   Najfleksibilnija kolona; čuvajte je za jaka bacanja,
+   bonus 1 i redove koje teško pogađate.
+
+3. OZGO
+   Popunjava se strogo odozdo nagore:
+   Jamb, Poker, Ful, Triling, Kenta, Min, Max, 6, 5, 4, 3, 2, 1.
+   Kraj kolone je red 1, zato rano obezbedite dobru jedinicu.
+
+4. NAJAVA
+   Posle prvog bacanja kliknite polje u ovoj koloni da biste
+   ga najavili. Najavljeno polje je označeno i samo ono sme
+   da se upiše u ovom potezu, u koloni Najava. Najava se ne
+   može promeniti. Posle trećeg bacanja označeno polje
+   ostaje spremno, a upisujete ga ručno klikom. Najavljujte
+   red koji realno možete da ostvarite tim bacanjem.
+
+5. RUČNO
+   Upis je dozvoljen samo iz bacanja u kome su sve kockice
+   bačene odjednom, bez ijedne zadržane kockice.
+   Ako ste zadržali kockicu i ponovo bacali, pustite sve
+   kockice i bacite još jednom — tada se ponovo računa.
+   Koristite je kada vam treba potpuno nov set kockica.
+
+6. ODOZGO I ODOZDO
+   U svakom potezu birate između prvog praznog reda odozgo
+   (1, 2, 3, ...) i prvog praznog reda odozdo (Jamb, Poker,
+   ...). Time ubrzavate popunjavanje i lakše izbegavate
+   upis lošeg rezultata u važan red.
+
+7. OD SREDINE
+   Birate između prvog praznog reda nagore od Max:
+   Max, 6, 5, 4, 3, 2, 1,
+   i prvog praznog reda nadole od Min:
+   Min, Kenta, Triling, Ful, Poker, Jamb.
+   Redovi 1 i Jamb dolaze na kraju svojih nizova, zato ih
+   planirajte unapred.
+
+8. DIRIGOVANA
+   Red je određen poslednjom najavom. U igri za dva igrača
+   to je red koji je protivnik poslednji najavio, a u igri
+   za jednog igrača vaš poslednji najavljeni red. Ako je taj
+   red već popunjen, ova kolona u tom potezu nema dostupno
+   polje. Zato najavu birate i zbog protivnika.
+
+9. OBAVEZNA
+   Zaključana je dok sve ostale kolone osim Obavezne i
+   Maksimalne nisu popunjene. Kada se otključa, popunjava se
+   strogo odozgo nadole, kao kolona DOLE. Tada obično ostaje
+   malo poteza, pa joj ostavite redove koje sigurno možete
+   da ostvarite.
+
+10. MAKSIMALNA
+    Možete izabrati bilo koji prazan red, ali upis je
+    dozvoljen samo ako bacanje daje teorijski maksimum za
+    taj red. Na primer: 1 = 5, 2 = 10, 3 = 15, 4 = 20,
+    5 = 25, 6 = 30, Max = 30, Min = 30, Kenta = 66,
+    Triling = 38, Ful = 58, Poker = 64, Jamb = 80.
+    Ako bacanje nije maksimalno, polje se ne može upisati.</value>
+  </data>
+  <data name="L.Help.Contents" xml:space="preserve">
+    <value>SADRŽAJ</value>
+  </data>
+  <data name="L.Help.Eyebrow" xml:space="preserve">
+    <value>POMOĆ</value>
+  </data>
+  <data name="L.Help.Goal" xml:space="preserve">
+    <value>Cilj igre</value>
+  </data>
+  <data name="L.Help.GoalPage" xml:space="preserve">
+    <value>CILJ IGRE
+
+Popunite sva polja na svom listu i ostvarite
+što veći ukupan rezultat.
+
+Ukupan rezultat (SVE UKUPNO) je zbir svih upisanih polja i
+svih ostvarenih bonusa.
+
+U igri za 2 igrača pobeđuje igrač sa većim ukupnim
+rezultatom.</value>
+  </data>
+  <data name="L.Help.Next" xml:space="preserve">
+    <value>Sledeće &gt;</value>
+  </data>
+  <data name="L.Help.NoResults" xml:space="preserve">
+    <value>Nema rezultata za uneti pojam.</value>
+  </data>
+  <data name="L.Help.Previous" xml:space="preserve">
+    <value>&lt; Prethodno</value>
+  </data>
+  <data name="L.Help.Rows" xml:space="preserve">
+    <value>Redovi</value>
+  </data>
+  <data name="L.Help.RowsPage" xml:space="preserve">
+    <value>REDOVI
+
+1, 2, 3, 4, 5, 6 - zbir svih kockica koje pokazuju taj broj.
+Max - zbir najboljih 5 kockica (u igri sa 5 kockica svih 5).
+Min - zbir najlošijih 5 kockica (u igri sa 5 kockica svih 5).
+
+Kenta - pet kockica u nizu (1-2-3-4-5 ili 2-3-4-5-6):
+  iz prvog bacanja 66 poena,
+  iz drugog bacanja 56 poena,
+  iz trećeg bacanja 46 poena.
+
+Triling - tri iste kockice + 20 poena.
+Ful - tri iste + dve iste + 30 poena.
+Poker - četiri iste kockice + 40 poena.
+Jamb - pet istih kockica + 50 poena.
+
+Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 kockica, odnosno svih 5 kada se baca 5 kockica.</value>
+  </data>
+  <data name="L.Help.Search" xml:space="preserve">
+    <value>PRETRAGA</value>
+  </data>
+  <data name="L.Help.Subtitle" xml:space="preserve">
+    <value>Sve o redovima, kolonama, bonusima i cilju partije</value>
+  </data>
+  <data name="L.Help.Title" xml:space="preserve">
+    <value>Pravila i tok igre</value>
+  </data>
+  <data name="L.Help.VersionLabel" xml:space="preserve">
+    <value>VERZIJA APLIKACIJE</value>
+  </data>
+  <data name="L.Leaderboard.Back" xml:space="preserve">
+    <value>Nazad</value>
+  </data>
+  <data name="L.Leaderboard.Clear" xml:space="preserve">
+    <value>Obriši rezultate</value>
+  </data>
+  <data name="L.Leaderboard.ClearText" xml:space="preserve">
+    <value>Da li ste sigurni da želite da obrišete sve rezultate za izabrani broj kolona ({0})?</value>
+  </data>
+  <data name="L.Leaderboard.ClearTitle" xml:space="preserve">
+    <value>Brisanje rezultata</value>
+  </data>
+  <data name="L.Leaderboard.Date" xml:space="preserve">
+    <value>DATUM</value>
+  </data>
+  <data name="L.Leaderboard.Empty" xml:space="preserve">
+    <value>Još nema rezultata.</value>
+  </data>
+  <data name="L.Leaderboard.EmptyForVariant" xml:space="preserve">
+    <value>Još nema rezultata za izabrani broj kolona ({0}).</value>
+  </data>
+  <data name="L.Leaderboard.Eyebrow" xml:space="preserve">
+    <value>RANG LISTA</value>
+  </data>
+  <data name="L.Leaderboard.No" xml:space="preserve">
+    <value>Ne</value>
+  </data>
+  <data name="L.Leaderboard.Players" xml:space="preserve">
+    <value>IGRAČI</value>
+  </data>
+  <data name="L.Leaderboard.Rank" xml:space="preserve">
+    <value>MESTO</value>
+  </data>
+  <data name="L.Leaderboard.Score" xml:space="preserve">
+    <value>SKOR</value>
+  </data>
+  <data name="L.Leaderboard.Subtitle" xml:space="preserve">
+    <value>Pedeset najboljih rezultata po broju kolona na ovom računaru</value>
+  </data>
+  <data name="L.Leaderboard.Title" xml:space="preserve">
+    <value>Najbolji rezultati</value>
+  </data>
+  <data name="L.Leaderboard.VariantLabel" xml:space="preserve">
+    <value>BROJ KOLONA</value>
+  </data>
+  <data name="L.Leaderboard.VariantTooltip" xml:space="preserve">
+    <value>Broj kolona: {0}</value>
+  </data>
+  <data name="L.Leaderboard.Yes" xml:space="preserve">
+    <value>Da</value>
+  </data>
+  <data name="L.Main.ExitFullscreen" xml:space="preserve">
+    <value>Izađi iz celog ekrana (F11)</value>
+  </data>
+  <data name="L.Main.Fullscreen" xml:space="preserve">
+    <value>Ceo ekran (F11)</value>
+  </data>
+  <data name="L.Menu.AutoOff" xml:space="preserve">
+    <value>Ručno računanje</value>
+  </data>
+  <data name="L.Menu.AutoOn" xml:space="preserve">
+    <value>Automatsko računanje</value>
+  </data>
+  <data name="L.Menu.DiceCount" xml:space="preserve">
+    <value>{0} kockica</value>
+  </data>
+  <data name="L.Menu.Exit" xml:space="preserve">
+    <value>Kraj</value>
+  </data>
+  <data name="L.Menu.ExitSubtitle" xml:space="preserve">
+    <value>Zatvorite aplikaciju</value>
+  </data>
+  <data name="L.Menu.Eyebrow" xml:space="preserve">
+    <value>GLAVNI MENI</value>
+  </data>
+  <data name="L.Menu.Help" xml:space="preserve">
+    <value>Pomoć</value>
+  </data>
+  <data name="L.Menu.HelpSubtitle" xml:space="preserve">
+    <value>Pravila i tok igre</value>
+  </data>
+  <data name="L.Menu.Leaderboard" xml:space="preserve">
+    <value>Najbolji rezultati</value>
+  </data>
+  <data name="L.Menu.LeaderboardSubtitle" xml:space="preserve">
+    <value>Rang lista na ovom računaru</value>
+  </data>
+  <data name="L.Menu.NewGame" xml:space="preserve">
+    <value>Nova partija</value>
+  </data>
+  <data name="L.Menu.NewGameSubtitle" xml:space="preserve">
+    <value>Započnite igru za jednog ili dva igrača</value>
+  </data>
+  <data name="L.Menu.NoSaved" xml:space="preserve">
+    <value>Nema sačuvane partije</value>
+  </data>
+  <data name="L.Menu.QuickPlay" xml:space="preserve">
+    <value>BRZO START</value>
+  </data>
+  <data name="L.Menu.Resume" xml:space="preserve">
+    <value>Nastavi partiju</value>
+  </data>
+  <data name="L.Menu.ResumeSubtitle" xml:space="preserve">
+    <value>Izaberite sačuvanu partiju</value>
+  </data>
+  <data name="L.Menu.Settings" xml:space="preserve">
+    <value>Podešavanja</value>
+  </data>
+  <data name="L.Menu.SettingsSubtitle" xml:space="preserve">
+    <value>Izgled, jezik i računanje</value>
+  </data>
+  <data name="L.Menu.Subtitle" xml:space="preserve">
+    <value>Izaberite sledeći potez.</value>
+  </data>
+  <data name="L.Menu.ThemeChip" xml:space="preserve">
+    <value>Tema: {0}</value>
+  </data>
+  <data name="L.Menu.Title" xml:space="preserve">
+    <value>Spremni za partiju?</value>
+  </data>
+  <data name="L.Nav.Game" xml:space="preserve">
+    <value>Partija</value>
+  </data>
+  <data name="L.Nav.Help" xml:space="preserve">
+    <value>Pomoć</value>
+  </data>
+  <data name="L.Nav.Leaderboard" xml:space="preserve">
+    <value>Najbolji rezultati</value>
+  </data>
+  <data name="L.Nav.Menu" xml:space="preserve">
+    <value>Meni</value>
+  </data>
+  <data name="L.Nav.NewGame" xml:space="preserve">
+    <value>Nova partija</value>
+  </data>
+  <data name="L.Nav.SavedGames" xml:space="preserve">
+    <value>Sačuvane partije</value>
+  </data>
+  <data name="L.Nav.Settings" xml:space="preserve">
+    <value>Podešavanja</value>
+  </data>
+  <data name="L.New.Back" xml:space="preserve">
+    <value>Nazad</value>
+  </data>
+  <data name="L.New.Bot" xml:space="preserve">
+    <value>bot</value>
+  </data>
+  <data name="L.New.BotBadge" xml:space="preserve">
+    <value>AI</value>
+  </data>
+  <data name="L.New.BotName" xml:space="preserve">
+    <value>Ime bota</value>
+  </data>
+  <data name="L.New.BotSubtitle" xml:space="preserve">
+    <value>Pametni protivnik</value>
+  </data>
+  <data name="L.New.Columns4" xml:space="preserve">
+    <value>kolone</value>
+  </data>
+  <data name="L.New.ColumnsMany" xml:space="preserve">
+    <value>kolona</value>
+  </data>
+  <data name="L.New.DefaultBot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="L.New.DefaultPlayer1" xml:space="preserve">
+    <value>Igrač 1</value>
+  </data>
+  <data name="L.New.DefaultPlayer2" xml:space="preserve">
+    <value>Igrač 2</value>
+  </data>
+  <data name="L.New.Eyebrow" xml:space="preserve">
+    <value>NOVA PARTIJA</value>
+  </data>
+  <data name="L.New.Next" xml:space="preserve">
+    <value>Dalje</value>
+  </data>
+  <data name="L.New.OnePlayer" xml:space="preserve">
+    <value>igrač</value>
+  </data>
+  <data name="L.New.OnePlayerSubtitle" xml:space="preserve">
+    <value>Sam protiv tabele</value>
+  </data>
+  <data name="L.New.Player1" xml:space="preserve">
+    <value>Ime igrača 1</value>
+  </data>
+  <data name="L.New.Player2" xml:space="preserve">
+    <value>Ime igrača 2</value>
+  </data>
+  <data name="L.New.Previous" xml:space="preserve">
+    <value>Prethodni</value>
+  </data>
+  <data name="L.New.Start" xml:space="preserve">
+    <value>Počni partiju</value>
+  </data>
+  <data name="L.New.Step1" xml:space="preserve">
+    <value>KORAK 1 · BROJ KOLONA</value>
+  </data>
+  <data name="L.New.Step1Subtitle" xml:space="preserve">
+    <value>Izaberite jednu od standardnih balkanskih tabli sa 4 do 10 kolona.</value>
+  </data>
+  <data name="L.New.Step1Title" xml:space="preserve">
+    <value>Izaberite širinu tabele</value>
+  </data>
+  <data name="L.New.Step2" xml:space="preserve">
+    <value>KORAK 2 · BROJ IGRAČA</value>
+  </data>
+  <data name="L.New.Step2Subtitle" xml:space="preserve">
+    <value>U igri za dva igrača listovi se pune naizmenično, a pobednik je igrač sa većim ukupnim rezultatom.</value>
+  </data>
+  <data name="L.New.Step2Title" xml:space="preserve">
+    <value>Koliko igrača igra?</value>
+  </data>
+  <data name="L.New.Step3" xml:space="preserve">
+    <value>KORAK 3 · IMENA</value>
+  </data>
+  <data name="L.New.Step3Subtitle" xml:space="preserve">
+    <value>Imena se prikazuju tokom partije i u tabeli najboljih rezultata.</value>
+  </data>
+  <data name="L.New.Step3Title" xml:space="preserve">
+    <value>Unesite imena igrača</value>
+  </data>
+  <data name="L.New.StepCount" xml:space="preserve">
+    <value>Korak {0}/3</value>
+  </data>
+  <data name="L.New.Subtitle" xml:space="preserve">
+    <value>Najpre izaberite broj kolona, zatim broj igrača i na kraju imena.</value>
+  </data>
+  <data name="L.New.Title" xml:space="preserve">
+    <value>Podesite partiju u tri koraka</value>
+  </data>
+  <data name="L.New.TwoPlayers" xml:space="preserve">
+    <value>igrača</value>
+  </data>
+  <data name="L.New.TwoPlayersSubtitle" xml:space="preserve">
+    <value>Naizmenični potezi</value>
+  </data>
+  <data name="L.New.Variant10" xml:space="preserve">
+    <value>Puna tabla</value>
+  </data>
+  <data name="L.New.Variant4" xml:space="preserve">
+    <value>Klasik</value>
+  </data>
+  <data name="L.New.Variant5" xml:space="preserve">
+    <value>Petica</value>
+  </data>
+  <data name="L.New.Variant6" xml:space="preserve">
+    <value>Standardna</value>
+  </data>
+  <data name="L.New.Variant7" xml:space="preserve">
+    <value>Sedmica</value>
+  </data>
+  <data name="L.New.Variant8" xml:space="preserve">
+    <value>Proširena</value>
+  </data>
+  <data name="L.New.Variant9" xml:space="preserve">
+    <value>Nokaut</value>
+  </data>
+  <data name="L.SavedGames.Back" xml:space="preserve">
+    <value>Nazad</value>
+  </data>
+  <data name="L.SavedGames.Continue" xml:space="preserve">
+    <value>Nastavi</value>
+  </data>
+  <data name="L.SavedGames.Delete" xml:space="preserve">
+    <value>Obriši</value>
+  </data>
+  <data name="L.SavedGames.DeleteNo" xml:space="preserve">
+    <value>Otkaži</value>
+  </data>
+  <data name="L.SavedGames.DeleteText" xml:space="preserve">
+    <value>Partija „{0}” biće trajno obrisana.</value>
+  </data>
+  <data name="L.SavedGames.DeleteTitle" xml:space="preserve">
+    <value>Obriši partiju?</value>
+  </data>
+  <data name="L.SavedGames.DeleteYes" xml:space="preserve">
+    <value>Obriši</value>
+  </data>
+  <data name="L.SavedGames.EmptyText" xml:space="preserve">
+    <value>Započnite novu partiju i ona će se automatski sačuvati posle svakog poteza.</value>
+  </data>
+  <data name="L.SavedGames.EmptyTitle" xml:space="preserve">
+    <value>Nema sačuvanih partija</value>
+  </data>
+  <data name="L.SavedGames.Eyebrow" xml:space="preserve">
+    <value>SAČUVANE PARTIJE</value>
+  </data>
+  <data name="L.SavedGames.Meta" xml:space="preserve">
+    <value>{0} kolona · {1} kockica</value>
+  </data>
+  <data name="L.SavedGames.Progress" xml:space="preserve">
+    <value>Popunjeno {0}/{1} polja</value>
+  </data>
+  <data name="L.SavedGames.SavedAt" xml:space="preserve">
+    <value>Sačuvano {0}</value>
+  </data>
+  <data name="L.SavedGames.Subtitle" xml:space="preserve">
+    <value>Izaberite sačuvanu partiju ili obrišite one koje vam više ne trebaju.</value>
+  </data>
+  <data name="L.SavedGames.Title" xml:space="preserve">
+    <value>Nastavite gde ste stali</value>
+  </data>
+  <data name="L.SavedGames.Turn" xml:space="preserve">
+    <value>Na potezu: {0}</value>
+  </data>
+  <data name="L.Settings.AnimationFps" xml:space="preserve">
+    <value>BRZINA ANIMACIJA (FPS)</value>
+  </data>
+  <data name="L.Settings.AnimationFpsHint" xml:space="preserve">
+    <value>Broj frejmova u sekundi za sve animacije (24–999).</value>
+  </data>
+  <data name="L.Settings.AutoCalculate" xml:space="preserve">
+    <value>AUTOMATSKO RAČUNANJE</value>
+  </data>
+  <data name="L.Settings.AutoCalculateOption" xml:space="preserve">
+    <value>Prikaži zbirove sekcija i ukupan rezultat tokom partije</value>
+  </data>
+  <data name="L.Settings.AutoCalculateSubtitle" xml:space="preserve">
+    <value>Prikazuje zbirove sekcija i ukupan rezultat tokom partije.</value>
+  </data>
+  <data name="L.Settings.Back" xml:space="preserve">
+    <value>Nazad</value>
+  </data>
+  <data name="L.Settings.BotDifficulty" xml:space="preserve">
+    <value>TEŽINA BOTA</value>
+  </data>
+  <data name="L.Settings.BotExpert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="L.Settings.BotHard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="L.Settings.BotMaster" xml:space="preserve">
+    <value>Master</value>
+  </data>
+  <data name="L.Settings.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.Settings.CustomAccent" xml:space="preserve">
+    <value>Akcent</value>
+  </data>
+  <data name="L.Settings.CustomBackground" xml:space="preserve">
+    <value>Pozadina</value>
+  </data>
+  <data name="L.Settings.CustomDice" xml:space="preserve">
+    <value>BOJE KOCKICA</value>
+  </data>
+  <data name="L.Settings.CustomDie1" xml:space="preserve">
+    <value>Kockica 1</value>
+  </data>
+  <data name="L.Settings.CustomDie2" xml:space="preserve">
+    <value>Kockica 2</value>
+  </data>
+  <data name="L.Settings.CustomDie3" xml:space="preserve">
+    <value>Kockica 3</value>
+  </data>
+  <data name="L.Settings.CustomDie4" xml:space="preserve">
+    <value>Kockica 4</value>
+  </data>
+  <data name="L.Settings.CustomDie5" xml:space="preserve">
+    <value>Kockica 5</value>
+  </data>
+  <data name="L.Settings.CustomDie6" xml:space="preserve">
+    <value>Kockica 6</value>
+  </data>
+  <data name="L.Settings.CustomInvalid" xml:space="preserve">
+    <value>Unesite boju u formatu #RRGGBB.</value>
+  </data>
+  <data name="L.Settings.CustomPresets" xml:space="preserve">
+    <value>Brze boje</value>
+  </data>
+  <data name="L.Settings.CustomReset" xml:space="preserve">
+    <value>Vrati podrazumevane boje</value>
+  </data>
+  <data name="L.Settings.CustomSurface" xml:space="preserve">
+    <value>Površine</value>
+  </data>
+  <data name="L.Settings.CustomText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="L.Settings.CustomTheme" xml:space="preserve">
+    <value>PRILAGOĐENA TEMA</value>
+  </data>
+  <data name="L.Settings.CustomThemeHint" xml:space="preserve">
+    <value>Izaberite boje i unesite tačan hex kod (#RRGGBB). Promene se primenjuju odmah.</value>
+  </data>
+  <data name="L.Settings.DiceCount" xml:space="preserve">
+    <value>BROJ KOCKICA</value>
+  </data>
+  <data name="L.Settings.DiceFive" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="L.Settings.DiceSix" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="L.Settings.DiceUnit" xml:space="preserve">
+    <value>kockica</value>
+  </data>
+  <data name="L.Settings.Eyebrow" xml:space="preserve">
+    <value>PODEŠAVANJA</value>
+  </data>
+  <data name="L.Settings.Face" xml:space="preserve">
+    <value>IZGLED LICA</value>
+  </data>
+  <data name="L.Settings.Language" xml:space="preserve">
+    <value>JEZIK</value>
+  </data>
+  <data name="L.Settings.LoadError" xml:space="preserve">
+    <value>Podešavanja su vraćena na podrazumevane vrednosti. Detalji: {0}</value>
+  </data>
+  <data name="L.Settings.LoadErrorTitle" xml:space="preserve">
+    <value>Podešavanja nisu učitana</value>
+  </data>
+  <data name="L.Settings.Numbers" xml:space="preserve">
+    <value>Brojevi</value>
+  </data>
+  <data name="L.Settings.NumbersSubtitle" xml:space="preserve">
+    <value>Vrednost ispisana brojem</value>
+  </data>
+  <data name="L.Settings.Pips" xml:space="preserve">
+    <value>Tačkice</value>
+  </data>
+  <data name="L.Settings.PipsSubtitle" xml:space="preserve">
+    <value>Klasičan izgled kockice</value>
+  </data>
+  <data name="L.Settings.Preview" xml:space="preserve">
+    <value>Primer prikaza kockica.</value>
+  </data>
+  <data name="L.Settings.Reset" xml:space="preserve">
+    <value>Vrati podrazumevano</value>
+  </data>
+  <data name="L.Settings.ResetConfirm" xml:space="preserve">
+    <value>Da li želite da vratite sva podešavanja na podrazumevane vrednosti?</value>
+  </data>
+  <data name="L.Settings.ResetTitle" xml:space="preserve">
+    <value>Vraćanje podešavanja</value>
+  </data>
+  <data name="L.Settings.Roman" xml:space="preserve">
+    <value>Rimski brojevi</value>
+  </data>
+  <data name="L.Settings.RomanSubtitle" xml:space="preserve">
+    <value>Vrednost ispisana rimskim brojem</value>
+  </data>
+  <data name="L.Settings.SaveError" xml:space="preserve">
+    <value>Došlo je do greške pri čuvanju podešavanja: {0}</value>
+  </data>
+  <data name="L.Settings.SaveErrorTitle" xml:space="preserve">
+    <value>Podešavanja nisu sačuvana</value>
+  </data>
+  <data name="L.Settings.Size" xml:space="preserve">
+    <value>VELIČINA KOCKICA</value>
+  </data>
+  <data name="L.Settings.StraightInfo" xml:space="preserve">
+    <value>Kenta: iz 1. bacanja 66 poena, iz 2. bacanja 56 poena, iz 3. bacanja 46 poena.</value>
+  </data>
+  <data name="L.Settings.Subtitle" xml:space="preserve">
+    <value>Izaberite kockice, izgled, jezik i način računanja</value>
+  </data>
+  <data name="L.Settings.Theme" xml:space="preserve">
+    <value>TEMA</value>
+  </data>
+  <data name="L.Settings.ThemeCustom" xml:space="preserve">
+    <value>Prilagođeno</value>
+  </data>
+  <data name="L.Settings.ThemeCustomSubtitle" xml:space="preserve">
+    <value>Tvoje boje</value>
+  </data>
+  <data name="L.Settings.ThemeDark" xml:space="preserve">
+    <value>Tamna</value>
+  </data>
+  <data name="L.Settings.ThemeDarkSubtitle" xml:space="preserve">
+    <value>Neutralno tamna</value>
+  </data>
+  <data name="L.Settings.ThemeEmerald" xml:space="preserve">
+    <value>Smaragd</value>
+  </data>
+  <data name="L.Settings.ThemeEmeraldSubtitle" xml:space="preserve">
+    <value>Zelena šuma</value>
+  </data>
+  <data name="L.Settings.ThemeHint" xml:space="preserve">
+    <value>Svetla: bela i svetloplava. Tamna: tamnoplava i bela. Ostale teme su tu za jači akcent.</value>
+  </data>
+  <data name="L.Settings.ThemeLight" xml:space="preserve">
+    <value>Svetla</value>
+  </data>
+  <data name="L.Settings.ThemeLightSubtitle" xml:space="preserve">
+    <value>Neutralno · podrazumevano</value>
+  </data>
+  <data name="L.Settings.ThemeMidnight" xml:space="preserve">
+    <value>Ponoć</value>
+  </data>
+  <data name="L.Settings.ThemeMidnightSubtitle" xml:space="preserve">
+    <value>Plavo noćno nebo</value>
+  </data>
+  <data name="L.Settings.ThemeRose" xml:space="preserve">
+    <value>Roze</value>
+  </data>
+  <data name="L.Settings.ThemeRoseSubtitle" xml:space="preserve">
+    <value>Meke ružičaste nijanse</value>
+  </data>
+  <data name="L.Settings.ThemeSunset" xml:space="preserve">
+    <value>Zalazak</value>
+  </data>
+  <data name="L.Settings.ThemeSunsetSubtitle" xml:space="preserve">
+    <value>Topla narandžasta</value>
+  </data>
+  <data name="L.Settings.Title" xml:space="preserve">
+    <value>Prilagodite igru</value>
+  </data>
+</root>
