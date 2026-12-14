@@ -276,7 +276,7 @@
     <value>LAN game</value>
   </data>
   <data name="L.Game.LanDisconnected" xml:space="preserve">
-    <value>LAN connection lost.</value>
+    <value>LAN connection lost. Returning to the main menu.</value>
   </data>
   <data name="L.Game.Menu" xml:space="preserve">
     <value>Menu</value>
@@ -861,7 +861,7 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
     <value>LAN error</value>
   </data>
   <data name="L.New.LanHint" xml:space="preserve">
-    <value>Host creates the game and waits. The other player enters the host IP address (e.g. 192.168.1.5:7777). PIN and guest approval are optional but recommended.</value>
+    <value>Host creates the game and waits. The other player enters the host IP address (e.g. 192.168.1.5:7777). PIN and guest approval are optional but recommended. If the connection fails, allow Yamb through Windows Firewall for private networks.</value>
   </data>
   <data name="L.New.LanHost" xml:space="preserve">
     <value>Host (create)</value>

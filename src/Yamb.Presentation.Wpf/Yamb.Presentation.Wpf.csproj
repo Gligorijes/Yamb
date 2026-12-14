@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Yamb.Presentation.Wpf.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\yamb_icon_128.png" />
   </ItemGroup>
 

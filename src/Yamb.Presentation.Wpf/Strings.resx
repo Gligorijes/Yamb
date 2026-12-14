@@ -276,7 +276,7 @@
     <value>lan partija</value>
   </data>
   <data name="L.Game.LanDisconnected" xml:space="preserve">
-    <value>LAN veza je prekinuta.</value>
+    <value>LAN veza je prekinuta. Vraćate se u glavni meni.</value>
   </data>
   <data name="L.Game.Menu" xml:space="preserve">
     <value>Meni</value>
@@ -856,7 +856,7 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
     <value>LAN greška</value>
   </data>
   <data name="L.New.LanHint" xml:space="preserve">
-    <value>Domaćin kreira partiju i sačeka. Drugi igrač upiše IP adresu domaćina (npr. 192.168.1.5:7777). PIN i prihvatanje gosta su opciona, ali preporučena zaštita.</value>
+    <value>Domaćin kreira partiju i sačeka. Drugi igrač upiše IP adresu domaćina (npr. 192.168.1.5:7777). PIN i prihvatanje gosta su opciona, ali preporučena zaštita. Ako veza ne uspe, dozvolite Yamb kroz Windows Firewall za privatnu mrežu.</value>
   </data>
   <data name="L.New.LanHost" xml:space="preserve">
     <value>Domaćin (kreiraj)</value>

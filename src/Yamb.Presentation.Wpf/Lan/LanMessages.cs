@@ -22,8 +22,8 @@ public sealed class LanRequest
     public Guid GameId { get; set; }
     public int PlayerIndex { get; set; }
     public int DieIndex { get; set; }
-    public Row Row { get; set; }
-    public Column Column { get; set; }
+    public Row Row { get; set; } = Row.Ones;
+    public Column Column { get; set; } = Column.Downward;
 }
 
 public sealed class LanResponse

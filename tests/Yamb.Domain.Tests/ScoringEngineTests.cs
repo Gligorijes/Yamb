@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Yamb.Domain.Enums;
+using Yamb.Domain.Rules;
 using Yamb.Domain.Services;
 
 namespace Yamb.Domain.Tests;
@@ -213,6 +214,26 @@ public class ScoringEngineTests
         var cells = Cells((Row.Straight, 66), (Row.ThreeOfAKind, 38), (Row.FullHouse, 58),
                           (Row.FourOfAKind, 64));
         _engine.CalculateCombinationsBonus(cells).Should().BeNull();
+    }
+
+    [Fact]
+    public void FiveDiceRuleset_UsesAllFiveDiceForMaxMinStraightAndCombinations()
+    {
+        var engine = new ScoringEngine(GameRuleset.Default with { DiceCount = 5 });
+
+        engine.Calculate(new[] { 1, 2, 3, 4, 5 }, Row.Max, 1).Should().Be(15);
+        engine.Calculate(new[] { 1, 2, 3, 4, 5 }, Row.Min, 1).Should().Be(15);
+        engine.Calculate(new[] { 1, 2, 3, 4, 5 }, Row.Straight, 1).Should().Be(66);
+        engine.Calculate(new[] { 5, 5, 5, 4, 4 }, Row.FullHouse, 1).Should().Be(53);
+        engine.Calculate(new[] { 5, 5, 5, 5, 5 }, Row.Yamb, 1).Should().Be(75);
+        engine.Calculate(new[] { 5, 5, 5, 5, 5 }, Row.Ones, 1).Should().Be(0);
+    }
+
+    [Fact]
+    public void Calculate_NullDice_ThrowsArgumentNullException()
+    {
+        var act = () => _engine.Calculate(null!, Row.Ones, 1);
+        act.Should().Throw<ArgumentNullException>();
     }
 
     [Theory]

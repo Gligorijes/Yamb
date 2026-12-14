@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Text.Json;
 using Yamb.Application.DTOs;
 using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
@@ -21,6 +22,10 @@ public sealed class LanJoinRequest
 
 public sealed class LanHostServer : IAsyncDisposable
 {
+    private const int MaxRequestIdLength = 64;
+    private const int MaxGuestNameLength = 32;
+    private const int MaxRequestsPerSecond = 40;
+
     private readonly IGameService _gameService;
     private readonly string _hostName;
     private readonly string? _pin;
@@ -89,6 +94,12 @@ public sealed class LanHostServer : IAsyncDisposable
                     }
 
                     string guestName = string.IsNullOrWhiteSpace(hello.PlayerName) ? "Guest" : hello.PlayerName.Trim();
+                    if (guestName.Length > MaxGuestNameLength)
+                    {
+                        await LanJson.WriteAsync(stream, new LanWelcome { Ok = false, Error = "Invalid player name." }, helloCts.Token);
+                        candidate.Close();
+                        continue;
+                    }
 
                     if (_approveJoin is not null)
                     {
@@ -164,40 +175,57 @@ public sealed class LanHostServer : IAsyncDisposable
         using NetworkStream stream = client.GetStream();
         client.ReceiveTimeout = 15000;
         client.SendTimeout = 15000;
+
+        int requestCount = 0;
+        long windowStart = Environment.TickCount64;
         while (!ct.IsCancellationRequested)
         {
             LanRequest? request;
             try
             {
                 using var readCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                readCts.CancelAfter(TimeSpan.FromSeconds(30));
+                // The guest sends a heartbeat every 5 seconds; allow a few missed beats.
+                readCts.CancelAfter(TimeSpan.FromSeconds(20));
                 request = await LanJson.ReadAsync<LanRequest>(stream, readCts.Token);
             }
-            catch (IOException)
-            {
-                break;
-            }
-            catch (OperationCanceledException)
+            catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or OperationCanceledException)
             {
                 break;
             }
 
             if (request is null) break;
+
+            long now = Environment.TickCount64;
+            if (now - windowStart >= 1000)
+            {
+                windowStart = now;
+                requestCount = 0;
+            }
+
+            if (++requestCount > MaxRequestsPerSecond)
+            {
+                await TryWriteAsync(stream, Error(request, "Too many requests."), ct);
+                break;
+            }
+
             LanResponse response = await HandleAsync(request);
-            try
-            {
-                using var writeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                writeCts.CancelAfter(TimeSpan.FromSeconds(10));
-                await LanJson.WriteAsync(stream, response, writeCts.Token);
-            }
-            catch (IOException)
-            {
+            if (!await TryWriteAsync(stream, response, ct))
                 break;
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
+        }
+    }
+
+    private static async Task<bool> TryWriteAsync(NetworkStream stream, LanResponse response, CancellationToken ct)
+    {
+        try
+        {
+            using var writeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            writeCts.CancelAfter(TimeSpan.FromSeconds(10));
+            await LanJson.WriteAsync(stream, response, writeCts.Token);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or OperationCanceledException)
+        {
+            return false;
         }
     }
 
@@ -205,6 +233,12 @@ public sealed class LanHostServer : IAsyncDisposable
     {
         try
         {
+            if (string.IsNullOrWhiteSpace(request.Id) || request.Id.Length > MaxRequestIdLength)
+                return Error(request, "Invalid request id.");
+
+            if (!Enum.IsDefined(request.Method))
+                return Error(request, "Unknown request.");
+
             if (request.GameId != _gameId)
                 return Error(request, "Invalid game.");
 
@@ -220,10 +254,16 @@ public sealed class LanHostServer : IAsyncDisposable
                 case LanMethod.RollDice:
                     return Ok(request, await _gameService.RollDiceAsync(request.GameId, guestIndex));
                 case LanMethod.ToggleHold:
+                    if (request.DieIndex is < 0 or > 5)
+                        return Error(request, "Invalid die index.");
                     return Ok(request, await _gameService.ToggleHoldAsync(request.GameId, guestIndex, request.DieIndex));
                 case LanMethod.Announce:
+                    if (!Enum.IsDefined(request.Row))
+                        return Error(request, "Invalid row.");
                     return Ok(request, await _gameService.AnnounceAsync(request.GameId, guestIndex, request.Row));
                 case LanMethod.WriteScore:
+                    if (!Enum.IsDefined(request.Column) || !Enum.IsDefined(request.Row))
+                        return Error(request, "Invalid move.");
                     return Ok(request, await _gameService.WriteScoreAsync(request.GameId, guestIndex, request.Column, request.Row));
                 case LanMethod.GetAvailableMoves:
                     return Moves(request, await _gameService.GetAvailableMovesAsync(request.GameId, guestIndex));
@@ -255,6 +295,8 @@ public sealed class LanHostServer : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _cts.Cancel();
+        _guestHello.TrySetCanceled();
+        _gameReady.TrySetCanceled();
         try { _listener.Stop(); } catch { }
         try { _client?.Close(); } catch { }
         if (_acceptTask is not null)
