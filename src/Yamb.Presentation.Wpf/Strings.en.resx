@@ -629,8 +629,32 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   <data name="L.Help.Title" xml:space="preserve">
     <value>Rules and gameplay</value>
   </data>
+  <data name="L.Help.DownloadingUpdate" xml:space="preserve">
+    <value>Downloading update... {0}%</value>
+  </data>
+  <data name="L.Help.InstallUpdate" xml:space="preserve">
+    <value>Download &amp; install</value>
+  </data>
   <data name="L.Help.UpdateAvailable" xml:space="preserve">
     <value>Version {0} is available.</value>
+  </data>
+  <data name="L.Help.UpdateDownloadFailed" xml:space="preserve">
+    <value>The update download failed: {0}</value>
+  </data>
+  <data name="L.Help.UpdateDownloadFailedTitle" xml:space="preserve">
+    <value>Update was not downloaded</value>
+  </data>
+  <data name="L.Help.UpdateDownloaded" xml:space="preserve">
+    <value>The update has been downloaded.</value>
+  </data>
+  <data name="L.Help.UpdateInstallFailed" xml:space="preserve">
+    <value>The installer could not be started: {0}</value>
+  </data>
+  <data name="L.Help.UpdateReadyConfirm" xml:space="preserve">
+    <value>Version {0} has been downloaded. Install now? Yamb will close and restart.</value>
+  </data>
+  <data name="L.Help.UpdateReadyTitle" xml:space="preserve">
+    <value>Update ready</value>
   </data>
   <data name="L.Help.UpdateError" xml:space="preserve">
     <value>The link could not be opened in your browser: {0}</value>
@@ -1275,7 +1299,7 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
     <value>Customize the game</value>
   </data>
   <data name="L.Update.AvailableTooltip" xml:space="preserve">
-    <value>Version {0} is available. Click to open the download page.</value>
+    <value>Version {0} is available. Click to download and install.</value>
   </data>
   <data name="L.Update.Button" xml:space="preserve">
     <value>Update</value>

@@ -25,7 +25,7 @@ param(
 
     [string]$PackageIdentifier = 'Gligorijes.Yamb',
 
-    [string]$Repository = 'Gligorijes/Yamb-C-',
+    [string]$Repository = 'Gligorijes/Yamb',
 
     [string]$OutputRoot = ''
 )

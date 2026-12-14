@@ -158,6 +158,88 @@ public class LanHostServerTests
             ping.Ok.Should().BeTrue();
         }
     }
+
+    [Fact]
+    public async Task ReconnectTokenAllowsRejoinAndRejectsNewGuest()
+    {
+        var service = new FakeLanGameService();
+        await using var server = new LanHostServer(service, "Host");
+        server.Start();
+
+        var connectTask = LanClientConnection.ConnectAsync(
+            "127.0.0.1", server.Port, "Guest", pin: null, CancellationToken.None);
+        (await server.GuestHello.WaitAsync(TimeSpan.FromSeconds(5))).Should().Be("Guest");
+        server.SetGame(service.GameId);
+        var (first, welcome) = await connectTask.WaitAsync(TimeSpan.FromSeconds(5));
+        welcome.ReconnectToken.Should().NotBeNullOrWhiteSpace();
+
+        try
+        {
+            var rejectTask = LanClientConnection.ConnectAsync(
+                "127.0.0.1", server.Port, "Intruder", pin: null, CancellationToken.None);
+            Func<Task> reject = () => rejectTask.WaitAsync(TimeSpan.FromSeconds(5));
+            await reject.Should().ThrowAsync<InvalidOperationException>()
+                .WithMessage("*already in progress*");
+
+            await first.DisposeAsync();
+
+            var reconnectTask = LanClientConnection.ConnectAsync(
+                "127.0.0.1", server.Port, "Guest", pin: null, CancellationToken.None,
+                reconnectToken: welcome.ReconnectToken);
+            var (rejoined, welcomeAgain) = await reconnectTask.WaitAsync(TimeSpan.FromSeconds(5));
+            await using (rejoined)
+            {
+                welcomeAgain.Ok.Should().BeTrue();
+                welcomeAgain.GameId.Should().Be(service.GameId);
+                welcomeAgain.PlayerIndex.Should().Be(1);
+                welcomeAgain.ReconnectToken.Should().Be(welcome.ReconnectToken);
+                server.IsGuestConnected.Should().BeTrue();
+
+                var roll = await rejoined.SendAsync(new LanRequest
+                {
+                    Method = LanMethod.RollDice,
+                    GameId = service.GameId,
+                    PlayerIndex = 0
+                });
+                roll.Ok.Should().BeTrue();
+                service.RollPlayerIndexes.Should().Equal(1);
+            }
+        }
+        finally
+        {
+            await first.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ClientReconnectsAutomaticallyAfterTransportFailure()
+    {
+        var service = new FakeLanGameService();
+        await using var server = new LanHostServer(service, "Host");
+        server.Start();
+
+        var connectTask = LanClientConnection.ConnectAsync(
+            "127.0.0.1", server.Port, "Guest", pin: null, CancellationToken.None);
+        (await server.GuestHello.WaitAsync(TimeSpan.FromSeconds(5))).Should().Be("Guest");
+        server.SetGame(service.GameId);
+        var (connection, welcome) = await connectTask.WaitAsync(TimeSpan.FromSeconds(5));
+        await using (connection)
+        {
+            welcome.Ok.Should().BeTrue();
+            connection.SimulateDisconnectForTests();
+
+            var roll = await connection.SendAsync(new LanRequest
+            {
+                Method = LanMethod.RollDice,
+                GameId = service.GameId,
+                PlayerIndex = 0
+            }).WaitAsync(TimeSpan.FromSeconds(10));
+
+            roll.Ok.Should().BeTrue();
+            connection.IsBroken.Should().BeFalse();
+            service.RollPlayerIndexes.Should().Equal(1);
+        }
+    }
 }
 
 internal sealed class FakeLanGameService : IGameService

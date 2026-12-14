@@ -1,6 +1,10 @@
 # Istorija verzija / Build history
 
 ## [Unreleased]
+- Repozitorijum je preimenovan u `Gligorijes/Yamb`; azurirani su linkovi, README, winget skripta i URL za proveru azuriranja.
+- LAN saobracaj je sada sifrovan TLS-om (efemerni self-signed sertifikat hosta), protokol je verzije 2; gost se automatski ponovo povezuje pomocu reconnect tokena, a host prihvata rejoin bez novog PIN-a/potvrde.
+- Dodat je pravi in-app auto-update: preuzimanje `YambSetup.exe` sa GitHub izdanja, provera SHA-256 digest-a kada ga GitHub objavi, potvrda pre instalacije; instalater saceka da se stari proces zatvori (`--wait-pid`) i ponovo pokrene Yamb (`--restart`).
+- Uveden je lagani MVVM sloj (`ObservableObject`, `LeaderboardViewModel`) i prvi ekran (rang lista) je prebacen na ViewModel sa jedinicnim testovima.
 - Sacuvane partije sada cuvaju pun `GameRuleset` i `RulesVersion`, pa promena pravila u buducim verzijama ne menja stare partije; stariji snimci bez pravila se i dalje ucitavaju i normalizuju.
 - Bot experience fajl sada cuva verziju formata i verziju modela (`ModelVersion`); stariji v3 fajlovi se ucitavaju, a fajl iz novije verzije se ne prepisuje.
 - Custom theme editor prikazuje upozorenje kada kontrast teksta ili akcenta padne ispod WCAG AA praga.

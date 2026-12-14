@@ -624,8 +624,32 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   <data name="L.Help.Title" xml:space="preserve">
     <value>Pravila i tok igre</value>
   </data>
+  <data name="L.Help.DownloadingUpdate" xml:space="preserve">
+    <value>Preuzimam ažuriranje... {0}%</value>
+  </data>
+  <data name="L.Help.InstallUpdate" xml:space="preserve">
+    <value>Preuzmi i instaliraj</value>
+  </data>
   <data name="L.Help.UpdateAvailable" xml:space="preserve">
     <value>Dostupna je verzija {0}.</value>
+  </data>
+  <data name="L.Help.UpdateDownloadFailed" xml:space="preserve">
+    <value>Preuzimanje ažuriranja nije uspelo: {0}</value>
+  </data>
+  <data name="L.Help.UpdateDownloadFailedTitle" xml:space="preserve">
+    <value>Ažuriranje nije preuzeto</value>
+  </data>
+  <data name="L.Help.UpdateDownloaded" xml:space="preserve">
+    <value>Ažuriranje je preuzeto.</value>
+  </data>
+  <data name="L.Help.UpdateInstallFailed" xml:space="preserve">
+    <value>Instalater nije mogao da se pokrene: {0}</value>
+  </data>
+  <data name="L.Help.UpdateReadyConfirm" xml:space="preserve">
+    <value>Verzija {0} je preuzeta. Instalirati sada? Yamb će se zatvoriti i ponovo pokrenuti.</value>
+  </data>
+  <data name="L.Help.UpdateReadyTitle" xml:space="preserve">
+    <value>Ažuriranje spremno</value>
   </data>
   <data name="L.Help.UpdateError" xml:space="preserve">
     <value>Nije moguće otvoriti link u pregledaču: {0}</value>
@@ -1270,7 +1294,7 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
     <value>Prilagodite igru</value>
   </data>
   <data name="L.Update.AvailableTooltip" xml:space="preserve">
-    <value>Nova verzija {0} je dostupna. Klikni da otvoriš preuzimanje.</value>
+    <value>Nova verzija {0} je dostupna. Klikni da preuzmeš i instaliraš.</value>
   </data>
   <data name="L.Update.Button" xml:space="preserve">
     <value>Ažuriraj</value>

@@ -1,23 +1,19 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Yamb.Application.DTOs;
-using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
-using Yamb.Domain.Exceptions;
+using Yamb.Presentation.Wpf.ViewModels;
 
 namespace Yamb.Presentation.Wpf.Views;
 
 public partial class LeaderboardView : UserControl
 {
-    private static readonly int[] VariantColumnCounts = { 4, 5, 6, 7, 8, 9, 10 };
-
-    private readonly ILeaderboardService _leaderboardService;
+    private readonly LeaderboardViewModel _viewModel;
     private readonly Action _onBack;
     private readonly Dictionary<int, Button> _variantButtons = new();
-    private int _columnCount;
-    private bool _busy;
 
     public LeaderboardView(
         ILeaderboardService leaderboardService,
@@ -25,16 +21,32 @@ public partial class LeaderboardView : UserControl
         int initialColumnCount = 7)
     {
         InitializeComponent();
-        _leaderboardService = leaderboardService;
+        _viewModel = new LeaderboardViewModel(leaderboardService, initialColumnCount);
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         _onBack = onBack;
-        _columnCount = initialColumnCount is >= 4 and <= 10 ? initialColumnCount : 7;
         BuildVariantTabs();
         Loaded += OnViewLoaded;
+        Unloaded += OnViewUnloaded;
     }
 
     private async void OnViewLoaded(object sender, RoutedEventArgs e)
     {
-        await LoadAsync();
+        await RunSafeAsync(_viewModel.LoadAsync);
+    }
+
+    private void OnViewUnloaded(object sender, RoutedEventArgs e)
+    {
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        Loaded -= OnViewLoaded;
+        Unloaded -= OnViewUnloaded;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(LeaderboardViewModel.ColumnCount))
+            UpdateVariantTabs();
+        else if (e.PropertyName == nameof(LeaderboardViewModel.Entries))
+            Render(_viewModel.Entries, _viewModel.ColumnCount);
     }
 
     private void BuildVariantTabs()
@@ -42,7 +54,7 @@ public partial class LeaderboardView : UserControl
         VariantTabs.Children.Clear();
         _variantButtons.Clear();
 
-        foreach (int count in VariantColumnCounts)
+        foreach (int count in LeaderboardViewModel.VariantColumnCounts)
         {
             var button = new Button
             {
@@ -56,7 +68,7 @@ public partial class LeaderboardView : UserControl
                 ToolTip = Localization.Format("L.Leaderboard.VariantTooltip", count)
             };
             AutomationProperties.SetAutomationId(button, $"LeaderboardVariant{count}");
-            button.Click += (_, _) => SelectVariant(count);
+            button.Click += (_, _) => _ = SelectVariantAsync(count);
 
             _variantButtons[count] = button;
             VariantTabs.Children.Add(button);
@@ -65,50 +77,38 @@ public partial class LeaderboardView : UserControl
         UpdateVariantTabs();
     }
 
-    private async void SelectVariant(int columnCount)
+    private async Task SelectVariantAsync(int columnCount)
     {
-        if (_columnCount == columnCount) return;
-
-        _columnCount = columnCount;
-        UpdateVariantTabs();
-        await LoadAsync();
+        if (_viewModel.ColumnCount == columnCount) return;
+        await RunSafeAsync(() => _viewModel.SelectVariantAsync(columnCount));
     }
 
     private void UpdateVariantTabs()
     {
         foreach (var (count, button) in _variantButtons)
         {
-            button.Tag = count == _columnCount ? "active" : null;
+            button.Tag = count == _viewModel.ColumnCount ? "active" : null;
         }
     }
 
-    private async Task LoadAsync()
+    private async Task RunSafeAsync(Func<Task> action)
     {
-        if (_busy) return;
-        _busy = true;
         try
         {
-            while (true)
-            {
-                int requested = _columnCount;
-                var entries = await _leaderboardService.GetTopScoresAsync(requested);
-                if (requested != _columnCount) continue;
-
-                Render(entries);
-                break;
-            }
+            await action();
         }
         catch (Exception ex)
         {
-            MessageBox.Show(Window.GetWindow(this), ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        finally
-        {
-            _busy = false;
+            MessageBox.Show(
+                Window.GetWindow(this),
+                ErrorText.From(ex),
+                Localization.Text("L.App.ErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
     }
 
-    private void Render(IReadOnlyList<LeaderboardEntryDto> entries)
+    private void Render(IReadOnlyList<LeaderboardEntryDto> entries, int columnCount)
     {
         RowsPanel.Children.Clear();
 
@@ -116,7 +116,7 @@ public partial class LeaderboardView : UserControl
         {
             RowsPanel.Children.Add(new TextBlock
             {
-                Text = Localization.Format("L.Leaderboard.EmptyForVariant", _columnCount),
+                Text = Localization.Format("L.Leaderboard.EmptyForVariant", columnCount),
                 Foreground = (Brush)FindResource("MutedTextBrush"),
                 FontSize = 14,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -220,7 +220,7 @@ public partial class LeaderboardView : UserControl
 
     private void OnClearClick(object sender, RoutedEventArgs e)
     {
-        PopupText.Text = Localization.Format("L.Leaderboard.ClearText", _columnCount);
+        PopupText.Text = Localization.Format("L.Leaderboard.ClearText", _viewModel.ColumnCount);
         PopupOverlay.Visibility = Visibility.Visible;
         UiAnimations.FadeIn(PopupOverlay, 0.16);
     }
@@ -233,15 +233,7 @@ public partial class LeaderboardView : UserControl
     private async void OnClearConfirmed(object sender, RoutedEventArgs e)
     {
         PopupOverlay.Visibility = Visibility.Collapsed;
-        try
-        {
-            await _leaderboardService.ClearScoresAsync(_columnCount);
-            await LoadAsync();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(Window.GetWindow(this), ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        await RunSafeAsync(_viewModel.ClearAsync);
     }
 
     private void OnBackClick(object sender, RoutedEventArgs e)

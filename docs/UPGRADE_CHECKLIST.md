@@ -14,7 +14,7 @@ Copy-Item "$env:LOCALAPPDATA\Yamb" "$env:LOCALAPPDATA\Yamb-backup" -Recurse
 ```
 
 1. Download `YambSetup.exe` from the previous release (for example
-   <https://github.com/Gligorijes/Yamb-C-/releases/tag/v1.1.0>) and install it.
+   <https://github.com/Gligorijes/Yamb/releases/tag/v1.1.0>) and install it.
 2. Open the game and create state that must survive:
    - save one finished or in-progress game;
    - leave a second game in progress;

@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private string _breadcrumbKey = "L.Nav.Menu";
     private WindowState _previousState = WindowState.Normal;
     private string? _updateReleaseUrl;
+    private UpdateCheckResult? _pendingUpdateResult;
 
     public MainWindow(
         IGameService gameService,
@@ -170,6 +171,7 @@ public partial class MainWindow : Window
                 WpfSettings.LatestReleaseUrl = bestUrl;
                 WpfSettings.Save();
                 _updateReleaseUrl = bestUrl;
+                _pendingUpdateResult = result;
                 ShowUpdateAvailable(result.LatestVersion);
                 return;
             }
@@ -230,24 +232,69 @@ public partial class MainWindow : Window
         UpdateButtonText.Text = Localization.Format("L.Update.ButtonWithVersion", version);
     }
 
-    private void OnUpdateButtonClick(object sender, RoutedEventArgs e)
+    private async void OnUpdateButtonClick(object sender, RoutedEventArgs e)
     {
-        string url = _updateReleaseUrl
+        string fallbackUrl = _updateReleaseUrl
             ?? WpfSettings.LatestReleaseUrl
-            ?? "https://github.com/Gligorijes/Yamb-C-/releases/latest";
+            ?? "https://github.com/Gligorijes/Yamb/releases/latest";
 
+        UpdateButton.IsEnabled = false;
         try
         {
+            var result = _pendingUpdateResult;
+            if (result is null || !string.Equals(result.LatestVersion, WpfSettings.LatestAvailableVersion, StringComparison.Ordinal))
+            {
+                UpdateButtonText.Text = Localization.Text("L.Help.CheckingUpdates");
+                result = await UpdateChecker.CheckAsync();
+            }
+
+            if (UpdateInstaller.CanAutoInstall(result))
+            {
+                _pendingUpdateResult = result;
+                UpdateButtonText.Text = Localization.Format("L.Help.DownloadingUpdate", 0);
+                var progress = new Progress<double>(value =>
+                {
+                    UpdateButtonText.Text = Localization.Format(
+                        "L.Help.DownloadingUpdate",
+                        (int)Math.Round(Math.Clamp(value, 0, 1) * 100));
+                });
+                string installer = await UpdateInstaller.DownloadUpdateAsync(result, progress);
+                UpdateButtonText.Text = Localization.Text("L.Help.UpdateDownloaded");
+                var confirm = MessageBox.Show(
+                    this,
+                    Localization.Format("L.Help.UpdateReadyConfirm", result.LatestVersion ?? ""),
+                    Localization.Text("L.Help.UpdateReadyTitle"),
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+                if (confirm == MessageBoxResult.Yes)
+                {
+                    UpdateInstaller.StartInstallerAndShutdown(
+                        installer,
+                        () => System.Windows.Application.Current.Shutdown());
+                    return;
+                }
+
+                return;
+            }
+
+            string url = result.DownloadUrl ?? result.ReleaseUrl ?? fallbackUrl;
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.IO.IOException
+            or System.IO.InvalidDataException or InvalidOperationException or UnauthorizedAccessException
+            or TaskCanceledException or System.ComponentModel.Win32Exception)
         {
             MessageBox.Show(
                 this,
-                Localization.Format("L.Help.UpdateError", url),
-                Localization.Text("L.Help.UpdateErrorTitle"),
+                Localization.Format("L.Help.UpdateDownloadFailed", ex.Message),
+                Localization.Text("L.Help.UpdateDownloadFailedTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
+        }
+        finally
+        {
+            UpdateButton.IsEnabled = true;
+            RefreshUpdateButtonText();
         }
     }
 

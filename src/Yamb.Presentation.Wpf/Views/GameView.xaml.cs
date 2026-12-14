@@ -762,10 +762,32 @@ public partial class GameView : UserControl
     }
 
     private int _lanPollFailures;
+    private int _lanHostDisconnectTicks;
 
     private async Task PollLanAsync()
     {
         if (!IsLan || _busy || _gameOverHandled) return;
+
+        if (_lanSession?.HostServer is { } hostServer)
+        {
+            if (!hostServer.IsGuestConnected)
+            {
+                _lanHostDisconnectTicks++;
+                if (_lanHostDisconnectTicks >= 10)
+                {
+                    _lanPollTimer?.Stop();
+                    MessageBox.Show(Window.GetWindow(this),
+                        Localization.Text("L.Game.LanDisconnected"),
+                        Localization.Text("L.New.LanErrorTitle"),
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    _onExitToMenu();
+                }
+                return;
+            }
+            _lanHostDisconnectTicks = 0;
+        }
+
         if (_lastGame is not null && IsLocalTurn(_lastGame)) return; // no need to poll on our turn
         try
         {

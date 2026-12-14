@@ -3,7 +3,7 @@ namespace Yamb.Presentation.Wpf.Lan;
 internal static class LanProtocol
 {
     public const string Kind = "yamb-lan";
-    public const int Version = 1;
+    public const int Version = 2;
     public const int MaxMessageBytes = 1024 * 1024;
     public const int MaxRequestIdLength = 64;
     public const int MaxGuestNameLength = 32;
@@ -23,4 +23,7 @@ internal static class LanProtocol
     public static readonly TimeSpan WriteTimeout = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan ClientIoTimeout = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(5);
+    public static readonly TimeSpan ReconnectConnectTimeout = TimeSpan.FromSeconds(2);
+    public static readonly TimeSpan ReconnectDelay = TimeSpan.FromMilliseconds(250);
+    public const int ReconnectAttempts = 3;
 }

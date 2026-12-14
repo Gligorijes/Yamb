@@ -17,7 +17,8 @@ public sealed record UpdateCheckResult(
     string? LatestVersion,
     string? ReleaseUrl,
     string? DownloadUrl,
-    string? Error);
+    string? Error,
+    string? AssetDigest = null);
 
 /// <summary>
 /// Optional, read-only version check against the public GitHub release feed.
@@ -25,7 +26,7 @@ public sealed record UpdateCheckResult(
 /// </summary>
 public static class UpdateChecker
 {
-    private const string LatestReleaseUrl = "https://api.github.com/repos/Gligorijes/Yamb-C-/releases/latest";
+    private const string LatestReleaseUrl = "https://api.github.com/repos/Gligorijes/Yamb/releases/latest";
 
     private static readonly HttpClient Client = CreateClient();
 
@@ -41,14 +42,15 @@ public static class UpdateChecker
                 return new UpdateCheckResult(UpdateCheckStatus.Failed, null, null, null, "empty release");
 
             string latest = release.TagName.TrimStart('v', 'V').Trim();
-            string? downloadUrl = release.Assets?
-                .FirstOrDefault(a => string.Equals(a.Name, "YambSetup.exe", StringComparison.OrdinalIgnoreCase))
-                ?.BrowserDownloadUrl;
+            var installerAsset = release.Assets?
+                .FirstOrDefault(a => string.Equals(a.Name, "YambSetup.exe", StringComparison.OrdinalIgnoreCase));
+            string? downloadUrl = installerAsset?.BrowserDownloadUrl;
+            string? digest = installerAsset?.Digest;
             downloadUrl ??= release.HtmlUrl;
 
             return IsNewer(latest, BuildInfo.Version)
-                ? new UpdateCheckResult(UpdateCheckStatus.Available, latest, release.HtmlUrl, downloadUrl, null)
-                : new UpdateCheckResult(UpdateCheckStatus.UpToDate, latest, release.HtmlUrl, downloadUrl, null);
+                ? new UpdateCheckResult(UpdateCheckStatus.Available, latest, release.HtmlUrl, downloadUrl, null, digest)
+                : new UpdateCheckResult(UpdateCheckStatus.UpToDate, latest, release.HtmlUrl, downloadUrl, null, digest);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or NotSupportedException or InvalidOperationException)
         {
@@ -97,5 +99,8 @@ public static class UpdateChecker
 
         [JsonPropertyName("browser_download_url")]
         public string? BrowserDownloadUrl { get; set; }
+
+        [JsonPropertyName("digest")]
+        public string? Digest { get; set; }
     }
 }

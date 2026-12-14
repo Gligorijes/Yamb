@@ -12,6 +12,7 @@ public partial class HelpView : UserControl
     private readonly List<Button> _tabs = new();
     private int _page;
     private string _query = "";
+    private UpdateCheckResult? _updateResult;
     private string? _releaseUrl;
 
     public HelpView(Action onBack, int initialPage = 0)
@@ -116,7 +117,12 @@ public partial class HelpView : UserControl
             case UpdateCheckStatus.Available:
                 UpdateStatusText.Foreground = (Brush)FindResource("AccentBrush");
                 UpdateStatusText.Text = Localization.Format("L.Help.UpdateAvailable", result.LatestVersion ?? "");
+                _updateResult = result;
                 _releaseUrl = result.DownloadUrl ?? result.ReleaseUrl;
+                bool autoInstall = UpdateInstaller.CanAutoInstall(result);
+                OpenUpdateButton.SetResourceReference(
+                    ContentControl.ContentProperty,
+                    autoInstall ? "L.Help.InstallUpdate" : "L.Help.OpenUpdate");
                 OpenUpdateButton.Visibility = string.IsNullOrWhiteSpace(_releaseUrl)
                     ? Visibility.Collapsed
                     : Visibility.Visible;
@@ -131,19 +137,83 @@ public partial class HelpView : UserControl
         }
     }
 
-    private void OnOpenUpdateClick(object sender, RoutedEventArgs e)
+    private async void OnOpenUpdateClick(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_releaseUrl)) return;
+        if (_updateResult is { } result && UpdateInstaller.CanAutoInstall(result))
+        {
+            await DownloadAndInstallAsync(result);
+            return;
+        }
+
+        OpenInBrowser(_releaseUrl);
+    }
+
+    private async Task DownloadAndInstallAsync(UpdateCheckResult result)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        OpenUpdateButton.IsEnabled = false;
+        UpdateStatusText.Visibility = Visibility.Visible;
+        UpdateStatusText.Foreground = (Brush)FindResource("MutedTextBrush");
+        UpdateStatusText.Text = Localization.Format("L.Help.DownloadingUpdate", 0);
+        var progress = new Progress<double>(value =>
+        {
+            UpdateStatusText.Text = Localization.Format(
+                "L.Help.DownloadingUpdate",
+                (int)Math.Round(Math.Clamp(value, 0, 1) * 100));
+        });
 
         try
         {
-            Process.Start(new ProcessStartInfo(_releaseUrl) { UseShellExecute = true });
+            string installer = await UpdateInstaller.DownloadUpdateAsync(result, progress);
+            UpdateStatusText.Foreground = (Brush)FindResource("AccentBrush");
+            UpdateStatusText.Text = Localization.Text("L.Help.UpdateDownloaded");
+
+            var confirm = MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.Help.UpdateReadyConfirm", result.LatestVersion ?? ""),
+                Localization.Text("L.Help.UpdateReadyTitle"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+            if (confirm == MessageBoxResult.Yes)
+            {
+                UpdateInstaller.StartInstallerAndShutdown(
+                    installer,
+                    () => System.Windows.Application.Current.Shutdown());
+            }
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.IO.IOException
+            or System.IO.InvalidDataException or InvalidOperationException or UnauthorizedAccessException
+            or TaskCanceledException or System.ComponentModel.Win32Exception)
+        {
+            UpdateStatusText.Foreground = (Brush)FindResource("DangerBrush");
+            UpdateStatusText.Text = Localization.Text("L.Help.UpdateFailed");
+            MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.Help.UpdateDownloadFailed", ex.Message),
+                Localization.Text("L.Help.UpdateDownloadFailedTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+        finally
+        {
+            CheckUpdatesButton.IsEnabled = true;
+            OpenUpdateButton.IsEnabled = true;
+        }
+    }
+
+    private void OpenInBrowser(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             MessageBox.Show(
                 Window.GetWindow(this),
-                Localization.Format("L.Help.UpdateError", _releaseUrl),
+                Localization.Format("L.Help.UpdateError", url),
                 Localization.Text("L.Help.UpdateErrorTitle"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

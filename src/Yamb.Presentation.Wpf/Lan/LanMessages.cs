@@ -41,6 +41,7 @@ public sealed class LanHello
     public int ProtocolVersion { get; set; } = LanProtocol.Version;
     public string? PlayerName { get; set; }
     public string? Pin { get; set; }
+    public string? ReconnectToken { get; set; }
 }
 
 public sealed class LanWelcome
@@ -51,4 +52,5 @@ public sealed class LanWelcome
     public int PlayerIndex { get; set; }
     public string? HostName { get; set; }
     public string? GuestName { get; set; }
+    public string? ReconnectToken { get; set; }
 }

@@ -1,6 +1,6 @@
 # Yamb
 
-[![CI](https://github.com/Gligorijes/Yamb-C-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Gligorijes/Yamb-C-/actions/workflows/ci.yml)
+[![CI](https://github.com/Gligorijes/Yamb/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Gligorijes/Yamb/actions/workflows/ci.yml)
 
 A modern Windows implementation of the Balkan dice game **Yamb**, built with .NET 10 and WPF.
 
@@ -16,7 +16,8 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 - Smooth high-refresh-rate animations with an optional reduced-motion mode, reduced roll dead time and fewer redundant UI rebuilds.
 - Weighty dice throws with tumble, bounce and landing impact, plus optional synthesised sound cues for rolls, holds, scores, Jamb and game over.
 - Per-monitor DPI awareness, so the UI stays sharp when moved between displays with different scaling.
-- Local crash log with a copyable diagnostic report; optional read-only update check under Help, using the public GitHub release feed.
+- Local crash log with a copyable diagnostic report; optional in-app update check under Help that downloads `YambSetup.exe` from the public GitHub release feed, verifies its SHA-256 digest when published, installs silently and restarts Yamb.
+- Encrypted LAN play over TLS with reconnect support using a per-session token.
 - 4 to 10 score columns, with 5 or 6 dice.
 - Live score totals with an option to hide them until the game ends.
 - Manual announcement confirmation right after the first roll of a turn.
@@ -31,7 +32,7 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 
 ## Install
 
-Download `YambSetup.exe` from the [latest release](https://github.com/Gligorijes/Yamb-C-/releases/latest) and run it. The installer is per-user and needs no administrator rights; it installs to `%LOCALAPPDATA%\Programs\Yamb` by default and creates a Start Menu shortcut.
+Download `YambSetup.exe` from the [latest release](https://github.com/Gligorijes/Yamb/releases/latest) and run it. The installer is per-user and needs no administrator rights; it installs to `%LOCALAPPDATA%\Programs\Yamb` by default and creates a Start Menu shortcut.
 
 1. Run `YambSetup.exe`.
 2. Keep the default folder or choose another one.

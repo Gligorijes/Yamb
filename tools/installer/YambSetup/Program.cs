@@ -16,6 +16,8 @@ internal static class Program
         ApplicationConfiguration.Initialize();
 
         bool silent = args.Contains("--silent", StringComparer.OrdinalIgnoreCase);
+        bool restart = args.Contains("--restart", StringComparer.OrdinalIgnoreCase);
+        int waitPid = ReadWaitPid(args);
 
         if (args.Length > 0 && string.Equals(args[0], "--uninstall", StringComparison.OrdinalIgnoreCase))
         {
@@ -25,15 +27,20 @@ internal static class Program
 
         if (args.Length > 1 && string.Equals(args[0], "--install", StringComparison.OrdinalIgnoreCase))
         {
-            Install(args[1], desktopShortcut: false, silent: true, InstallerText.For(InstallerText.SystemDefault));
+            WaitForProcessExit(waitPid);
+            var installed = Install(args[1], desktopShortcut: false, silent: true, InstallerText.For(InstallerText.SystemDefault));
+            if (restart) RestartIfRequested(installed);
             return;
         }
 
-        // Unattended install for package managers: --silent without a path
-        // installs into the default per-user location.
+        // Unattended install for package managers and the in-app updater:
+        // --silent without a path installs into the default per-user location.
+        // The in-app updater also passes --wait-pid and --restart.
         if (silent)
         {
-            Install(DefaultInstallDirectory(), desktopShortcut: false, silent: true, InstallerText.For(InstallerText.SystemDefault));
+            WaitForProcessExit(waitPid);
+            var installed = Install(DefaultInstallDirectory(), desktopShortcut: false, silent: true, InstallerText.For(InstallerText.SystemDefault));
+            if (restart) RestartIfRequested(installed);
             return;
         }
 
@@ -42,6 +49,47 @@ internal static class Program
             return;
 
         Application.Run(new SetupForm(languageForm.SelectedText, Install, Uninstall, DefaultInstallDirectory()));
+    }
+
+    private static int ReadWaitPid(string[] args)
+    {
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (string.Equals(args[i], "--wait-pid", StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(args[i + 1], out int pid) && pid > 0)
+            {
+                return pid;
+            }
+        }
+        return 0;
+    }
+
+    private static void WaitForProcessExit(int pid)
+    {
+        if (pid <= 0) return;
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            process.WaitForExit(15000);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException
+            or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+            // The game already exited.
+        }
+    }
+
+    private static void RestartIfRequested(SetupResult result)
+    {
+        if (!result.Success || string.IsNullOrWhiteSpace(result.ExecutablePath)) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(result.ExecutablePath) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            // Installation succeeded; restarting is a convenience.
+        }
     }
 
     internal static string DefaultInstallDirectory()

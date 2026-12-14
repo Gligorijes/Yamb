@@ -21,6 +21,60 @@ public class UpdateCheckerTests
     }
 }
 
+public class UpdateInstallerTests
+{
+    [Theory]
+    [InlineData("https://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe", true)]
+    [InlineData("https://objects.githubusercontent.com/asset.exe", true)]
+    [InlineData("http://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe", false)]
+    [InlineData("https://evil.example/YambSetup.exe", false)]
+    [InlineData("https://github.com.evil.example/YambSetup.exe", false)]
+    [InlineData("not a url", false)]
+    public void IsTrustedDownloadUrl_OnlyAcceptsHttpsGitHubHosts(string url, bool expected)
+    {
+        UpdateInstaller.IsTrustedDownloadUrl(url).Should().Be(expected);
+    }
+
+    [Fact]
+    public void ParseSha256Digest_AcceptsUppercaseHex()
+    {
+        string hash = new('A', 64);
+        UpdateInstaller.ParseSha256Digest("SHA256:" + hash)
+            .Should().Be(new string('a', 64));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("md5:abc")]
+    [InlineData("sha256:1234")]
+    [InlineData("sha256:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz")]
+    public void ParseSha256Digest_RejectsInvalidValues(string? digest)
+    {
+        UpdateInstaller.ParseSha256Digest(digest).Should().BeNull();
+    }
+
+    [Fact]
+    public void CanAutoInstall_RequiresAvailableStatusAndExeFromGitHub()
+    {
+        var available = new UpdateCheckResult(
+            UpdateCheckStatus.Available,
+            "1.2.4",
+            "https://github.com/Gligorijes/Yamb/releases/tag/v1.2.4",
+            "https://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe",
+            null);
+        var pageOnly = available with
+        {
+            DownloadUrl = "https://github.com/Gligorijes/Yamb/releases/tag/v1.2.4"
+        };
+        var upToDate = available with { Status = UpdateCheckStatus.UpToDate };
+
+        UpdateInstaller.CanAutoInstall(available).Should().BeTrue();
+        UpdateInstaller.CanAutoInstall(pageOnly).Should().BeFalse();
+        UpdateInstaller.CanAutoInstall(upToDate).Should().BeFalse();
+    }
+}
+
 public class BuildInfoTests
 {
     [Fact]
