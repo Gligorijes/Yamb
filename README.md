@@ -126,7 +126,7 @@ dotnet test YambGame.sln -c Release --collect:"XPlat Code Coverage;Format=cobert
 powershell -ExecutionPolicy Bypass -File tools/check-coverage.ps1
 ```
 
-CI runs the same build, test and coverage gate on `windows-latest`. The line gate covers the domain, application and infrastructure layers; the WPF and console front ends are excluded because the WPF UI is validated by the UI Automation E2E suite. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold. Dependabot keeps NuGet and GitHub Actions current, and CodeQL scans the C# code on every push to `main`.
+CI runs the same build, NuGet vulnerability audit, test and coverage gate on `windows-latest`. The line gate covers the domain, application and infrastructure layers; the WPF and console front ends are excluded because the WPF UI is validated by the UI Automation E2E suite. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold. Dependabot keeps NuGet and GitHub Actions current, and CodeQL scans the C# code on every push to `main`.
 
 ## Development tools
 
@@ -141,6 +141,7 @@ powershell -ExecutionPolicy Bypass -File tools/wpf-screenshots.ps1
 - `wpf-screenshots.ps1` regenerates the images in `docs/screenshots` against an isolated temporary data directory (`YAMB_DATA_DIR`), leaving your real saved games untouched.
 - `wpf-visual-check.ps1` captures diagnostic screenshots and colour metrics for theme checks.
 - `check-coverage.ps1` aggregates all Cobertura reports and fails below the configured line-coverage threshold.
+- `check-vulnerable-packages.ps1` restores the solution and fails if `dotnet list package --vulnerable --include-transitive` reports any vulnerable top-level or transitive NuGet package; CI runs it on every push and pull request.
 - `Yamb.Bot.Benchmark` (part of the solution) plays headless bot-vs-bot matches:
 
   ```powershell

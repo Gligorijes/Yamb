@@ -1,6 +1,9 @@
 # Istorija verzija / Build history
 
 ## [Unreleased]
+- Podignuti su `Microsoft.Extensions.*` paketi sa 11.0.0 na 11.0.1, cime je otklonjena visoka ranjivost tranzitivnog paketa `System.Text.Json` 11.0.0.
+- CI sada pokrece NuGet vulnerability audit (`tools/check-vulnerable-packages.ps1`) na svakom push-u i pull request-u.
+- Popravljen je nedostajuci `OutlineBtn` stil zbog kog je otvaranje nove partije pucalo na udaljenoj grani.
 - Dodata je petokolonska varijanta table, pa izbor sada pokriva sve veličine od 4 do 10 kolona.
 - Konzolni režim protiv bota sada traži dva igrača (čovek + bot) i više ne pada pri pokretanju; numerički izbor tabele više ne tumači broj kao nepostojeću enum vrednost.
 - U tabeli su sada klikabilna samo legalna polja; najava je i dalje dostupna posle prvog bacanja.

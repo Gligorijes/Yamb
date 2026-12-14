@@ -25,6 +25,10 @@ jobs:
       - name: Restore
         run: dotnet restore YambGame.sln
 
+      - name: NuGet vulnerability audit
+        shell: pwsh
+        run: .\tools\check-vulnerable-packages.ps1
+
       - name: Build
         run: dotnet build YambGame.sln -c Release --no-restore
 
