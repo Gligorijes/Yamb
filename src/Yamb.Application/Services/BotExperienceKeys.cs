@@ -8,6 +8,8 @@ namespace Yamb.Application.Services;
 
 public static class BotExperienceKeys
 {
+    public const int ModelVersion = 5;
+
     public static string State(GameDto game)
     {
         var sheet = game.Players[game.CurrentPlayerIndex].Scoresheet;
@@ -48,7 +50,7 @@ public static class BotExperienceKeys
             _ => "N"
         };
 
-        var raw = new StringBuilder("v5|");
+        var raw = new StringBuilder($"v{ModelVersion}|");
         raw.Append(string.Join(',', game.Columns)).Append('|');
         raw.Append(game.Dice.Dice.Count).Append('|');
         raw.Append(Math.Min(game.RollNumber, 2)).Append('|');

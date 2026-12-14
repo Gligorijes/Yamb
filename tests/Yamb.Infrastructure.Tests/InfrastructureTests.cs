@@ -1,9 +1,11 @@
+using System.Text.Json;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Yamb.Application.Interfaces;
 using Yamb.Application.Models;
+using Yamb.Application.Services;
 using Yamb.Domain.Aggregates;
 using Yamb.Domain.Enums;
 using Yamb.Domain.Events;
@@ -337,6 +339,103 @@ public class JsonBotExperienceStoreTests
             value.Games.Should().Be(2);
             value.Mean.Should().BeApproximately(1.0 / 3.0, 0.0001);
             reloaded.GamesCompleted.Should().Be(2);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void LoadsLegacyVersion3ExperienceFile()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "yamb-bot-experience-tests");
+        Directory.CreateDirectory(directory);
+        string path = Path.Combine(directory, $"{Guid.NewGuid():N}.json");
+        string entryKey = BotExperienceKeys.EntryKey(BotDecisionKind.Move, "state", "move");
+        string json = JsonSerializer.Serialize(new
+        {
+            Version = 3,
+            GamesCompleted = 2,
+            Entries = new Dictionary<string, object>
+            {
+                [entryKey] = new { Count = 4, Mean = 0.5, Games = 2, UpdatedAtUtc = "2026-01-01T00:00:00Z" }
+            }
+        });
+        File.WriteAllText(path, json);
+
+        try
+        {
+            var store = new JsonBotExperienceStore(path);
+            var value = store.Get(BotDecisionKind.Move, "state", "move");
+
+            value.Should().NotBeNull();
+            value!.Count.Should().Be(4);
+            value.Mean.Should().BeApproximately(0.5, 0.0001);
+            value.Games.Should().Be(2);
+            store.GamesCompleted.Should().Be(2);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public async Task SavesCurrentFileAndModelVersion()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "yamb-bot-experience-tests");
+        Directory.CreateDirectory(directory);
+        string path = Path.Combine(directory, $"{Guid.NewGuid():N}.json");
+
+        try
+        {
+            var store = new JsonBotExperienceStore(path);
+            Guid gameId = Guid.NewGuid();
+            store.RememberDecision(new BotDecisionRecord(
+                gameId, BotDecisionKind.Move, "state", "move", DateTime.UtcNow));
+            await store.CompleteGameAsync(gameId, 1);
+
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            document.RootElement.GetProperty("Version").GetInt32()
+                .Should().Be(JsonBotExperienceStore.CurrentFileVersion);
+            document.RootElement.GetProperty("ModelVersion").GetInt32()
+                .Should().Be(BotExperienceKeys.ModelVersion);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData(99, 5)]
+    [InlineData(4, 99)]
+    public async Task FutureExperienceFile_IsLeftUntouched(int version, int modelVersion)
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "yamb-bot-experience-tests");
+        Directory.CreateDirectory(directory);
+        string path = Path.Combine(directory, $"{Guid.NewGuid():N}.json");
+        string original = JsonSerializer.Serialize(new
+        {
+            Version = version,
+            ModelVersion = modelVersion,
+            GamesCompleted = 3,
+            Entries = new Dictionary<string, object>()
+        });
+        File.WriteAllText(path, original);
+
+        try
+        {
+            var store = new JsonBotExperienceStore(path);
+            Guid gameId = Guid.NewGuid();
+            store.RememberDecision(new BotDecisionRecord(
+                gameId, BotDecisionKind.Move, "state", "move", DateTime.UtcNow));
+            await store.CompleteGameAsync(gameId, 1);
+
+            store.Get(BotDecisionKind.Move, "state", "move").Should().BeNull();
+            store.GamesCompleted.Should().Be(0);
+            File.ReadAllText(path).Should().Be(original);
         }
         finally
         {

@@ -205,4 +205,62 @@ public class ColumnValidatorTests
         var available = ColumnValidator.GetAvailableRows(Column.MiddleOut, cells, Context());
         available.Should().ContainSingle().Which.Should().Be(Row.Min);
     }
+
+    [Fact]
+    public void AllFilledSubsets_RespectEveryColumnRule()
+    {
+        var rows = Enum.GetValues<Row>();
+        Row[] topToBottom = rows;
+        Row[] bottomToTop = rows.Reverse().ToArray();
+        Row[] middleUp = { Row.Max, Row.Sixes, Row.Fives, Row.Fours, Row.Threes, Row.Twos, Row.Ones };
+        Row[] middleDown = { Row.Min, Row.Straight, Row.ThreeOfAKind, Row.FullHouse, Row.FourOfAKind, Row.Yamb };
+        var failures = new List<string>();
+
+        static Row? NextUnfilled(Row[] sequence, IReadOnlyDictionary<Row, int?> cells)
+        {
+            foreach (var row in sequence)
+                if (!cells[row].HasValue) return row;
+            return null;
+        }
+
+        static HashSet<Row> Single(Row? row) =>
+            row.HasValue ? new HashSet<Row> { row.Value } : new HashSet<Row>();
+
+        void Check(string name, Column column, IReadOnlyDictionary<Row, int?> cells, TurnContext ctx, HashSet<Row> expected)
+        {
+            var actual = ColumnValidator.GetAvailableRows(column, cells, ctx);
+            if (!actual.SetEquals(expected))
+                failures.Add($"{name}: expected [{string.Join(",", expected)}], got [{string.Join(",", actual)}]");
+        }
+
+        for (int mask = 0; mask < 1 << rows.Length; mask++)
+        {
+            var cells = rows.ToDictionary(
+                row => row,
+                row => ((mask >> (int)row - 1) & 1) == 1 ? (int?)0 : null);
+            var unfilled = rows.Where(row => !cells[row].HasValue).ToHashSet();
+            Row? top = NextUnfilled(topToBottom, cells);
+            Row? bottom = NextUnfilled(bottomToTop, cells);
+            Row? up = NextUnfilled(middleUp, cells);
+            Row? down = NextUnfilled(middleDown, cells);
+            string label = $"mask {mask}";
+
+            Check("Downward", Column.Downward, cells, Context(), Single(top));
+            Check("Upward", Column.Upward, cells, Context(), Single(bottom));
+            Check("Free", Column.Free, cells, Context(), unfilled);
+            Check("Maximum", Column.Maximum, cells, Context(), unfilled);
+            Check("BothEnds", Column.BothEnds, cells, Context(), Single(top).Concat(Single(bottom)).ToHashSet());
+            Check("MiddleOut", Column.MiddleOut, cells, Context(), Single(up).Concat(Single(down)).ToHashSet());
+            Check("Announcement none", Column.Announcement, cells, Context(), new HashSet<Row>());
+            Check("Announcement Yamb", Column.Announcement, cells, Context(Row.Yamb), Single(cells[Row.Yamb].HasValue ? null : Row.Yamb));
+            Check("Directed none", Column.Directed, cells, Context(), new HashSet<Row>());
+            Check("Directed FullHouse", Column.Directed, cells, Context(directed: Row.FullHouse), Single(cells[Row.FullHouse].HasValue ? null : Row.FullHouse));
+            Check("Hand held", Column.Hand, cells, Context(allThrown: false), new HashSet<Row>());
+            Check("Hand thrown", Column.Hand, cells, Context(allThrown: true), unfilled);
+            Check("Obligatory locked", Column.Obligatory, cells, Context(obligatoryUnlocked: false), new HashSet<Row>());
+            Check("Obligatory unlocked", Column.Obligatory, cells, Context(obligatoryUnlocked: true), Single(top));
+        }
+
+        failures.Should().BeEmpty();
+    }
 }

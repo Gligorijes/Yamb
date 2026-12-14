@@ -22,10 +22,6 @@ public sealed class LanJoinRequest
 
 public sealed class LanHostServer : IAsyncDisposable
 {
-    private const int MaxRequestIdLength = 64;
-    private const int MaxGuestNameLength = 32;
-    private const int MaxRequestsPerSecond = 40;
-
     private readonly IGameService _gameService;
     private readonly string _hostName;
     private readonly string? _pin;
@@ -75,11 +71,11 @@ public sealed class LanHostServer : IAsyncDisposable
                 {
                     candidate = await _listener.AcceptTcpClientAsync(_cts.Token);
                     using var helloCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                    helloCts.CancelAfter(TimeSpan.FromSeconds(10));
+                    helloCts.CancelAfter(LanProtocol.HelloTimeout);
                     using NetworkStream stream = candidate.GetStream();
 
                     var hello = await LanJson.ReadAsync<LanHello>(stream, helloCts.Token);
-                    if (hello is null || hello.Kind != "yamb-lan" || hello.ProtocolVersion != 1)
+                    if (hello is null || hello.Kind != LanProtocol.Kind || hello.ProtocolVersion != LanProtocol.Version)
                     {
                         await LanJson.WriteAsync(stream, new LanWelcome { Ok = false, Error = "Incompatible client." }, helloCts.Token);
                         candidate.Close();
@@ -94,7 +90,7 @@ public sealed class LanHostServer : IAsyncDisposable
                     }
 
                     string guestName = string.IsNullOrWhiteSpace(hello.PlayerName) ? "Guest" : hello.PlayerName.Trim();
-                    if (guestName.Length > MaxGuestNameLength)
+                    if (guestName.Length > LanProtocol.MaxGuestNameLength)
                     {
                         await LanJson.WriteAsync(stream, new LanWelcome { Ok = false, Error = "Invalid player name." }, helloCts.Token);
                         candidate.Close();
@@ -107,7 +103,7 @@ public sealed class LanHostServer : IAsyncDisposable
                         try
                         {
                             using var approvalCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                            approvalCts.CancelAfter(TimeSpan.FromSeconds(60));
+                            approvalCts.CancelAfter(LanProtocol.ApprovalTimeout);
                             var join = new LanJoinRequest(guestName);
                             accepted = await _approveJoin(join).WaitAsync(approvalCts.Token);
                         }
@@ -119,7 +115,7 @@ public sealed class LanHostServer : IAsyncDisposable
                         if (!accepted)
                         {
                             using var rejectCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                            rejectCts.CancelAfter(TimeSpan.FromSeconds(5));
+                            rejectCts.CancelAfter(LanProtocol.RejectTimeout);
                             await LanJson.WriteAsync(stream, new LanWelcome { Ok = false, Error = "Host rejected the connection." }, rejectCts.Token);
                             candidate.Close();
                             continue;
@@ -135,7 +131,7 @@ public sealed class LanHostServer : IAsyncDisposable
                     var gameId = await _gameReady.Task.WaitAsync(_cts.Token);
 
                     using var welcomeCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                    welcomeCts.CancelAfter(TimeSpan.FromSeconds(10));
+                    welcomeCts.CancelAfter(LanProtocol.WelcomeTimeout);
                     await LanJson.WriteAsync(stream, new LanWelcome
                     {
                         Ok = true,
@@ -173,8 +169,8 @@ public sealed class LanHostServer : IAsyncDisposable
     private async Task RunSessionAsync(TcpClient client, CancellationToken ct)
     {
         using NetworkStream stream = client.GetStream();
-        client.ReceiveTimeout = 15000;
-        client.SendTimeout = 15000;
+        client.ReceiveTimeout = LanProtocol.SocketTimeoutMs;
+        client.SendTimeout = LanProtocol.SocketTimeoutMs;
 
         int requestCount = 0;
         long windowStart = Environment.TickCount64;
@@ -184,8 +180,8 @@ public sealed class LanHostServer : IAsyncDisposable
             try
             {
                 using var readCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                // The guest sends a heartbeat every 5 seconds; allow a few missed beats.
-                readCts.CancelAfter(TimeSpan.FromSeconds(20));
+                // The guest sends a heartbeat on a fixed interval; allow a few missed beats.
+                readCts.CancelAfter(LanProtocol.ReadTimeout);
                 request = await LanJson.ReadAsync<LanRequest>(stream, readCts.Token);
             }
             catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or OperationCanceledException)
@@ -196,13 +192,13 @@ public sealed class LanHostServer : IAsyncDisposable
             if (request is null) break;
 
             long now = Environment.TickCount64;
-            if (now - windowStart >= 1000)
+            if (now - windowStart >= LanProtocol.RateLimitWindowMs)
             {
                 windowStart = now;
                 requestCount = 0;
             }
 
-            if (++requestCount > MaxRequestsPerSecond)
+            if (++requestCount > LanProtocol.MaxRequestsPerSecond)
             {
                 await TryWriteAsync(stream, Error(request, "Too many requests."), ct);
                 break;
@@ -219,7 +215,7 @@ public sealed class LanHostServer : IAsyncDisposable
         try
         {
             using var writeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            writeCts.CancelAfter(TimeSpan.FromSeconds(10));
+            writeCts.CancelAfter(LanProtocol.WriteTimeout);
             await LanJson.WriteAsync(stream, response, writeCts.Token);
             return true;
         }
@@ -233,7 +229,7 @@ public sealed class LanHostServer : IAsyncDisposable
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(request.Id) || request.Id.Length > MaxRequestIdLength)
+            if (string.IsNullOrWhiteSpace(request.Id) || request.Id.Length > LanProtocol.MaxRequestIdLength)
                 return Error(request, "Invalid request id.");
 
             if (!Enum.IsDefined(request.Method))

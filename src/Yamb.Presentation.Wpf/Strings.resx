@@ -129,6 +129,9 @@
   <data name="L.Game.BotThinking" xml:space="preserve">
     <value>Bot razmišlja...</value>
   </data>
+  <data name="L.Game.BotThinkingDifficulty" xml:space="preserve">
+    <value>Bot razmišlja ({0})...</value>
+  </data>
   <data name="L.Game.CannotWrite" xml:space="preserve">
     <value>Ne možete da upišete.</value>
   </data>
@@ -1067,6 +1070,9 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   </data>
   <data name="L.Settings.CustomBackground" xml:space="preserve">
     <value>Pozadina</value>
+  </data>
+  <data name="L.Settings.CustomContrastWarning" xml:space="preserve">
+    <value>Kontrast boja je nizak — tekst ili akcenat mogu biti teško čitljivi.</value>
   </data>
   <data name="L.Settings.CustomDice" xml:space="preserve">
     <value>BOJE KOCKICA</value>

@@ -33,6 +33,37 @@ internal sealed class FakeGameRepository : IGameRepository
                 .ToList());
 }
 
+internal sealed class BlockingGameRepository : IGameRepository
+{
+    private readonly FakeGameRepository _inner = new();
+    private readonly TaskCompletionSource _entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private Guid? _blockedId;
+
+    public void BlockNextGet(Guid id) => _blockedId = id;
+
+    public Task WaitUntilBlockedAsync() => _entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+    public void Release() => _release.TrySetResult();
+
+    public async Task<YambGame?> GetByIdAsync(Guid id)
+    {
+        if (id == _blockedId)
+        {
+            _entered.TrySetResult();
+            await _release.Task;
+        }
+
+        return await _inner.GetByIdAsync(id);
+    }
+
+    public Task SaveAsync(YambGame game) => _inner.SaveAsync(game);
+
+    public Task DeleteAsync(Guid id) => _inner.DeleteAsync(id);
+
+    public Task<IReadOnlyList<GameSummaryDto>> ListSummariesAsync() => _inner.ListSummariesAsync();
+}
+
 internal sealed class FakeDomainEventPublisher : IDomainEventPublisher
 {
     public List<IReadOnlyList<IDomainEvent>> Batches { get; } = new();

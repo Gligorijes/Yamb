@@ -55,6 +55,33 @@ public class GameServiceTests
     }
 
     [Fact]
+    public async Task MutationsOnDifferentGames_DoNotBlockEachOther()
+    {
+        var repository = new BlockingGameRepository();
+        var leaderboard = new LeaderboardService(
+            _leaderboardRepository,
+            Microsoft.Extensions.Options.Options.Create(new LeaderboardOptions { MaxEntries = 10 }));
+        var service = new GameService(
+            repository, leaderboard, new NoOpAnalyticsService(), GameRuleset.Default);
+
+        var first = await service.StartGameAsync(SinglePlayerCommand("Ana"));
+        var second = await service.StartGameAsync(SinglePlayerCommand("Branko"));
+        repository.BlockNextGet(first.Id);
+
+        var firstRoll = service.RollDiceAsync(first.Id, 0);
+        await repository.WaitUntilBlockedAsync();
+
+        var secondRoll = service.RollDiceAsync(second.Id, 0);
+        var completed = await Task.WhenAny(secondRoll, Task.Delay(TimeSpan.FromSeconds(2)));
+
+        completed.Should().BeSameAs(secondRoll);
+        (await secondRoll).RollNumber.Should().Be(1);
+
+        repository.Release();
+        (await firstRoll).RollNumber.Should().Be(1);
+    }
+
+    [Fact]
     public async Task StartGame_FiveDice_CreatesAndReloadsFiveDice()
     {
         var dto = await _service.StartGameAsync(

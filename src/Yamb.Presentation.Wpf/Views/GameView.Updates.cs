@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 using Yamb.Application.DTOs;
 using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
+using Yamb.Application.Models;
 using Yamb.Domain.Enums;
 using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
@@ -28,8 +29,9 @@ public partial class GameView : UserControl
         TurnText.Text = Localization.Format("L.Game.Turn", game.Players[game.CurrentPlayerIndex].Name);
         bool waiting = IsWaitingForRemote(game);
         bool lanWaiting = IsLan && waiting;
+        string waitingText = lanWaiting ? L("L.Game.WaitingOpponent") : BotThinkingText();
         ThinkingPill.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
-        ThinkingPillText.Text = lanWaiting ? L("L.Game.WaitingOpponent") : L("L.Game.BotThinking");
+        ThinkingPillText.Text = waitingText;
 
         var current = game.Players[game.CurrentPlayerIndex].Scoresheet;
         if (_statusProgress is not null)
@@ -39,7 +41,7 @@ public partial class GameView : UserControl
 
         if (_statusRolls is not null)
         {
-            _statusRolls.Text = waiting ? (lanWaiting ? L("L.Game.WaitingOpponent") : L("L.Game.BotThinking")) : RollsText(game.RollNumber);
+            _statusRolls.Text = waiting ? waitingText : RollsText(game.RollNumber);
         }
 
         if (_rollButton is not null)
@@ -50,6 +52,18 @@ public partial class GameView : UserControl
         }
 
         UpdateDice(game);
+    }
+
+    private string BotThinkingText()
+    {
+        string difficulty = Localization.Text(_botAdvisor.Difficulty switch
+        {
+            BotDifficulty.Normal => "L.Settings.BotNormal",
+            BotDifficulty.Expert => "L.Settings.BotExpert",
+            BotDifficulty.Master => "L.Settings.BotMaster",
+            _ => "L.Settings.BotHard"
+        });
+        return Localization.Format("L.Game.BotThinkingDifficulty", difficulty);
     }
 
     private void UpdateSheet(SheetView view, PlayerDto player, GameDto game)

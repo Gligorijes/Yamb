@@ -37,8 +37,8 @@ public sealed class LanResponse
 
 public sealed class LanHello
 {
-    public string Kind { get; set; } = "yamb-lan";
-    public int ProtocolVersion { get; set; } = 1;
+    public string Kind { get; set; } = LanProtocol.Kind;
+    public int ProtocolVersion { get; set; } = LanProtocol.Version;
     public string? PlayerName { get; set; }
     public string? Pin { get; set; }
 }

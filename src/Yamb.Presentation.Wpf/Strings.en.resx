@@ -129,6 +129,9 @@
   <data name="L.Game.BotThinking" xml:space="preserve">
     <value>Bot is thinking...</value>
   </data>
+  <data name="L.Game.BotThinkingDifficulty" xml:space="preserve">
+    <value>Bot is thinking ({0})...</value>
+  </data>
   <data name="L.Game.CannotWrite" xml:space="preserve">
     <value>You cannot write there.</value>
   </data>
@@ -1072,6 +1075,9 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   </data>
   <data name="L.Settings.CustomBackground" xml:space="preserve">
     <value>Background</value>
+  </data>
+  <data name="L.Settings.CustomContrastWarning" xml:space="preserve">
+    <value>Low colour contrast — text or accent may be hard to read.</value>
   </data>
   <data name="L.Settings.CustomDice" xml:space="preserve">
     <value>DICE COLOURS</value>

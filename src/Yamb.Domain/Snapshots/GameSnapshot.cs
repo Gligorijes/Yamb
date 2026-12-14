@@ -1,4 +1,5 @@
 using Yamb.Domain.Enums;
+using Yamb.Domain.Rules;
 using Yamb.Domain.ValueObjects;
 
 namespace Yamb.Domain.Snapshots;
@@ -20,4 +21,6 @@ public sealed record GameSnapshot(
     Row? LastAnnouncementRow = null,
     int? LastAnnouncementPlayerIndex = null,
     int DiceCount = 6,
-    bool CompletionRecorded = false);
+    bool CompletionRecorded = false,
+    GameRuleset? Rules = null,
+    int RulesVersion = 0);

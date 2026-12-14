@@ -82,6 +82,52 @@ public sealed class CustomThemePalette
     [JsonIgnore]
     public bool IsDark => Luma(Parse(Background)) < 0.5;
 
+    [JsonIgnore]
+    public double TextOnBackgroundContrast => ContrastRatio(Text, Background);
+
+    [JsonIgnore]
+    public double TextOnSurfaceContrast => ContrastRatio(Text, Surface);
+
+    [JsonIgnore]
+    public double AccentOnBackgroundContrast => ContrastRatio(Accent, Background);
+
+    [JsonIgnore]
+    public bool HasLowContrast =>
+        TextOnBackgroundContrast < 4.5 ||
+        TextOnSurfaceContrast < 4.5 ||
+        AccentOnBackgroundContrast < 3.0;
+
+    public static double ContrastRatio(string foregroundHex, string backgroundHex)
+    {
+        if (!TryParse(foregroundHex, out var foreground) || !TryParse(backgroundHex, out var background))
+            return 1;
+
+        return ContrastRatio(foreground, background);
+    }
+
+    public static double ContrastRatio(Color foreground, Color background)
+    {
+        double first = RelativeLuminance(foreground);
+        double second = RelativeLuminance(background);
+        if (first < second) (first, second) = (second, first);
+        return (first + 0.05) / (second + 0.05);
+    }
+
+    private static double RelativeLuminance(Color color)
+    {
+        static double Channel(byte component)
+        {
+            double value = component / 255.0;
+            return value <= 0.03928
+                ? value / 12.92
+                : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Channel(color.R)
+             + 0.7152 * Channel(color.G)
+             + 0.0722 * Channel(color.B);
+    }
+
     public static bool TryParse(string? hex, out Color color)
     {
         color = Colors.Transparent;

@@ -31,6 +31,7 @@ public partial class SettingsView : UserControl
         "#E8F5EE", "#2F8A5B", "#FBE9E7", "#D36A62", "#F3D58F", "#A66BB0"
     ];
     private Popup? _presetPopup;
+    private TextBlock? _customContrastWarning;
     private string? _activeColorKey;
     private bool _updatingCustom;
     private bool _loaded;
@@ -274,6 +275,20 @@ public partial class SettingsView : UserControl
         hint.SetResourceReference(TextBlock.TextProperty, "L.Settings.CustomThemeHint");
         root.Children.Add(hint);
 
+        var contrastWarning = new TextBlock
+        {
+            FontSize = 12,
+            FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 8, 0, 0),
+            Visibility = Visibility.Collapsed
+        };
+        contrastWarning.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
+        contrastWarning.SetResourceReference(TextBlock.TextProperty, "L.Settings.CustomContrastWarning");
+        AutomationProperties.SetAutomationId(contrastWarning, "CustomContrastWarning");
+        root.Children.Add(contrastWarning);
+        _customContrastWarning = contrastWarning;
+
         var paletteGrid = new Grid { Margin = new Thickness(0, 14, 0, 0) };
         paletteGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         paletteGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(20) });
@@ -465,6 +480,7 @@ public partial class SettingsView : UserControl
 
         ThemeManager.RefreshCustomTheme();
         UpdateCustomCardPreview();
+        UpdateCustomContrastWarning();
 
         if (WpfSettings.Theme == AppTheme.Custom) ThemeManager.Apply(AppTheme.Custom);
         CustomThemePanel.Visibility = WpfSettings.Theme == AppTheme.Custom
@@ -487,6 +503,14 @@ public partial class SettingsView : UserControl
 
         SaveSettings();
         ApplyCustomTheme(selectCustom: false);
+    }
+
+    private void UpdateCustomContrastWarning()
+    {
+        if (_customContrastWarning is null) return;
+        _customContrastWarning.Visibility = WpfSettings.CustomTheme.HasLowContrast
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private void SetControlsFromSettings()

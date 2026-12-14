@@ -7,7 +7,7 @@ namespace Yamb.Presentation.Wpf.Lan;
 
 internal static class LanJson
 {
-    public const int MaxMessageBytes = 1024 * 1024;
+    public const int MaxMessageBytes = LanProtocol.MaxMessageBytes;
 
     public static readonly JsonSerializerOptions Options = new()
     {

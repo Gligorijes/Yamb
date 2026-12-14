@@ -255,6 +255,68 @@ public class ScoringEngineTests
         _engine.GetMaximum(row).Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData(5, 252)]
+    [InlineData(6, 462)]
+    public void AllDiceMultisets_RespectScoreBoundsAndOrderInvariance(int diceCount, int expectedCombinations)
+    {
+        var rules = GameRuleset.Default with
+        {
+            DiceCount = diceCount,
+            ScoringDiceCount = Math.Min(5, diceCount)
+        };
+        var engine = new ScoringEngine(rules);
+        int combinations = 0;
+
+        foreach (var dice in DiceMultisets(diceCount))
+        {
+            combinations++;
+            if (engine.Calculate(dice, Row.Min, 1) > engine.Calculate(dice, Row.Max, 1))
+                throw new Xunit.Sdk.XunitException($"Min exceeds Max for [{string.Join(",", dice)}].");
+
+            var reversed = dice.Reverse().ToArray();
+            foreach (var row in Enum.GetValues<Row>())
+            {
+                int maximum = engine.GetMaximum(row);
+                for (int roll = 1; roll <= rules.MaxRollsPerTurn; roll++)
+                {
+                    int score = engine.Calculate(dice, row, roll);
+                    if (score < 0 || score > maximum)
+                        throw new Xunit.Sdk.XunitException(
+                            $"{row} rolled {roll} scored {score} (max {maximum}) for [{string.Join(",", dice)}].");
+                    if (engine.Calculate(reversed, row, roll) != score)
+                        throw new Xunit.Sdk.XunitException(
+                            $"{row} depends on dice order for [{string.Join(",", dice)}].");
+                }
+            }
+        }
+
+        combinations.Should().Be(expectedCombinations);
+    }
+
+    private static IEnumerable<int[]> DiceMultisets(int diceCount)
+    {
+        var dice = new int[diceCount];
+
+        IEnumerable<int[]> Enumerate(int index, int minimum)
+        {
+            if (index == diceCount)
+            {
+                yield return (int[])dice.Clone();
+                yield break;
+            }
+
+            for (int value = minimum; value <= 6; value++)
+            {
+                dice[index] = value;
+                foreach (var result in Enumerate(index + 1, value))
+                    yield return result;
+            }
+        }
+
+        return Enumerate(0, 1);
+    }
+
     private static IReadOnlyDictionary<Row, int?> Cells(params (Row Row, int Value)[] filled)
     {
         var cells = Enum.GetValues<Row>().ToDictionary(r => r, _ => (int?)null);

@@ -1,6 +1,12 @@
 # Istorija verzija / Build history
 
 ## [Unreleased]
+- Sacuvane partije sada cuvaju pun `GameRuleset` i `RulesVersion`, pa promena pravila u buducim verzijama ne menja stare partije; stariji snimci bez pravila se i dalje ucitavaju i normalizuju.
+- Bot experience fajl sada cuva verziju formata i verziju modela (`ModelVersion`); stariji v3 fajlovi se ucitavaju, a fajl iz novije verzije se ne prepisuje.
+- Custom theme editor prikazuje upozorenje kada kontrast teksta ili akcenta padne ispod WCAG AA praga.
+- `GameService` sada zakljucava samo partiju koja se menja (per-game lock) umesto jednog globalnog semafora za sve partije.
+- Bot indikator razmisljanja sada prikazuje izabranu tezinu bota, a LAN timeout-i i limiti su centralizovani u `LanProtocol`.
+- Dodati su iscrpni testovi za sve kombinacije kockica (5 i 6) i sve podskupove popunjenih polja u kolonama.
 - Podignuti su `Microsoft.Extensions.*` paketi sa 11.0.0 na 11.0.1, cime je otklonjena visoka ranjivost tranzitivnog paketa `System.Text.Json` 11.0.0.
 - CI sada pokrece NuGet vulnerability audit (`tools/check-vulnerable-packages.ps1`) na svakom push-u i pull request-u.
 - Popravljen je nedostajuci `OutlineBtn` stil zbog kog je otvaranje nove partije pucalo na udaljenoj grani.

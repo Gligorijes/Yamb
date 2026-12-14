@@ -70,6 +70,73 @@ public class SoundSynthTests
     }
 }
 
+public class CustomThemePaletteTests
+{
+    [Fact]
+    public void ContrastRatio_BlackAndWhite_IsMaximum()
+    {
+        CustomThemePalette.ContrastRatio("#000000", "#FFFFFF")
+            .Should().BeApproximately(21.0, 0.01);
+        CustomThemePalette.ContrastRatio("#FFFFFF", "#000000")
+            .Should().BeApproximately(21.0, 0.01);
+    }
+
+    [Fact]
+    public void ContrastRatio_SameColour_IsOne()
+    {
+        CustomThemePalette.ContrastRatio("#2B7CB9", "#2B7CB9")
+            .Should().BeApproximately(1.0, 0.001);
+    }
+
+    [Fact]
+    public void DefaultPalette_PassesContrastChecks()
+    {
+        var palette = CustomThemePalette.CreateDefault();
+
+        palette.TextOnBackgroundContrast.Should().BeGreaterThanOrEqualTo(4.5);
+        palette.TextOnSurfaceContrast.Should().BeGreaterThanOrEqualTo(4.5);
+        palette.AccentOnBackgroundContrast.Should().BeGreaterThanOrEqualTo(3.0);
+        palette.HasLowContrast.Should().BeFalse();
+    }
+
+    [Fact]
+    public void LowContrastText_IsReported()
+    {
+        var palette = new CustomThemePalette
+        {
+            Background = "#FFFFFF",
+            Surface = "#FFFFFF",
+            Text = "#EEEEEE",
+            Accent = "#2B7CB9"
+        };
+
+        palette.TextOnBackgroundContrast.Should().BeLessThan(4.5);
+        palette.HasLowContrast.Should().BeTrue();
+    }
+
+    [Fact]
+    public void LowContrastAccent_IsReported()
+    {
+        var palette = new CustomThemePalette
+        {
+            Background = "#FFFFFF",
+            Surface = "#FFFFFF",
+            Text = "#12263A",
+            Accent = "#F0F0F0"
+        };
+
+        palette.TextOnBackgroundContrast.Should().BeGreaterThan(4.5);
+        palette.AccentOnBackgroundContrast.Should().BeLessThan(3.0);
+        palette.HasLowContrast.Should().BeTrue();
+    }
+
+    [Fact]
+    public void InvalidHex_FallsBackToOne()
+    {
+        CustomThemePalette.ContrastRatio("not-a-colour", "#FFFFFF").Should().Be(1);
+    }
+}
+
 public class UiAnimationsTests
 {
     [Fact]

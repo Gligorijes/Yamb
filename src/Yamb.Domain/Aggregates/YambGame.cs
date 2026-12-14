@@ -283,7 +283,9 @@ public sealed class YambGame
         LastAnnouncementRow,
         LastAnnouncementPlayerIndex,
         Rules.DiceCount,
-        CompletionRecorded);
+        CompletionRecorded,
+        Rules,
+        GameRuleset.CurrentVersion);
 
     public static YambGame FromSnapshot(GameSnapshot snapshot, GameRuleset? rules = null, Random? rng = null)
     {
@@ -292,16 +294,23 @@ public sealed class YambGame
             throw new DomainException("Saved game has no players.");
         if (!Enum.IsDefined(snapshot.Mode))
             throw new DomainException("Saved game has an invalid mode.");
+        if (snapshot.RulesVersion > GameRuleset.CurrentVersion)
+            throw new DomainException(
+                $"Saved game uses rules version {snapshot.RulesVersion}, but this build supports up to {GameRuleset.CurrentVersion}.");
 
-        var ruleset = rules ?? GameRuleset.Default;
-        var diceCount = Math.Clamp(snapshot.DiceCount, 5, 6);
-        if (diceCount != ruleset.DiceCount)
+        var ruleset = snapshot.Rules?.Normalized() ?? (rules ?? GameRuleset.Default).Normalized();
+        if (snapshot.Rules is null)
         {
-            ruleset = ruleset with
+            // Legacy snapshots did not store the ruleset, only the dice count.
+            var legacyDiceCount = Math.Clamp(snapshot.DiceCount, 5, 6);
+            if (legacyDiceCount != ruleset.DiceCount)
             {
-                DiceCount = diceCount,
-                ScoringDiceCount = Math.Min(ruleset.ScoringDiceCount, diceCount)
-            };
+                ruleset = ruleset with
+                {
+                    DiceCount = legacyDiceCount,
+                    ScoringDiceCount = Math.Min(ruleset.ScoringDiceCount, legacyDiceCount)
+                };
+            }
         }
 
         var activeColumns = (snapshot.Columns is { Count: > 0 }

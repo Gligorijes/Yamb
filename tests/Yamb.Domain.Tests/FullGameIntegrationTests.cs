@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FluentAssertions;
 using Yamb.Domain.Aggregates;
 using Yamb.Domain.Enums;
@@ -116,6 +117,91 @@ public class FullGameIntegrationTests
         var act = () => YambGame.FromSnapshot(snapshot);
 
         act.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void FromSnapshot_PreservesStoredRulesetAcrossJsonRoundTrip()
+    {
+        var rules = GameRuleset.Default with
+        {
+            DiceCount = 5,
+            ScoringDiceCount = 5,
+            YambBonus = 123,
+            NumbersBonusThreshold = 42
+        };
+        var columns = SheetDefinitions.GetColumns(SheetVariant.Four);
+        var game = new YambGame(
+            GameMode.SinglePlayer,
+            new[] { new Player("P", rules, columns) },
+            rules,
+            columns: columns);
+        game.Roll();
+
+        string json = JsonSerializer.Serialize(game.ToSnapshot());
+        var snapshot = JsonSerializer.Deserialize<GameSnapshot>(json)!;
+        var restored = YambGame.FromSnapshot(snapshot, GameRuleset.Default);
+
+        snapshot.RulesVersion.Should().Be(GameRuleset.CurrentVersion);
+        snapshot.Rules.Should().Be(rules);
+        restored.Rules.Should().Be(rules);
+        restored.Rules.YambBonus.Should().Be(123);
+    }
+
+    [Fact]
+    public void FromSnapshot_LegacySnapshotWithoutRules_UsesProvidedRulesetAndDiceCount()
+    {
+        var supplied = GameRuleset.Default with { YambBonus = 77 };
+        var snapshot = ValidSnapshot() with { DiceCount = 5, Rules = null, RulesVersion = 0 };
+
+        var restored = YambGame.FromSnapshot(snapshot, supplied);
+
+        restored.Rules.DiceCount.Should().Be(5);
+        restored.Rules.ScoringDiceCount.Should().Be(5);
+        restored.Rules.YambBonus.Should().Be(77);
+    }
+
+    [Fact]
+    public void FromSnapshot_StoredRulesetOverridesFallbackRules()
+    {
+        var stored = GameRuleset.Default with { FullHouseBonus = 99, NumbersBonusAmount = 55 };
+        var snapshot = ValidSnapshot() with { Rules = stored, RulesVersion = GameRuleset.CurrentVersion };
+
+        var restored = YambGame.FromSnapshot(snapshot, GameRuleset.Default);
+
+        restored.Rules.FullHouseBonus.Should().Be(99);
+        restored.Rules.NumbersBonusAmount.Should().Be(55);
+    }
+
+    [Fact]
+    public void FromSnapshot_NewerRulesVersion_Throws()
+    {
+        var snapshot = ValidSnapshot() with { RulesVersion = GameRuleset.CurrentVersion + 1 };
+
+        var act = () => YambGame.FromSnapshot(snapshot, GameRuleset.Default);
+
+        act.Should().Throw<DomainException>().WithMessage("*rules version*");
+    }
+
+    [Fact]
+    public void FromSnapshot_DamagedStoredRuleset_IsNormalized()
+    {
+        var damaged = new GameRuleset
+        {
+            DiceCount = 99,
+            ScoringDiceCount = 99,
+            MaxRollsPerTurn = 0,
+            YambBonus = -500,
+            NumbersBonusAmount = 999_999
+        };
+        var snapshot = ValidSnapshot() with { Rules = damaged, RulesVersion = GameRuleset.CurrentVersion };
+
+        var restored = YambGame.FromSnapshot(snapshot);
+
+        restored.Rules.DiceCount.Should().Be(6);
+        restored.Rules.ScoringDiceCount.Should().Be(6);
+        restored.Rules.MaxRollsPerTurn.Should().Be(1);
+        restored.Rules.YambBonus.Should().Be(0);
+        restored.Rules.NumbersBonusAmount.Should().Be(10_000);
     }
 
     [Fact]

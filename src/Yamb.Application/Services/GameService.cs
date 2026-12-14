@@ -21,7 +21,7 @@ public sealed class GameService : IGameService
     private readonly ILogger<GameService> _logger;
     private readonly IDomainEventPublisher _publisher;
     private readonly Random? _random;
-    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly KeyedAsyncLock _gameLocks = new();
 
     public GameService(
         IGameRepository gameRepository,
@@ -81,105 +81,70 @@ public sealed class GameService : IGameService
 
     public async Task DeleteGameAsync(Guid gameId)
     {
-        await _gate.WaitAsync();
-        try
-        {
-            await _gameRepository.DeleteAsync(gameId);
-        }
-        finally
-        {
-            _gate.Release();
-        }
+        using var lease = await _gameLocks.AcquireAsync(gameId);
+        await _gameRepository.DeleteAsync(gameId);
     }
 
     public async Task<GameDto> RollDiceAsync(Guid gameId, int playerIndex)
     {
-        await _gate.WaitAsync();
-        try
-        {
-            var game = await LoadGameAsync(gameId);
-            EnsureActingPlayer(game, playerIndex);
+        using var lease = await _gameLocks.AcquireAsync(gameId);
+        var game = await LoadGameAsync(gameId);
+        EnsureActingPlayer(game, playerIndex);
 
-            game.Roll();
+        game.Roll();
 
-            await _gameRepository.SaveAsync(game);
-            await PublishEventsAsync(game);
+        await _gameRepository.SaveAsync(game);
+        await PublishEventsAsync(game);
 
-            return ToDto(game);
-        }
-        finally
-        {
-            _gate.Release();
-        }
+        return ToDto(game);
     }
 
     public async Task<GameDto> ToggleHoldAsync(Guid gameId, int playerIndex, int dieIndex)
     {
-        await _gate.WaitAsync();
-        try
-        {
-            var game = await LoadGameAsync(gameId);
-            EnsureActingPlayer(game, playerIndex);
-            game.ToggleHold(dieIndex);
-            await _gameRepository.SaveAsync(game);
-            await PublishEventsAsync(game);
-            return ToDto(game);
-        }
-        finally
-        {
-            _gate.Release();
-        }
+        using var lease = await _gameLocks.AcquireAsync(gameId);
+        var game = await LoadGameAsync(gameId);
+        EnsureActingPlayer(game, playerIndex);
+        game.ToggleHold(dieIndex);
+        await _gameRepository.SaveAsync(game);
+        await PublishEventsAsync(game);
+        return ToDto(game);
     }
 
     public async Task<GameDto> AnnounceAsync(Guid gameId, int playerIndex, Row row)
     {
-        await _gate.WaitAsync();
-        try
-        {
-            var game = await LoadGameAsync(gameId);
-            EnsureActingPlayer(game, playerIndex);
-            game.Announce(row);
-            await _gameRepository.SaveAsync(game);
-            await PublishEventsAsync(game);
-            return ToDto(game);
-        }
-        finally
-        {
-            _gate.Release();
-        }
+        using var lease = await _gameLocks.AcquireAsync(gameId);
+        var game = await LoadGameAsync(gameId);
+        EnsureActingPlayer(game, playerIndex);
+        game.Announce(row);
+        await _gameRepository.SaveAsync(game);
+        await PublishEventsAsync(game);
+        return ToDto(game);
     }
 
     public async Task<GameDto> WriteScoreAsync(Guid gameId, int playerIndex, Column column, Row row)
     {
-        await _gate.WaitAsync();
+        using var lease = await _gameLocks.AcquireAsync(gameId);
+        var game = await LoadGameAsync(gameId);
+        EnsureActingPlayer(game, playerIndex);
+
+        var player = game.Players[playerIndex];
+        game.WriteScore(column, row);
+
+        var score = player.Scoresheet.GetCell(column, row) ?? 0;
+        // Save first: telemetry must never consume a player's move.
+        await _gameRepository.SaveAsync(game);
         try
         {
-            var game = await LoadGameAsync(gameId);
-            EnsureActingPlayer(game, playerIndex);
-
-            var player = game.Players[playerIndex];
-            game.WriteScore(column, row);
-
-            var score = player.Scoresheet.GetCell(column, row) ?? 0;
-            // Save first: telemetry must never consume a player's move.
-            await _gameRepository.SaveAsync(game);
-            try
-            {
-                await _analytics.TrackColumnUsageAsync(column, row, score);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Could not track column usage for game {GameId}.", game.Id);
-            }
-            await PublishEventsAsync(game);
-            await HandleCompletedGameAsync(game);
-
-            return ToDto(game);
+            await _analytics.TrackColumnUsageAsync(column, row, score);
         }
-        finally
+        catch (Exception ex)
         {
-            _gate.Release();
+            _logger.LogWarning(ex, "Could not track column usage for game {GameId}.", game.Id);
         }
+        await PublishEventsAsync(game);
+        await HandleCompletedGameAsync(game);
+
+        return ToDto(game);
     }
 
     private async Task PublishEventsAsync(YambGame game)
@@ -392,6 +357,79 @@ public sealed class GameService : IGameService
             sheet.FilledCellCount,
             sheet.TotalCellCount,
             sheet.FinalScore);
+    }
+
+    /// <summary>
+    /// Serializes mutations per game while allowing independent games to proceed
+    /// concurrently. Entries are removed as soon as the last waiter/owner leaves.
+    /// </summary>
+    private sealed class KeyedAsyncLock
+    {
+        private readonly object _sync = new();
+        private readonly Dictionary<Guid, Entry> _entries = new();
+
+        public async Task<IDisposable> AcquireAsync(Guid key)
+        {
+            Entry entry;
+            lock (_sync)
+            {
+                if (!_entries.TryGetValue(key, out entry!))
+                {
+                    entry = new Entry();
+                    _entries[key] = entry;
+                }
+
+                entry.References++;
+            }
+
+            try
+            {
+                await entry.Gate.WaitAsync();
+            }
+            catch
+            {
+                ReleaseReference(key, entry);
+                throw;
+            }
+
+            return new Releaser(this, key, entry);
+        }
+
+        private void ReleaseReference(Guid key, Entry entry)
+        {
+            bool dispose = false;
+            lock (_sync)
+            {
+                entry.References--;
+                if (entry.References == 0 &&
+                    _entries.TryGetValue(key, out var existing) &&
+                    ReferenceEquals(existing, entry))
+                {
+                    _entries.Remove(key);
+                    dispose = true;
+                }
+            }
+
+            if (dispose) entry.Gate.Dispose();
+        }
+
+        private sealed class Entry
+        {
+            public SemaphoreSlim Gate { get; } = new(1, 1);
+            public int References { get; set; }
+        }
+
+        private sealed class Releaser(KeyedAsyncLock owner, Guid key, Entry entry) : IDisposable
+        {
+            private int _disposed;
+
+            public void Dispose()
+            {
+                if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+                entry.Gate.Release();
+                owner.ReleaseReference(key, entry);
+            }
+        }
     }
 }
 

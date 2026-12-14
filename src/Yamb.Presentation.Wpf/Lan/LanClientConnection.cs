@@ -5,8 +5,6 @@ namespace Yamb.Presentation.Wpf.Lan;
 
 public sealed class LanClientConnection : IAsyncDisposable
 {
-    private static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(5);
-
     private readonly TcpClient _client;
     private readonly NetworkStream _stream;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -20,8 +18,8 @@ public sealed class LanClientConnection : IAsyncDisposable
     {
         _client = client;
         _stream = client.GetStream();
-        _client.ReceiveTimeout = 10000;
-        _client.SendTimeout = 10000;
+        _client.ReceiveTimeout = LanProtocol.ClientSocketTimeoutMs;
+        _client.SendTimeout = LanProtocol.ClientSocketTimeoutMs;
     }
 
     public bool IsBroken => _broken;
@@ -35,22 +33,22 @@ public sealed class LanClientConnection : IAsyncDisposable
     {
         var client = new TcpClient();
         using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        connectCts.CancelAfter(TimeSpan.FromSeconds(5));
+        connectCts.CancelAfter(LanProtocol.ConnectTimeout);
         await client.ConnectAsync(host, port, connectCts.Token);
         var connection = new LanClientConnection(client);
         try
         {
             await LanJson.WriteAsync(connection._stream, new LanHello
             {
-                Kind = "yamb-lan",
-                ProtocolVersion = 1,
+                Kind = LanProtocol.Kind,
+                ProtocolVersion = LanProtocol.Version,
                 PlayerName = playerName,
                 Pin = pin
             }, connectCts.Token);
 
             // Host may take a moment to accept/reject the guest; allow a longer read here.
             using var welcomeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            welcomeCts.CancelAfter(TimeSpan.FromSeconds(60));
+            welcomeCts.CancelAfter(LanProtocol.WelcomeReadTimeout);
             var welcome = await LanJson.ReadAsync<LanWelcome>(connection._stream, welcomeCts.Token)
                 ?? throw new InvalidOperationException("Host did not respond.");
             if (!welcome.Ok)
@@ -79,7 +77,7 @@ public sealed class LanClientConnection : IAsyncDisposable
                 throw new IOException("LAN connection is closed.");
 
             using var ioCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            ioCts.CancelAfter(TimeSpan.FromSeconds(10));
+            ioCts.CancelAfter(LanProtocol.ClientIoTimeout);
             try
             {
                 await LanJson.WriteAsync(_stream, request, ioCts.Token);
@@ -107,7 +105,7 @@ public sealed class LanClientConnection : IAsyncDisposable
         {
             while (!ct.IsCancellationRequested)
             {
-                await Task.Delay(HeartbeatInterval, ct);
+                await Task.Delay(LanProtocol.HeartbeatInterval, ct);
                 if (_broken) break;
 
                 var response = await SendAsync(new LanRequest

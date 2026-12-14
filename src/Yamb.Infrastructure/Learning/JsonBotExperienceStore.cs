@@ -10,6 +10,8 @@ namespace Yamb.Infrastructure.Learning;
 
 public sealed class JsonBotExperienceStore : IBotExperienceStore
 {
+    public const int CurrentFileVersion = 4;
+
     private const int MaxEntries = 20000;
     private const int MaxPendingGames = 16;
     private const int MaxDecisionsPerGame = 400;
@@ -20,6 +22,7 @@ public sealed class JsonBotExperienceStore : IBotExperienceStore
     private readonly object _sync = new();
     private readonly ILogger<JsonBotExperienceStore> _logger;
     private volatile bool _loaded;
+    private volatile bool _readOnly;
     private int _gamesCompleted;
 
     public JsonBotExperienceStore(
@@ -58,6 +61,8 @@ public sealed class JsonBotExperienceStore : IBotExperienceStore
     public async Task CompleteGameAsync(Guid gameId, double reward)
     {
         EnsureLoaded();
+        if (_readOnly) return;
+
         lock (_sync)
         {
             _gamesCompleted++;
@@ -111,7 +116,22 @@ public sealed class JsonBotExperienceStore : IBotExperienceStore
                 if (File.Exists(_filePath))
                 {
                     var data = JsonSerializer.Deserialize<FileData>(File.ReadAllText(_filePath));
-                    if (data?.Entries is not null && data.Version >= 3)
+                    if (data is null)
+                    {
+                        // Empty or null JSON: treat as a fresh store.
+                    }
+                    else if (data.Version > CurrentFileVersion ||
+                             data.ModelVersion > BotExperienceKeys.ModelVersion)
+                    {
+                        // Never overwrite an experience model written by a newer build.
+                        _readOnly = true;
+                        _logger.LogWarning(
+                            "Bot experience file {Path} uses unsupported version {Version}/{ModelVersion}; leaving it untouched.",
+                            _filePath, data.Version, data.ModelVersion);
+                    }
+                    else if (data.Entries is not null &&
+                             data.Version >= 3 &&
+                             (data.ModelVersion == 0 || data.ModelVersion == BotExperienceKeys.ModelVersion))
                     {
                         _gamesCompleted = Math.Max(0, data.GamesCompleted);
                         foreach (var pair in data.Entries)
@@ -123,6 +143,12 @@ public sealed class JsonBotExperienceStore : IBotExperienceStore
                                 pair.Value.UpdatedAtUtc,
                                 Math.Max(0, pair.Value.Games ?? 0));
                         }
+                    }
+                    else
+                    {
+                        _logger.LogWarning(
+                            "Ignoring incompatible bot experience file {Path} (version {Version}, model {ModelVersion}).",
+                            _filePath, data.Version, data.ModelVersion);
                     }
                 }
             }
@@ -154,6 +180,7 @@ public sealed class JsonBotExperienceStore : IBotExperienceStore
 
     private void Save()
     {
+        if (_readOnly) return;
         lock (_sync)
         {
             try
@@ -163,7 +190,8 @@ public sealed class JsonBotExperienceStore : IBotExperienceStore
 
                 var data = new FileData
                 {
-                    Version = 3,
+                    Version = CurrentFileVersion,
+                    ModelVersion = BotExperienceKeys.ModelVersion,
                     GamesCompleted = GamesCompleted,
                     Entries = _entries.ToDictionary(
                         pair => pair.Key,
@@ -189,7 +217,9 @@ public sealed class JsonBotExperienceStore : IBotExperienceStore
 
     private sealed class FileData
     {
-        public int Version { get; set; } = 3;
+        public int Version { get; set; } = CurrentFileVersion;
+
+        public int ModelVersion { get; set; } = BotExperienceKeys.ModelVersion;
 
         public int GamesCompleted { get; set; }
 
