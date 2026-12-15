@@ -89,7 +89,7 @@ public class UpdateInstallerTests
     {
         var available = new UpdateCheckResult(
             UpdateCheckStatus.Available,
-            "1.2.4",
+            "1.2.5",
             "https://github.com/Gligorijes/Yamb/releases/tag/v1.2.4",
             "https://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe",
             null);
@@ -110,7 +110,7 @@ public class BuildInfoTests
     [Fact]
     public void Version_ComesFromAssemblyMetadata()
     {
-        BuildInfo.Version.Should().Be("1.2.4");
+        BuildInfo.Version.Should().Be("1.2.5");
     }
 
     [Fact]
