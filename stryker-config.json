@@ -12,9 +12,9 @@
       "cleartext"
     ],
     "thresholds": {
-      "high": 85,
-      "low": 70,
-      "break": 60
+      "high": 90,
+      "low": 80,
+      "break": 70
     },
     "concurrent-test-runners": 2
   }

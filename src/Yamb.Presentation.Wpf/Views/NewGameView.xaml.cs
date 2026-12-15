@@ -182,18 +182,23 @@ public partial class NewGameView : UserControl
 
             if (host)
             {
-                var server = new LanHostServer(_gameService, myName, pin, async join =>
-                {
-                    return await Dispatcher.InvokeAsync(() =>
+                var server = new LanHostServer(
+                    _gameService,
+                    myName,
+                    pin,
+                    async join =>
                     {
-                        var result = MessageBox.Show(Window.GetWindow(this),
-                            Localization.Format("L.New.LanJoinRequestBody", join.GuestName),
-                            Localization.Text("L.New.LanJoinRequestTitle"),
-                            MessageBoxButton.YesNo,
-                            MessageBoxImage.Question);
-                        return result == MessageBoxResult.Yes;
-                    }).Task;
-                });
+                        return await Dispatcher.InvokeAsync(() =>
+                        {
+                            var result = MessageBox.Show(Window.GetWindow(this),
+                                Localization.Format("L.New.LanJoinRequestBody", join.GuestName),
+                                Localization.Text("L.New.LanJoinRequestTitle"),
+                                MessageBoxButton.YesNo,
+                                MessageBoxImage.Question);
+                            return result == MessageBoxResult.Yes;
+                        }).Task;
+                    },
+                    System.IO.Path.Combine(WpfSettings.DataDirectory, "logs", "lan.jsonl"));
                 server.Start();
                 string address = GetLocalIpv4() + ":" + server.Port;
                 _viewModel.SetLastLanAddress(address);

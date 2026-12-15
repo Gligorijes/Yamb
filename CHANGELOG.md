@@ -1,6 +1,11 @@
 # Istorija verzija / Build history
 
 ## [Unreleased]
+- `GameView` je sada na `GameViewModel`-u: stanje partije, busy guard, dostupni potezi, LAN poll brojači, klasifikacija poteza (local/remote/bot) i svi pozivi `IGameService`-a su u ViewModelu; View zadržava render, animacije, bot pacing i popup-e.
+- LAN host sada piše strukturirani JSONL log (`logs/lan.jsonl`) sa `RequestId` korelacijom, metodom, ishodom i trajanjem svakog zahteva.
+- Dodati su performance regresioni testovi za cold start + prvi potez i odluku Normal bota.
+- Stryker pragovi su podignuti na break 70% / low 80% / high 90%.
+- Release workflow sada objavljuje i portable `Yamb.exe` pored `YambSetup.exe`; winget manifesti za 1.2.4 su generisani u `packaging/winget`.
 - Nastavljen je MVVM refaktor: `NewGameViewModel` sada drži korake, izbor režima, imena igrača, varijantu, LAN ulogu/adresu/PIN i validaciju; `SettingsViewModel` drži sva podešavanja, safe mode i custom paletu sa kontrast upozorenjem; `HelpViewModel` drži pretragu, navigaciju stranicama i ceo update flow (provera, preuzimanje, progres i greške). Pogledi su svedeni na UI sync/render, uz nove jedinične testove.
 - Dodat je izvoz i uvoz sačuvanih partija u JSON backup fajl (`SavedGamesBackup`, verzija formata 1) sa dugmadima Export/Import na ekranu sačuvanih partija; uvoz validira format i oštećene partije.
 - Dodato je dugme „Uključi safe mode“ u podešavanjima koje jednim klikom isključuje animacije i zvuk.

@@ -27,9 +27,9 @@ public partial class GameView : UserControl
         }
 
         TurnText.Text = Localization.Format("L.Game.Turn", game.Players[game.CurrentPlayerIndex].Name);
-        bool waiting = IsWaitingForRemote(game);
-        bool lanWaiting = IsLan && waiting;
-        string waitingText = lanWaiting ? L("L.Game.WaitingOpponent") : BotThinkingText();
+        bool waiting = _viewModel.IsWaitingForRemote(game);
+        bool lanWaiting = _viewModel.IsLan && waiting;
+        string waitingText = lanWaiting ? L("L.Game.WaitingOpponent") : _viewModel.BotThinkingText();
         ThinkingPill.Visibility = waiting ? Visibility.Visible : Visibility.Collapsed;
         ThinkingPillText.Text = waitingText;
 
@@ -48,29 +48,17 @@ public partial class GameView : UserControl
         {
             _rollButton.IsEnabled = game.RollNumber < _rules.MaxRollsPerTurn
                 && !game.IsGameOver
-                && IsLocalTurn(game);
+                && _viewModel.IsLocalTurn(game);
         }
 
         UpdateDice(game);
-    }
-
-    private string BotThinkingText()
-    {
-        string difficulty = Localization.Text(_botAdvisor.Difficulty switch
-        {
-            BotDifficulty.Normal => "L.Settings.BotNormal",
-            BotDifficulty.Expert => "L.Settings.BotExpert",
-            BotDifficulty.Master => "L.Settings.BotMaster",
-            _ => "L.Settings.BotHard"
-        });
-        return Localization.Format("L.Game.BotThinkingDifficulty", difficulty);
     }
 
     private void UpdateSheet(SheetView view, PlayerDto player, GameDto game)
     {
         var sheet = player.Scoresheet;
         bool active = view.PlayerIndex == game.CurrentPlayerIndex;
-        bool interactive = active && !game.IsGameOver && IsLocalTurn(game);
+        bool interactive = active && !game.IsGameOver && _viewModel.IsLocalTurn(game);
 
         view.NameText.Text = player.Name;
         view.Card.BorderBrush = active ? _accentBrush : _borderBrush;
@@ -85,7 +73,7 @@ public partial class GameView : UserControl
             bool announced = active && game.AnnouncedRow == row && column == Column.Announcement && !filled;
             bool canAnnounce = interactive && column == Column.Announcement &&
                                game.RollNumber == 1 && game.AnnouncedRow is null;
-            bool writable = _availableMoves.ContainsKey((view.PlayerIndex, column, row));
+            bool writable = _viewModel.AvailableMoves.ContainsKey((view.PlayerIndex, column, row));
             bool enabled = interactive && (writable || canAnnounce);
 
             if (filled)
@@ -170,7 +158,7 @@ public partial class GameView : UserControl
             bool canHold = p == game.CurrentPlayerIndex
                 && game.RollNumber >= 1
                 && !game.IsGameOver
-                && IsLocalTurn(game)
+                && _viewModel.IsLocalTurn(game)
                 && (game.RollNumber < _rules.MaxRollsPerTurn || dice.Dice.Any(die => die.IsHeld));
             string signature = $"{WpfSettings.DieSize}|{WpfSettings.FaceStyle}|{canHold}|" +
                 string.Join(',', dice.Dice.Select(die => $"{die.Value}:{die.IsHeld}"));

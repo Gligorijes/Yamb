@@ -34,6 +34,7 @@ public sealed class LanHostServer : IAsyncDisposable
     private readonly TcpListener _listener;
     private readonly X509Certificate2 _certificate;
     private readonly CancellationTokenSource _cts = new();
+    private readonly LanRequestLog? _requestLog;
     private readonly TaskCompletionSource<string> _guestHello = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<Guid> _gameReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly SemaphoreSlim _handleGate = new(1, 1);
@@ -45,12 +46,18 @@ public sealed class LanHostServer : IAsyncDisposable
     private volatile string? _guestName;
     private volatile string? _guestToken;
 
-    public LanHostServer(IGameService gameService, string hostName, string? pin = null, Func<LanJoinRequest, Task<bool>>? approveJoin = null)
+    public LanHostServer(
+        IGameService gameService,
+        string hostName,
+        string? pin = null,
+        Func<LanJoinRequest, Task<bool>>? approveJoin = null,
+        string? logPath = null)
     {
         _gameService = gameService;
         _hostName = hostName;
         _pin = string.IsNullOrWhiteSpace(pin) ? null : pin.Trim();
         _approveJoin = approveJoin;
+        _requestLog = string.IsNullOrWhiteSpace(logPath) ? null : new LanRequestLog(logPath);
         _certificate = CreateCertificate();
         _listener = new TcpListener(IPAddress.Any, 0);
         _listener.Start();
@@ -324,6 +331,7 @@ public sealed class LanHostServer : IAsyncDisposable
                 }
 
                 LanResponse response;
+                long started = Environment.TickCount64;
                 await _handleGate.WaitAsync(ct);
                 try
                 {
@@ -332,6 +340,15 @@ public sealed class LanHostServer : IAsyncDisposable
                 finally
                 {
                     _handleGate.Release();
+                }
+
+                if (_requestLog is not null)
+                {
+                    _ = _requestLog.AppendAsync(
+                        request.Id,
+                        request.Method.ToString(),
+                        response.Ok,
+                        Environment.TickCount64 - started);
                 }
 
                 if (!await TryWriteAsync(session.Stream, response, ct))

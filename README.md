@@ -184,7 +184,7 @@ powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.2.4
 
 Artifacts and their SHA-256 hashes are printed at the end and written to `artifacts/release`. Use `-SkipTests` only when re-publishing an already verified build.
 
-The release workflow is tag-driven: pushing a tag such as `v1.2.4` builds and attaches **only `YambSetup.exe`**. The frozen `v1.0.0` release stays exactly as it was, and no portable executable is uploaded to new releases. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
+The release workflow is tag-driven: pushing a tag such as `v1.2.5` builds and attaches both `YambSetup.exe` and the portable single-file `Yamb.exe`. The frozen `v1.0.0` release stays exactly as it was. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
 
 Code signing is optional: set `YAMB_SIGNING_PFX` and `YAMB_SIGNING_PASSWORD`, or `YAMB_SIGNING_THUMBPRINT` for a certificate already installed in the Windows store (plus optional `YAMB_TIMESTAMP_URL` / `SIGNTOOL_PATH`). In CI, use the `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` secrets.
 

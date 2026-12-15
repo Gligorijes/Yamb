@@ -160,6 +160,60 @@ public class LanHostServerTests
     }
 
     [Fact]
+    public async Task HostWritesStructuredRequestLogWithCorrelationId()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "yamb-lan-log-tests");
+        Directory.CreateDirectory(directory);
+        string logPath = Path.Combine(directory, $"{Guid.NewGuid():N}.jsonl");
+        var service = new FakeLanGameService();
+        try
+        {
+            await using var server = new LanHostServer(service, "Host", logPath: logPath);
+            server.Start();
+            var connectTask = LanClientConnection.ConnectAsync(
+                "127.0.0.1", server.Port, "Guest", pin: null, CancellationToken.None);
+            await server.GuestHello.WaitAsync(TimeSpan.FromSeconds(5));
+            server.SetGame(service.GameId);
+            var (connection, _) = await connectTask.WaitAsync(TimeSpan.FromSeconds(5));
+            await using (connection)
+            {
+                var response = await connection.SendAsync(new LanRequest
+                {
+                    Id = "req-correlation-42",
+                    Method = LanMethod.RollDice,
+                    GameId = service.GameId
+                });
+                response.Ok.Should().BeTrue();
+            }
+
+            string? line = null;
+            var deadline = DateTime.UtcNow.AddSeconds(5);
+            while (DateTime.UtcNow < deadline)
+            {
+                if (File.Exists(logPath))
+                {
+                    line = File.ReadLines(logPath)
+                        .FirstOrDefault(l => l.Contains("req-correlation-42", StringComparison.Ordinal));
+                    if (line is not null) break;
+                }
+                await Task.Delay(50);
+            }
+
+            line.Should().NotBeNull();
+            using var document = System.Text.Json.JsonDocument.Parse(line!);
+            document.RootElement.GetProperty("Type").GetString().Should().Be("lan_request");
+            document.RootElement.GetProperty("RequestId").GetString().Should().Be("req-correlation-42");
+            document.RootElement.GetProperty("Method").GetString().Should().Be("RollDice");
+            document.RootElement.GetProperty("Ok").GetBoolean().Should().BeTrue();
+            document.RootElement.GetProperty("DurationMs").GetInt64().Should().BeGreaterThanOrEqualTo(0);
+        }
+        finally
+        {
+            if (File.Exists(logPath)) File.Delete(logPath);
+        }
+    }
+
+    [Fact]
     public async Task ReconnectTokenAllowsRejoinAndRejectsNewGuest()
     {
         var service = new FakeLanGameService();

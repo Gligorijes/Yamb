@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: Gligorijes.Yamb
+PackageVersion: 1.2.4
+InstallerType: exe
+Scope: user
+UpgradeBehavior: install
+InstallerSwitches:
+  Silent: --silent
+  SilentWithProgress: --silent
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe
+    InstallerSha256: 48850C7FB191D80CE67FAD5ADBF45ECCC3A13F2A09CDFAEC87C78D3EC7ABC02C
+    InstallerType: exe
+    Scope: user
+    InstallerSwitches:
+      Silent: --silent
+      SilentWithProgress: --silent
+ManifestType: installer
+ManifestVersion: 1.6.0

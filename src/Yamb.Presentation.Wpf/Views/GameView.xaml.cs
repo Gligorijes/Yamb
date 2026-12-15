@@ -14,6 +14,7 @@ using Yamb.Application.Interfaces;
 using Yamb.Domain.Enums;
 using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
+using Yamb.Presentation.Wpf.ViewModels;
 
 namespace Yamb.Presentation.Wpf.Views;
 
@@ -71,14 +72,11 @@ public partial class GameView : UserControl
         public TextBlock TotalText = null!;
     }
 
-    private readonly IGameService _gameService;
     private readonly IBotAdvisor _botAdvisor;
-    private readonly Guid _gameId;
+    private readonly GameViewModel _viewModel;
     private readonly Action _onExitToMenu;
     private readonly Action<int> _onGameOver;
     private readonly Action _onHelp;
-    private readonly int _localPlayerIndex; // -1 = local hotseat/bot, 0/1 = LAN fixed seat
-    private readonly Lan.LanSession? _lanSession;
 
     private readonly Brush _panelGradientBrush;
     private readonly Brush _borderBrush;
@@ -102,7 +100,6 @@ public partial class GameView : UserControl
     private IReadOnlyList<Column> _columns = Array.Empty<Column>();
     private readonly Dictionary<int, DiceSetDto> _diceCache = new();
     private readonly Dictionary<int, string> _diceViewSignatures = new();
-    private readonly Dictionary<(int PlayerIndex, Column Column, Row Row), int> _availableMoves = new();
     private readonly List<StackPanel> _diceRows = new();
     private readonly Random _random = new();
     private readonly bool _autoCalculate = WpfSettings.AutoCalculate;
@@ -111,15 +108,9 @@ public partial class GameView : UserControl
     private TextBlock? _statusRolls;
     private Button? _rollButton;
     private bool _layoutBuilt;
-    private bool _gameOverHandled;
-
-    private GameDto? _lastGame;
-    private bool _busy;
     private bool _botRunning;
     private readonly CancellationTokenSource _botCts = new();
     private readonly System.Windows.Threading.DispatcherTimer? _lanPollTimer;
-
-    private bool IsLan => _lanSession is not null;
 
     public GameView(
         IGameService gameService,
@@ -133,18 +124,15 @@ public partial class GameView : UserControl
         Action onHelp)
     {
         InitializeComponent();
-        _gameService = gameService;
         _botAdvisor = botAdvisor;
         _botAdvisor.Difficulty = WpfSettings.BotDifficulty;
         _rules = rules;
-        _gameId = gameId;
-        _localPlayerIndex = localPlayerIndex;
-        _lanSession = lanSession;
+        _viewModel = new GameViewModel(gameService, botAdvisor, rules, gameId, localPlayerIndex, lanSession);
         _onExitToMenu = onExitToMenu;
         _onGameOver = onGameOver;
         _onHelp = onHelp;
 
-        if (IsLan)
+        if (_viewModel.IsLan)
         {
             _lanPollTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
             _lanPollTimer.Tick += async (_, _) => await PollLanAsync();
@@ -192,9 +180,9 @@ public partial class GameView : UserControl
     {
         _botCts.Cancel();
         _lanPollTimer?.Stop();
-        if (_lanSession is not null)
+        if (_viewModel.LanSession is { } lanSession)
         {
-            try { await _lanSession.DisposeAsync(); } catch { }
+            try { await lanSession.DisposeAsync(); } catch { }
         }
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
@@ -229,7 +217,7 @@ public partial class GameView : UserControl
 
         if (dieIndex is int index)
         {
-            var game = _lastGame;
+            var game = _viewModel.Game;
             if (game is not null &&
                 game.RollNumber >= 1 &&
                 game.RollNumber < _rules.MaxRollsPerTurn &&
@@ -244,7 +232,7 @@ public partial class GameView : UserControl
 
         if (e.Key == Key.Enter)
         {
-            var game = _lastGame;
+            var game = _viewModel.Game;
             if (game?.AnnouncedRow is { } row && game.RollNumber >= _rules.MaxRollsPerTurn)
             {
                 _ = OnCellClick(game.CurrentPlayerIndex, Column.Announcement, row);
@@ -263,13 +251,13 @@ public partial class GameView : UserControl
 
     private async void OnRollClick(object sender, RoutedEventArgs e)
     {
-        var game = _lastGame;
-        if (game is null || !IsLocalTurn(game)) return;
+        var game = _viewModel.Game;
+        if (game is null || !_viewModel.IsLocalTurn(game)) return;
         await ExecuteAsync(async () =>
         {
             int playerIndex = game.CurrentPlayerIndex;
 
-            var fresh = await _gameService.RollDiceAsync(_gameId, playerIndex);
+            var fresh = await _viewModel.RollDiceAsync(playerIndex);
 
             await AnimateRollAsync(playerIndex, fresh.Dice);
             await RefreshAsync(fresh);
@@ -454,8 +442,8 @@ public partial class GameView : UserControl
 
     private async Task OnCellClick(int playerIndex, Column column, Row row)
     {
-        var game = _lastGame;
-        if (game is null || playerIndex != game.CurrentPlayerIndex || !IsLocalTurn(game)) return;
+        var game = _viewModel.Game;
+        if (game is null || playerIndex != game.CurrentPlayerIndex || !_viewModel.IsLocalTurn(game)) return;
 
         await ExecuteAsync(async () =>
         {
@@ -466,7 +454,7 @@ public partial class GameView : UserControl
             {
                 try
                 {
-                    await _gameService.AnnounceAsync(_gameId, playerIndex, row);
+                    await _viewModel.AnnounceAsync(playerIndex, row);
                     GameSounds.Play(GameSound.Score);
                     await RefreshAsync();
                     PulseCell(playerIndex, column, row);
@@ -481,7 +469,7 @@ public partial class GameView : UserControl
 
             try
             {
-                var updated = await _gameService.WriteScoreAsync(_gameId, playerIndex, column, row);
+                var updated = await _viewModel.WriteScoreAsync(playerIndex, column, row);
                 bool scoredYamb = row == Row.Yamb
                     && updated.Players[playerIndex].Scoresheet.Cells[column].TryGetValue(Row.Yamb, out var yambScore)
                     && yambScore > 0;
@@ -521,11 +509,11 @@ public partial class GameView : UserControl
 
     private void ShowPreview(int playerIndex, Column column, Row row, Button button)
     {
-        var game = _lastGame;
-        if (_busy || game is null || game.IsGameOver) return;
+        var game = _viewModel.Game;
+        if (_viewModel.IsBusy || game is null || game.IsGameOver) return;
         if (game.CurrentPlayerIndex != playerIndex) return;
         if (button.Tag is "filled") return;
-        if (!_availableMoves.TryGetValue((playerIndex, column, row), out int score)) return;
+        if (!_viewModel.AvailableMoves.TryGetValue((playerIndex, column, row), out int score)) return;
 
         button.Content = score.ToString();
     }
@@ -546,13 +534,13 @@ public partial class GameView : UserControl
 
     private async Task OnDieClick(int playerIndex, int dieIndex)
     {
-        var game = _lastGame;
-        if (game is null || playerIndex != game.CurrentPlayerIndex || !IsLocalTurn(game)) return;
+        var game = _viewModel.Game;
+        if (game is null || playerIndex != game.CurrentPlayerIndex || !_viewModel.IsLocalTurn(game)) return;
         if (game.RollNumber < 1 || game.RollNumber >= _rules.MaxRollsPerTurn) return;
 
         await ExecuteAsync(async () =>
         {
-            await _gameService.ToggleHoldAsync(_gameId, playerIndex, dieIndex);
+            await _viewModel.ToggleHoldAsync(playerIndex, dieIndex);
             GameSounds.Play(GameSound.Hold);
             await RefreshAsync();
         });
@@ -560,8 +548,7 @@ public partial class GameView : UserControl
 
     private async Task ExecuteAsync(Func<Task> action)
     {
-        if (_busy) return;
-        _busy = true;
+        if (!_viewModel.TryBeginBusy()) return;
         try
         {
             await action();
@@ -572,30 +559,9 @@ public partial class GameView : UserControl
         }
         finally
         {
-            _busy = false;
+            _viewModel.EndBusy();
         }
     }
-
-    private bool IsLocalTurn(GameDto game)
-    {
-        if (game.Mode == GameMode.VersusComputer)
-            return game.CurrentPlayerIndex == 0;
-        if (IsLan)
-            return game.CurrentPlayerIndex == _localPlayerIndex;
-        return true; // hotseat: current player acts locally
-    }
-
-    private bool IsWaitingForRemote(GameDto game)
-    {
-        if (game.Mode == GameMode.VersusComputer)
-            return game.CurrentPlayerIndex == 1;
-        if (IsLan)
-            return game.CurrentPlayerIndex != _localPlayerIndex;
-        return false;
-    }
-
-    private static bool IsBotTurn(GameDto game) =>
-        game.Mode == GameMode.VersusComputer && game.CurrentPlayerIndex == 1;
 
     private async Task RunBotTurnAsync()
     {
@@ -608,12 +574,12 @@ public partial class GameView : UserControl
 
             while (!_botCts.IsCancellationRequested)
             {
-                var game = await _gameService.GetGameAsync(_gameId);
-                if (game.IsGameOver || !IsBotTurn(game)) break;
+                var game = await _viewModel.GetGameAsync();
+                if (game.IsGameOver || !_viewModel.IsBotTurn(game)) break;
 
                 if (game.RollNumber == 0)
                 {
-                    var rolled = await _gameService.RollDiceAsync(_gameId, 1);
+                    var rolled = await _viewModel.RollDiceAsync(1);
                     await AnimateBotRollAsync(rolled.Dice);
                     await RefreshAsync(rolled);
                     await TryBotAnnounceAsync(rolled);
@@ -623,7 +589,7 @@ public partial class GameView : UserControl
 
                 if (game.RollNumber < _rules.MaxRollsPerTurn)
                 {
-                    var moves = await _gameService.GetAvailableMovesAsync(_gameId, 1);
+                    var moves = await _viewModel.GetAvailableMovesAsync(1);
                     bool finishNow = await Task.Run(
                         () => _botAdvisor.ShouldFinishTurn(game, moves),
                         _botCts.Token);
@@ -634,7 +600,7 @@ public partial class GameView : UserControl
                             _botCts.Token);
                         if (early is not null)
                         {
-                            await _gameService.WriteScoreAsync(_gameId, 1, early.Column, early.Row);
+                            await _viewModel.WriteScoreAsync(1, early.Column, early.Row);
                             GameSounds.Play(GameSound.Score);
                             await RefreshAsync();
                             PulseCell(1, early.Column, early.Row);
@@ -647,27 +613,27 @@ public partial class GameView : UserControl
                         () => _botAdvisor.ChooseDiceToHold(game, moves),
                         _botCts.Token);
                     foreach (int dieIndex in diceToToggle)
-                        await _gameService.ToggleHoldAsync(_gameId, 1, dieIndex);
+                        await _viewModel.ToggleHoldAsync(1, dieIndex);
 
-                    var rolled = await _gameService.RollDiceAsync(_gameId, 1);
+                    var rolled = await _viewModel.RollDiceAsync(1);
                     await AnimateBotRollAsync(rolled.Dice);
                     await RefreshAsync(rolled);
                     await Task.Delay(480, _botCts.Token);
                     continue;
                 }
 
-                var finalMoves = await _gameService.GetAvailableMovesAsync(_gameId, 1);
+                var finalMoves = await _viewModel.GetAvailableMovesAsync(1);
                 if (finalMoves.Count == 0 && game.Dice.Dice.Any(die => die.IsHeld))
                 {
                     // A legacy save can reach the final roll with held dice and
                     // only the Hand column open. Release holds to reopen it.
                     for (int i = 0; i < game.Dice.Dice.Count; i++)
                         if (game.Dice.Dice[i].IsHeld)
-                            await _gameService.ToggleHoldAsync(_gameId, 1, i);
+                            await _viewModel.ToggleHoldAsync(1, i);
 
-                    game = await _gameService.GetGameAsync(_gameId);
+                    game = await _viewModel.GetGameAsync();
                     await RefreshAsync(game);
-                    finalMoves = await _gameService.GetAvailableMovesAsync(_gameId, 1);
+                    finalMoves = await _viewModel.GetAvailableMovesAsync(1);
                 }
 
                 var best = await Task.Run(
@@ -687,7 +653,7 @@ public partial class GameView : UserControl
                     break;
                 }
 
-                await _gameService.WriteScoreAsync(_gameId, 1, best.Column, best.Row);
+                await _viewModel.WriteScoreAsync(1, best.Column, best.Row);
                 GameSounds.Play(GameSound.Score);
                 await RefreshAsync();
                 await Task.Delay(320, _botCts.Token);
@@ -711,14 +677,14 @@ public partial class GameView : UserControl
     {
         if (game.AnnouncedRow.HasValue || game.RollNumber == 0) return;
 
-        var moves = await _gameService.GetAvailableMovesAsync(_gameId, 1);
-        var candidates = await _gameService.GetAnnouncementCandidatesAsync(_gameId, 1);
+        var moves = await _viewModel.GetAvailableMovesAsync(1);
+        var candidates = await _viewModel.GetAnnouncementCandidatesAsync(1);
         var row = await Task.Run(
             () => _botAdvisor.ChooseAnnouncement(game, moves, candidates),
             _botCts.Token);
         if (!row.HasValue) return;
 
-        await _gameService.AnnounceAsync(_gameId, 1, row.Value);
+        await _viewModel.AnnounceAsync(1, row.Value);
         await RefreshAsync();
     }
 
@@ -729,19 +695,8 @@ public partial class GameView : UserControl
 
     private async Task RefreshAsync(GameDto? knownGame = null)
     {
-        var game = knownGame ?? await _gameService.GetGameAsync(_gameId);
-        _lastGame = game;
+        var game = await _viewModel.RefreshGameAsync(knownGame);
         _diceCache[game.CurrentPlayerIndex] = game.Dice;
-
-        _availableMoves.Clear();
-        if (!game.IsGameOver && game.RollNumber > 0 && IsLocalTurn(game))
-        {
-            var moves = await _gameService.GetAvailableMovesAsync(_gameId, game.CurrentPlayerIndex);
-            foreach (var move in moves)
-            {
-                _availableMoves[(game.CurrentPlayerIndex, move.Column, move.Row)] = move.PreviewScore;
-            }
-        }
 
         if (!_layoutBuilt)
         {
@@ -758,22 +713,19 @@ public partial class GameView : UserControl
             return;
         }
 
-        if (IsBotTurn(game)) _ = RunBotTurnAsync();
+        if (_viewModel.IsBotTurn(game)) _ = RunBotTurnAsync();
     }
-
-    private int _lanPollFailures;
-    private int _lanHostDisconnectTicks;
 
     private async Task PollLanAsync()
     {
-        if (!IsLan || _busy || _gameOverHandled) return;
+        if (!_viewModel.IsLan || _viewModel.IsBusy || _viewModel.GameOverHandled) return;
 
-        if (_lanSession?.HostServer is { } hostServer)
+        if (_viewModel.LanSession?.HostServer is { } hostServer)
         {
             if (!hostServer.IsGuestConnected)
             {
-                _lanHostDisconnectTicks++;
-                if (_lanHostDisconnectTicks >= 10)
+                _viewModel.HostDisconnectTicks++;
+                if (_viewModel.HostDisconnectTicks >= 10)
                 {
                     _lanPollTimer?.Stop();
                     MessageBox.Show(Window.GetWindow(this),
@@ -785,20 +737,20 @@ public partial class GameView : UserControl
                 }
                 return;
             }
-            _lanHostDisconnectTicks = 0;
+            _viewModel.HostDisconnectTicks = 0;
         }
 
-        if (_lastGame is not null && IsLocalTurn(_lastGame)) return; // no need to poll on our turn
+        if (_viewModel.Game is not null && _viewModel.IsLocalTurn(_viewModel.Game)) return; // no need to poll on our turn
         try
         {
             await RefreshAsync();
-            _lanPollFailures = 0;
+            _viewModel.LanPollFailures = 0;
         }
         catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or OperationCanceledException or InvalidOperationException)
         {
-            if (_gameOverHandled) return;
-            _lanPollFailures++;
-            if (_lanPollFailures < 2) return; // transient glitch tolerance
+            if (_viewModel.GameOverHandled) return;
+            _viewModel.LanPollFailures++;
+            if (_viewModel.LanPollFailures < 2) return; // transient glitch tolerance
             _lanPollTimer?.Stop();
             MessageBox.Show(Window.GetWindow(this),
                 Localization.Text("L.Game.LanDisconnected"),
@@ -809,7 +761,7 @@ public partial class GameView : UserControl
         catch (Exception ex)
         {
             // Unexpected error: show it but don't drop the session as "disconnected".
-            if (_gameOverHandled) return;
+            if (_viewModel.GameOverHandled) return;
             _lanPollTimer?.Stop();
             MessageBox.Show(Window.GetWindow(this),
                 ErrorText.From(ex),
@@ -821,8 +773,8 @@ public partial class GameView : UserControl
 
     private async Task HandleGameOverAsync(GameDto game)
     {
-        if (_gameOverHandled) return;
-        _gameOverHandled = true;
+        if (_viewModel.GameOverHandled) return;
+        _viewModel.GameOverHandled = true;
         _botCts.Cancel();
 
         bool lost = game.Players.Count > 1 && game.Result == GameResult.PlayerTwoWins;
@@ -849,7 +801,7 @@ public partial class GameView : UserControl
             _ => L("L.Game.SheetComplete")
         });
 
-        try { await _gameService.DeleteGameAsync(_gameId); } catch { /* best effort */ }
+        try { await _viewModel.DeleteGameAsync(); } catch { /* best effort */ }
 
         ShowPopup(L("L.Game.GameOver"), message.ToString(), (L("L.Game.Ok"), () =>
         {

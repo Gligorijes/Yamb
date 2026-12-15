@@ -119,11 +119,11 @@ jobs:
         run: |
           $tag = '${{ steps.version.outputs.tag }}'
           $version = '${{ steps.version.outputs.version }}'
-          $asset = 'artifacts\release\YambSetup.exe'
+          $assets = @('artifacts\release\YambSetup.exe', 'artifacts\release\Yamb.exe')
 
           if (gh release view $tag --json tagName 2>$null) {
-              gh release upload $tag $asset --clobber
-              if ($LASTEXITCODE -ne 0) { throw "Failed to upload $asset to $tag." }
+              gh release upload $tag @assets --clobber
+              if ($LASTEXITCODE -ne 0) { throw "Failed to upload release assets to $tag." }
           }
           else {
               $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.md'
@@ -137,6 +137,6 @@ jobs:
                   "Windows x64 installer for Yamb $version." | Set-Content -Path $notesFile -Encoding utf8
               }
 
-              gh release create $tag $asset --title "Yamb $version" --notes-file $notesFile --latest
+              gh release create $tag @assets --title "Yamb $version" --notes-file $notesFile --latest
               if ($LASTEXITCODE -ne 0) { throw "Failed to create release $tag." }
           }
