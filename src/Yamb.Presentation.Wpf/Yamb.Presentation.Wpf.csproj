@@ -7,10 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Yamb.Presentation.Wpf</RootNamespace>
-    <Version>1.2.3</Version>
-    <AssemblyVersion>1.2.3.0</AssemblyVersion>
-    <FileVersion>1.2.3.1</FileVersion>
-    <InformationalVersion>1.2.3</InformationalVersion>
+    <Version>1.2.4</Version>
+    <AssemblyVersion>1.2.4.0</AssemblyVersion>
+    <FileVersion>1.2.4.1</FileVersion>
+    <InformationalVersion>1.2.4</InformationalVersion>
     <Product>Yamb</Product>
     <Description>Yamb dice game</Description>
     <ApplicationIcon>Assets\yamb_icon.ico</ApplicationIcon>

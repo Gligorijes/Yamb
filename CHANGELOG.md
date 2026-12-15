@@ -1,6 +1,6 @@
 # Istorija verzija / Build history
 
-## [Unreleased]
+## [1.2.4] - 2026-12-15
 - Dodato je self-signed code signing podesavanje: `tools/new-selfsigned-cert.ps1` pravi sertifikat i javni `.cer`, `build-release.ps1` potpisuje preko `signtool`-a ili PowerShell fallback-a (`Set-AuthenticodeSignature`) kada `signtool` nije instaliran; GitHub release workflow sada potpisuje installer preko self-signed PFX secrets.
 - Repozitorijum je preimenovan u `Gligorijes/Yamb`; azurirani su linkovi, README, winget skripta i URL za proveru azuriranja.
 - LAN saobracaj je sada sifrovan TLS-om (efemerni self-signed sertifikat hosta), protokol je verzije 2; gost se automatski ponovo povezuje pomocu reconnect tokena, a host prihvata rejoin bez novog PIN-a/potvrde.
