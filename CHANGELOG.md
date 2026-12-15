@@ -1,7 +1,7 @@
 # Istorija verzija / Build history
 
 ## [Unreleased]
-- Nastavljen je MVVM refaktor: `NewGameViewModel` sada drži korake, izbor režima, imena igrača, varijantu, LAN ulogu/adresu/PIN i validaciju; `SettingsViewModel` drži sva podešavanja, safe mode i custom paletu sa kontrast upozorenjem. Pogledi su svedeni na UI sync/render, uz nove jedinične testove.
+- Nastavljen je MVVM refaktor: `NewGameViewModel` sada drži korake, izbor režima, imena igrača, varijantu, LAN ulogu/adresu/PIN i validaciju; `SettingsViewModel` drži sva podešavanja, safe mode i custom paletu sa kontrast upozorenjem; `HelpViewModel` drži pretragu, navigaciju stranicama i ceo update flow (provera, preuzimanje, progres i greške). Pogledi su svedeni na UI sync/render, uz nove jedinične testove.
 - Dodat je izvoz i uvoz sačuvanih partija u JSON backup fajl (`SavedGamesBackup`, verzija formata 1) sa dugmadima Export/Import na ekranu sačuvanih partija; uvoz validira format i oštećene partije.
 - Dodato je dugme „Uključi safe mode“ u podešavanjima koje jednim klikom isključuje animacije i zvuk.
 - Popravljen auto-update: `UpdateInstaller` sada zatvara preuzeti fajl pre `File.Move`-a, pa preuzimanje i provera SHA-256 digest-a rade na Windowsu bez `IOException` greske.
