@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using Yamb.Application.Models;
+using Yamb.Presentation.Wpf.ViewModels;
 
 namespace Yamb.Presentation.Wpf.Views;
 
@@ -15,6 +16,7 @@ public partial class SettingsView : UserControl
     private const string KofiUrl = "https://ko-fi.com/gligorijes";
 
     private readonly Action _onBack;
+    private readonly SettingsViewModel _viewModel = new();
     private readonly Effect _dieShadow;
     private readonly Thickness _dieMargin = new(4);
     private readonly Dictionary<AppTheme, RadioButton> _themeRadios = new();
@@ -450,10 +452,8 @@ public partial class SettingsView : UserControl
 
     private void SetCustomColor(string key, string hex)
     {
-        if (!CustomThemePalette.TryParse(hex, out _)) return;
-
-        var canonical = "#" + hex.Trim().TrimStart('#').ToUpperInvariant();
-        WpfSettings.CustomTheme.Set(key, canonical);
+        var canonical = _viewModel.SetCustomColor(key, hex);
+        if (canonical is null) return;
 
         _updatingCustom = true;
         if (_customHexBoxes.TryGetValue(key, out var box)) box.Text = canonical;
@@ -466,9 +466,9 @@ public partial class SettingsView : UserControl
 
     private void ApplyCustomTheme(bool selectCustom)
     {
-        if (selectCustom && WpfSettings.Theme != AppTheme.Custom)
+        if (selectCustom && _viewModel.Theme != AppTheme.Custom)
         {
-            WpfSettings.Theme = AppTheme.Custom;
+            _viewModel.SetTheme(AppTheme.Custom);
             SaveSettings();
             if (_themeRadios.TryGetValue(AppTheme.Custom, out var radio))
             {
@@ -482,8 +482,8 @@ public partial class SettingsView : UserControl
         UpdateCustomCardPreview();
         UpdateCustomContrastWarning();
 
-        if (WpfSettings.Theme == AppTheme.Custom) ThemeManager.Apply(AppTheme.Custom);
-        CustomThemePanel.Visibility = WpfSettings.Theme == AppTheme.Custom
+        if (_viewModel.Theme == AppTheme.Custom) ThemeManager.Apply(AppTheme.Custom);
+        CustomThemePanel.Visibility = _viewModel.Theme == AppTheme.Custom
             ? Visibility.Visible
             : Visibility.Collapsed;
         RenderPreview();
@@ -491,7 +491,7 @@ public partial class SettingsView : UserControl
 
     private void OnCustomResetClick(object sender, RoutedEventArgs e)
     {
-        WpfSettings.CustomTheme = CustomThemePalette.CreateDefault();
+        _viewModel.ResetCustomTheme();
         foreach (var key in ColorKeys)
         {
             var value = WpfSettings.CustomTheme.Get(key);
@@ -508,16 +508,17 @@ public partial class SettingsView : UserControl
     private void UpdateCustomContrastWarning()
     {
         if (_customContrastWarning is null) return;
-        _customContrastWarning.Visibility = WpfSettings.CustomTheme.HasLowContrast
+        _customContrastWarning.Visibility = _viewModel.HasLowContrast
             ? Visibility.Visible
             : Visibility.Collapsed;
     }
 
     private void SetControlsFromSettings()
     {
+        _viewModel.Reload();
         foreach (var pair in _themeRadios)
         {
-            pair.Value.IsChecked = WpfSettings.Theme == pair.Key;
+            pair.Value.IsChecked = _viewModel.Theme == pair.Key;
         }
 
         ThemeManager.RefreshCustomTheme();
@@ -530,32 +531,32 @@ public partial class SettingsView : UserControl
             _updatingCustom = false;
             UpdateSwatch(key, value);
         }
-        CustomThemePanel.Visibility = WpfSettings.Theme == AppTheme.Custom
+        CustomThemePanel.Visibility = _viewModel.Theme == AppTheme.Custom
             ? Visibility.Visible
             : Visibility.Collapsed;
 
-        PipsRadio.IsChecked = WpfSettings.FaceStyle == DiceFaceStyle.Pips;
-        NumbersRadio.IsChecked = WpfSettings.FaceStyle == DiceFaceStyle.Numbers;
-        RomanRadio.IsChecked = WpfSettings.FaceStyle == DiceFaceStyle.Roman;
-        LanguageSerbianRadio.IsChecked = WpfSettings.Language == AppLanguage.Serbian;
-        LanguageEnglishRadio.IsChecked = WpfSettings.Language == AppLanguage.English;
-        AutoCalculateCheck.IsChecked = WpfSettings.AutoCalculate;
-        BotNormalRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Normal;
-        BotHardRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Hard;
-        BotExpertRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Expert;
-        BotMasterRadio.IsChecked = WpfSettings.BotDifficulty == BotDifficulty.Master;
-        ReduceMotionCheck.IsChecked = WpfSettings.ReduceMotion;
-        SoundCheck.IsChecked = WpfSettings.SoundEnabled;
-        DiceFiveRadio.IsChecked = WpfSettings.DiceCount == 5;
-        DiceSixRadio.IsChecked = WpfSettings.DiceCount == 6;
-        SizeSlider.Value = WpfSettings.DieSize;
-        SizeText.Text = $"{(int)WpfSettings.DieSize} px";
+        PipsRadio.IsChecked = _viewModel.FaceStyle == DiceFaceStyle.Pips;
+        NumbersRadio.IsChecked = _viewModel.FaceStyle == DiceFaceStyle.Numbers;
+        RomanRadio.IsChecked = _viewModel.FaceStyle == DiceFaceStyle.Roman;
+        LanguageSerbianRadio.IsChecked = _viewModel.Language == AppLanguage.Serbian;
+        LanguageEnglishRadio.IsChecked = _viewModel.Language == AppLanguage.English;
+        AutoCalculateCheck.IsChecked = _viewModel.AutoCalculate;
+        BotNormalRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Normal;
+        BotHardRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Hard;
+        BotExpertRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Expert;
+        BotMasterRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Master;
+        ReduceMotionCheck.IsChecked = _viewModel.ReduceMotion;
+        SoundCheck.IsChecked = _viewModel.SoundEnabled;
+        DiceFiveRadio.IsChecked = _viewModel.DiceCount == 5;
+        DiceSixRadio.IsChecked = _viewModel.DiceCount == 6;
+        SizeSlider.Value = _viewModel.DieSize;
+        SizeText.Text = $"{(int)_viewModel.DieSize} px";
 
     }
 
     private void SaveSettings()
     {
-        if (WpfSettings.Save()) return;
+        if (_viewModel.Save()) return;
 
         MessageBox.Show(
             Window.GetWindow(this),
@@ -568,9 +569,9 @@ public partial class SettingsView : UserControl
     private void OnThemeChanged(object sender, RoutedEventArgs e)
     {
         if (!_loaded || sender is not RadioButton radio || radio.Tag is not AppTheme theme) return;
-        if (WpfSettings.Theme == theme && ThemeManager.Current == theme) return;
+        if (_viewModel.Theme == theme && ThemeManager.Current == theme) return;
 
-        WpfSettings.Theme = theme;
+        _viewModel.SetTheme(theme);
         SaveSettings();
         if (theme == AppTheme.Custom) ThemeManager.RefreshCustomTheme();
         ThemeManager.Apply(theme);
@@ -583,11 +584,11 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        WpfSettings.FaceStyle = NumbersRadio.IsChecked == true
+        _viewModel.SetFaceStyle(NumbersRadio.IsChecked == true
             ? DiceFaceStyle.Numbers
             : RomanRadio.IsChecked == true
                 ? DiceFaceStyle.Roman
-                : DiceFaceStyle.Pips;
+                : DiceFaceStyle.Pips);
         SaveSettings();
         RenderPreview();
     }
@@ -597,9 +598,9 @@ public partial class SettingsView : UserControl
         if (!_loaded) return;
 
         var language = LanguageEnglishRadio.IsChecked == true ? AppLanguage.English : AppLanguage.Serbian;
-        if (WpfSettings.Language == language) return;
+        if (_viewModel.Language == language) return;
 
-        WpfSettings.Language = language;
+        _viewModel.SetLanguage(language);
         SaveSettings();
         Localization.Apply(language);
     }
@@ -608,7 +609,7 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        WpfSettings.AutoCalculate = AutoCalculateCheck.IsChecked == true;
+        _viewModel.SetAutoCalculate(AutoCalculateCheck.IsChecked == true);
         SaveSettings();
     }
 
@@ -616,13 +617,13 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        WpfSettings.BotDifficulty = BotMasterRadio.IsChecked == true
+        _viewModel.SetBotDifficulty(BotMasterRadio.IsChecked == true
             ? BotDifficulty.Master
             : BotExpertRadio.IsChecked == true
                 ? BotDifficulty.Expert
                 : BotNormalRadio.IsChecked == true
                     ? BotDifficulty.Normal
-                    : BotDifficulty.Hard;
+                    : BotDifficulty.Hard);
         SaveSettings();
     }
 
@@ -630,14 +631,13 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        WpfSettings.ReduceMotion = ReduceMotionCheck.IsChecked == true;
+        _viewModel.SetReduceMotion(ReduceMotionCheck.IsChecked == true);
         SaveSettings();
     }
 
     private void OnSafeModeClick(object sender, RoutedEventArgs e)
     {
-        WpfSettings.ReduceMotion = true;
-        WpfSettings.SoundEnabled = false;
+        _viewModel.EnableSafeMode();
         SaveSettings();
 
         _loaded = false;
@@ -650,9 +650,9 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        WpfSettings.SoundEnabled = SoundCheck.IsChecked == true;
+        _viewModel.SetSoundEnabled(SoundCheck.IsChecked == true);
         SaveSettings();
-        if (!WpfSettings.SoundEnabled) return;
+        if (!_viewModel.SoundEnabled) return;
 
         GameSounds.Preload();
         GameSounds.Play(GameSound.Score);
@@ -662,7 +662,7 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        WpfSettings.DiceCount = DiceFiveRadio.IsChecked == true ? 5 : 6;
+        _viewModel.SetDiceCount(DiceFiveRadio.IsChecked == true ? 5 : 6);
         SaveSettings();
         RenderPreview();
     }
@@ -671,8 +671,8 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        WpfSettings.DieSize = Math.Round(e.NewValue);
-        if (SizeText is not null) SizeText.Text = $"{(int)WpfSettings.DieSize} px";
+        _viewModel.SetDieSize(e.NewValue);
+        if (SizeText is not null) SizeText.Text = $"{(int)_viewModel.DieSize} px";
         SaveSettings();
         RenderPreview();
     }
@@ -683,7 +683,7 @@ public partial class SettingsView : UserControl
         if (PreviewPanel is null) return;
 
         PreviewPanel.Children.Clear();
-        double size = Math.Min(WpfSettings.DieSize, 48);
+        double size = Math.Min(_viewModel.DieSize, 48);
 
         var brushes = new[]
         {
@@ -695,7 +695,7 @@ public partial class SettingsView : UserControl
             (Brush)FindResource("DieWhiteBrush")
         };
 
-        for (int value = 1; value <= WpfSettings.DiceCount; value++)
+        for (int value = 1; value <= _viewModel.DiceCount; value++)
         {
             var face = new Border
             {
@@ -705,7 +705,7 @@ public partial class SettingsView : UserControl
                 CornerRadius = new CornerRadius(size * 0.18),
                 Background = brushes[(value - 1) % brushes.Length],
                 Effect = _dieShadow,
-                Child = DiceVisuals.BuildFace(value, size, WpfSettings.FaceStyle)
+                Child = DiceVisuals.BuildFace(value, size, _viewModel.FaceStyle)
             };
             PreviewPanel.Children.Add(face);
         }
@@ -724,10 +724,11 @@ public partial class SettingsView : UserControl
 
         _loaded = false;
         WpfSettings.Reset();
-        var saved = WpfSettings.Save();
+        _viewModel.Reload();
+        var saved = _viewModel.Save();
         ThemeManager.RefreshCustomTheme();
-        ThemeManager.Apply(WpfSettings.Theme);
-        Localization.Apply(WpfSettings.Language);
+        ThemeManager.Apply(_viewModel.Theme);
+        Localization.Apply(_viewModel.Language);
         SetControlsFromSettings();
         _loaded = true;
         RenderPreview();

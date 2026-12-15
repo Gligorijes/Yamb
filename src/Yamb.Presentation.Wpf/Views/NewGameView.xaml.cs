@@ -6,16 +6,17 @@ using Yamb.Application.DTOs;
 using Yamb.Application.Interfaces;
 using Yamb.Domain.Enums;
 using Yamb.Presentation.Wpf.Lan;
+using Yamb.Presentation.Wpf.ViewModels;
 
 namespace Yamb.Presentation.Wpf.Views;
 
 public partial class NewGameView : UserControl
 {
     private readonly IGameService _gameService;
+    private readonly NewGameViewModel _viewModel = new();
     private readonly Action<StartGameCommand> _onStart;
     private readonly Action<IGameService, Guid, int, LanSession> _onLanReady;
     private readonly Action _onBack;
-    private int _step = 1;
     private CancellationTokenSource? _lanCts;
     private LanSession? _pendingSession;
 
@@ -30,66 +31,68 @@ public partial class NewGameView : UserControl
         _onStart = onStart;
         _onLanReady = onLanReady;
         _onBack = onBack;
-        Player1Box.Text = Localization.Text("L.New.DefaultPlayer1");
-        Player2Box.Text = Localization.Text("L.New.DefaultPlayer2");
+        _viewModel.InitializeDefaultNames();
+        Player1Box.Text = _viewModel.Player1Name;
+        Player2Box.Text = _viewModel.Player2Name;
+        ApplyModeUi();
         UpdateStep();
         Unloaded += (_, _) => CancelLan();
     }
 
     private void OnModeChanged(object sender, RoutedEventArgs e)
     {
-        if (Player2Group is null) return;
-        bool botMode = BotRadio.IsChecked == true;
-        bool lanMode = LanRadio.IsChecked == true;
-        bool twoPlayers = TwoRadio.IsChecked == true || botMode || lanMode;
+        if (Player2Group is null || BotRadio is null || LanRadio is null || TwoRadio is null) return;
 
-        Player2Label.Text = Localization.Text(botMode ? "L.New.BotName" : "L.New.Player2");
-        Player2Group.Visibility = (TwoRadio.IsChecked == true || botMode) ? Visibility.Visible : Visibility.Collapsed;
-        LanGroup.Visibility = lanMode ? Visibility.Visible : Visibility.Collapsed;
-
-        if (twoPlayers && !lanMode)
-        {
-            string defaultName = Localization.Text(botMode ? "L.New.DefaultBot" : "L.New.DefaultPlayer2");
-            string otherDefault = Localization.Text(botMode ? "L.New.DefaultPlayer2" : "L.New.DefaultBot");
-            if (Player2Box.Text.Trim().Length == 0 || Player2Box.Text.Trim() == otherDefault)
-                Player2Box.Text = defaultName;
-        }
-        Player2Box.IsEnabled = TwoRadio.IsChecked == true || botMode;
-
-        if (lanMode)
-        {
-            Player1Box.Text = Normalize(Player1Box.Text, Localization.Text("L.New.DefaultPlayer1"));
-            UpdateLanUi();
-        }
-
+        _viewModel.Player1Name = Player1Box.Text;
+        _viewModel.Player2Name = Player2Box.Text;
+        _viewModel.Mode = BotRadio.IsChecked == true
+            ? NewGameMode.VersusComputer
+            : LanRadio.IsChecked == true
+                ? NewGameMode.Lan
+                : TwoRadio.IsChecked == true
+                    ? NewGameMode.TwoPlayer
+                    : NewGameMode.SinglePlayer;
+        _viewModel.ApplyModeDefaults();
+        ApplyModeUi();
         if (sender is RadioButton radio && radio.IsChecked == true)
             UiAnimations.PopIn(radio, 0.18);
     }
 
-    private string? _lastLanAddress;
+    private void ApplyModeUi()
+    {
+        Player2Label.SetResourceReference(TextBlock.TextProperty, _viewModel.Player2LabelKey);
+        Player2Group.Visibility = _viewModel.ShowsPlayer2 ? Visibility.Visible : Visibility.Collapsed;
+        LanGroup.Visibility = _viewModel.IsLanMode ? Visibility.Visible : Visibility.Collapsed;
+        if (_viewModel.ShowsPlayer2)
+            Player2Box.Text = _viewModel.Player2Name;
+        Player2Box.IsEnabled = _viewModel.Player2Enabled;
+        if (_viewModel.IsLanMode)
+            Player1Box.Text = _viewModel.Player1Name;
+        UpdateLanUi();
+    }
 
     private void OnLanRoleChanged(object sender, RoutedEventArgs e)
     {
         if (LanAddressBox is null) return;
+        _viewModel.LanHost = LanJoinRadio?.IsChecked != true;
         UpdateLanUi();
     }
 
     private void UpdateLanUi()
     {
-        bool join = LanJoinRadio.IsChecked == true;
-        LanAddressLabel.Visibility = join ? Visibility.Visible : Visibility.Collapsed;
-        LanAddressBox.Visibility = join ? Visibility.Visible : Visibility.Collapsed;
-        CopyLanAddressButton.Visibility = (!join && !string.IsNullOrWhiteSpace(_lastLanAddress)) ? Visibility.Visible : Visibility.Collapsed;
-        StartButton.Content = Localization.Text(join ? "L.New.LanJoinStart" : "L.New.LanHostStart");
+        LanAddressLabel.Visibility = _viewModel.LanAddressVisible ? Visibility.Visible : Visibility.Collapsed;
+        LanAddressBox.Visibility = _viewModel.LanAddressVisible ? Visibility.Visible : Visibility.Collapsed;
+        CopyLanAddressButton.Visibility = _viewModel.ShowCopyAddress ? Visibility.Visible : Visibility.Collapsed;
+        StartButton.SetResourceReference(ContentControl.ContentProperty, _viewModel.StartButtonResourceKey);
     }
 
     private void OnCopyLanAddressClick(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_lastLanAddress)) return;
+        if (string.IsNullOrWhiteSpace(_viewModel.LastLanAddress)) return;
         try
         {
-            Clipboard.SetText(_lastLanAddress);
-            ShowLanStatus(Localization.Format("L.New.LanCopied", _lastLanAddress));
+            Clipboard.SetText(_viewModel.LastLanAddress);
+            ShowLanStatus(Localization.Format("L.New.LanCopied", _viewModel.LastLanAddress));
         }
         catch
         {
@@ -99,30 +102,29 @@ public partial class NewGameView : UserControl
 
     private void OnNextClick(object sender, RoutedEventArgs e)
     {
-        if (_step >= 3) return;
-        _step++;
-        UpdateStep();
+        if (_viewModel.TryGoNext())
+            UpdateStep();
     }
 
     private void OnBackStepClick(object sender, RoutedEventArgs e)
     {
-        if (_step <= 1)
+        if (!_viewModel.TryGoBack())
         {
             _onBack();
             return;
         }
 
-        _step--;
         UpdateStep();
     }
 
     private void UpdateStep()
     {
-        StepOnePanel.Visibility = _step == 1 ? Visibility.Visible : Visibility.Collapsed;
-        StepTwoPanel.Visibility = _step == 2 ? Visibility.Visible : Visibility.Collapsed;
-        StepThreePanel.Visibility = _step == 3 ? Visibility.Visible : Visibility.Collapsed;
+        int step = _viewModel.Step;
+        StepOnePanel.Visibility = step == 1 ? Visibility.Visible : Visibility.Collapsed;
+        StepTwoPanel.Visibility = step == 2 ? Visibility.Visible : Visibility.Collapsed;
+        StepThreePanel.Visibility = step == 3 ? Visibility.Visible : Visibility.Collapsed;
 
-        var activePanel = _step switch
+        var activePanel = step switch
         {
             1 => StepOnePanel,
             2 => StepTwoPanel,
@@ -130,44 +132,40 @@ public partial class NewGameView : UserControl
         };
         UiAnimations.SlideIn(activePanel);
 
-        StepText.Text = Localization.Format("L.New.StepCount", _step);
-        BackButton.Content = Localization.Text(_step == 1 ? "L.New.Back" : "L.New.Previous");
-        NextButton.Visibility = _step < 3 ? Visibility.Visible : Visibility.Collapsed;
-        StartButton.Visibility = _step == 3 ? Visibility.Visible : Visibility.Collapsed;
+        StepText.Text = Localization.Format("L.New.StepCount", step);
+        BackButton.SetResourceReference(
+            ContentControl.ContentProperty,
+            _viewModel.IsFirstStep ? "L.New.Back" : "L.New.Previous");
+        NextButton.Visibility = !_viewModel.IsLastStep ? Visibility.Visible : Visibility.Collapsed;
+        StartButton.Visibility = _viewModel.IsLastStep ? Visibility.Visible : Visibility.Collapsed;
 
-        if (_step == 3)
-        {
-            OnModeChanged(this, new RoutedEventArgs());
-        }
+        if (_viewModel.IsLastStep)
+            ApplyModeUi();
+    }
+
+    private void SyncDraftFromControls()
+    {
+        _viewModel.SyncDraft(
+            Player1Box.Text,
+            Player2Box.Text,
+            LanAddressBox.Text ?? string.Empty,
+            LanPinBox.Text,
+            GetSelectedVariant(),
+            LanHostRadio.IsChecked != false);
     }
 
     private async void OnStartClick(object sender, RoutedEventArgs e)
     {
-        if (LanRadio.IsChecked == true)
+        SyncDraftFromControls();
+        if (_viewModel.IsLanMode)
         {
             await StartLanAsync();
             return;
         }
 
-        bool botMode = BotRadio.IsChecked == true;
-        var mode = botMode
-            ? GameMode.VersusComputer
-            : TwoRadio.IsChecked == true
-                ? GameMode.TwoPlayer
-                : GameMode.SinglePlayer;
-
-        var names = new List<string>
-        {
-            Normalize(Player1Box.Text, Localization.Text("L.New.DefaultPlayer1"))
-        };
-        if (mode is GameMode.TwoPlayer or GameMode.VersusComputer)
-        {
-            names.Add(Normalize(
-                Player2Box.Text,
-                Localization.Text(botMode ? "L.New.DefaultBot" : "L.New.DefaultPlayer2")));
-        }
-
-        _onStart(new StartGameCommand(mode, names, GetSelectedVariant(), WpfSettings.DiceCount));
+        var command = _viewModel.BuildStartCommand();
+        if (command is not null)
+            _onStart(command);
     }
 
     private async Task StartLanAsync()
@@ -178,9 +176,9 @@ public partial class NewGameView : UserControl
         SetLanBusy(true);
         try
         {
-            string myName = Normalize(Player1Box.Text, Localization.Text("L.New.DefaultPlayer1"));
-            string? pin = string.IsNullOrWhiteSpace(LanPinBox.Text) ? null : LanPinBox.Text.Trim();
-            bool host = LanHostRadio.IsChecked == true;
+            string myName = _viewModel.NormalizedLanName;
+            string? pin = _viewModel.NormalizedPin;
+            bool host = _viewModel.LanHost;
 
             if (host)
             {
@@ -198,18 +196,13 @@ public partial class NewGameView : UserControl
                 });
                 server.Start();
                 string address = GetLocalIpv4() + ":" + server.Port;
-                _lastLanAddress = address;
-                CopyLanAddressButton.Visibility = Visibility.Visible;
-                ShowLanStatus(Localization.Format("L.New.LanWaiting", address, ""));
+                _viewModel.SetLastLanAddress(address);
+                UpdateLanUi();
+                ShowLanStatus(Localization.Format("L.New.LanWaiting", address));
 
                 string guestName = await server.GuestHello.WaitAsync(ct);
 
-                var command = new StartGameCommand(
-                    GameMode.Lan,
-                    new[] { myName, Normalize(guestName, Localization.Text("L.New.DefaultPlayer2")) },
-                    GetSelectedVariant(),
-                    WpfSettings.DiceCount);
-
+                var command = _viewModel.BuildLanStartCommand(guestName);
                 var game = await _gameService.StartGameAsync(command);
                 server.SetGame(game.Id);
                 _pendingSession = new LanSession(_gameService, game.Id, 0, server, null);
@@ -220,13 +213,13 @@ public partial class NewGameView : UserControl
             }
             else
             {
-                string address = (LanAddressBox.Text ?? "").Trim();
-                if (!TryParseHostPort(address, out string hostIp, out int port))
+                if (!_viewModel.TryParseLanAddress(out string hostIp, out int port))
                 {
                     MessageBox.Show(Window.GetWindow(this),
                         Localization.Text("L.New.LanBadAddress"),
                         Localization.Text("L.New.LanErrorTitle"),
-                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
                     return;
                 }
 
@@ -247,26 +240,16 @@ public partial class NewGameView : UserControl
         catch (Exception ex)
         {
             await DisposePendingSessionAsync();
-            MessageBox.Show(Window.GetWindow(this), LocalizeLanError(ex.Message),
+            MessageBox.Show(Window.GetWindow(this), NewGameViewModel.LocalizeLanError(ex.Message),
                 Localization.Text("L.New.LanErrorTitle"),
-                MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         }
         finally
         {
             HideLanStatus();
             SetLanBusy(false);
         }
-    }
-
-    private static string LocalizeLanError(string message)
-    {
-        return message switch
-        {
-            "Invalid PIN." => Localization.Text("L.New.LanBadPin"),
-            "Host rejected the connection." => Localization.Text("L.New.LanRejected"),
-            "Incompatible client." => Localization.Text("L.New.LanErrorTitle") + ": " + message,
-            _ => message
-        };
     }
 
     private async Task DisposePendingSessionAsync()
@@ -288,6 +271,7 @@ public partial class NewGameView : UserControl
 
     private void SetLanBusy(bool busy)
     {
+        _viewModel.SetLanBusy(busy);
         StartButton.IsEnabled = !busy;
         BackButton.IsEnabled = !busy;
         NextButton.IsEnabled = !busy;
@@ -298,26 +282,21 @@ public partial class NewGameView : UserControl
 
     private void ShowLanStatus(string text)
     {
-        LanStatusText.Text = text;
-        LanStatusText.Visibility = Visibility.Visible;
+        _viewModel.SetLanStatus(text);
+        UpdateLanStatusUi();
     }
 
     private void HideLanStatus()
     {
-        if (LanStatusText is null) return;
-        LanStatusText.Visibility = Visibility.Collapsed;
+        _viewModel.SetLanStatus(null);
+        UpdateLanStatusUi();
     }
 
-    private static bool TryParseHostPort(string value, out string host, out int port)
+    private void UpdateLanStatusUi()
     {
-        host = "";
-        port = 0;
-        if (string.IsNullOrWhiteSpace(value)) return false;
-        string v = value.Trim();
-        int idx = v.LastIndexOf(':');
-        if (idx <= 0 || idx >= v.Length - 1) return false;
-        host = v[..idx].Trim();
-        return int.TryParse(v[(idx + 1)..], out port) && port > 0 && port <= 65535 && host.Length > 0;
+        if (LanStatusText is null) return;
+        LanStatusText.Text = _viewModel.LanStatus ?? string.Empty;
+        LanStatusText.Visibility = _viewModel.ShowLanStatus ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static string GetLocalIpv4()
@@ -356,11 +335,5 @@ public partial class NewGameView : UserControl
         if (ColumnNineRadio.IsChecked == true) return SheetVariant.Nine;
         if (ColumnTenRadio.IsChecked == true) return SheetVariant.Ten;
         return SheetVariant.Seven;
-    }
-
-    private static string Normalize(string value, string fallback)
-    {
-        var trimmed = value.Trim();
-        return trimmed.Length == 0 ? fallback : trimmed;
     }
 }
