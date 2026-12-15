@@ -21,6 +21,36 @@ public class UpdateCheckerTests
     }
 }
 
+public class LanCertificateAuthTests
+{
+    [Fact]
+    public void ComputeTag_IsDeterministicAndPinDependent()
+    {
+        byte[] cert = { 1, 2, 3, 4, 5 };
+        string first = Yamb.Presentation.Wpf.Lan.LanCertificateAuth.ComputeTag(cert, "1234");
+        string second = Yamb.Presentation.Wpf.Lan.LanCertificateAuth.ComputeTag(cert, "1234");
+        string other = Yamb.Presentation.Wpf.Lan.LanCertificateAuth.ComputeTag(cert, "9999");
+
+        first.Should().HaveLength(64);
+        first.Should().Be(second);
+        first.Should().NotBe(other);
+    }
+
+    [Fact]
+    public void Verify_ChecksCertificateAndPin()
+    {
+        byte[] cert = { 1, 2, 3, 4, 5 };
+        byte[] otherCert = { 1, 2, 3, 4, 6 };
+        string tag = Yamb.Presentation.Wpf.Lan.LanCertificateAuth.ComputeTag(cert, "1234");
+
+        Yamb.Presentation.Wpf.Lan.LanCertificateAuth.Verify(cert, "1234", tag).Should().BeTrue();
+        Yamb.Presentation.Wpf.Lan.LanCertificateAuth.Verify(otherCert, "1234", tag).Should().BeFalse();
+        Yamb.Presentation.Wpf.Lan.LanCertificateAuth.Verify(cert, "9999", tag).Should().BeFalse();
+        Yamb.Presentation.Wpf.Lan.LanCertificateAuth.Verify(cert, "1234", "tampered").Should().BeFalse();
+        Yamb.Presentation.Wpf.Lan.LanCertificateAuth.Verify(cert, "", null).Should().BeTrue();
+    }
+}
+
 public class UpdateInstallerTests
 {
     [Theory]

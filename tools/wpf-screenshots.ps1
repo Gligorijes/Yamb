@@ -1,3 +1,7 @@
+param(
+    [string]$OutputDir = ''
+)
+
 $ErrorActionPreference = 'Stop'
 
 Add-Type -AssemblyName UIAutomationClient
@@ -50,7 +54,12 @@ public static class Native {
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $repoRoot 'src\Yamb.Presentation.Wpf\bin\Release\net10.0-windows\Yamb.Presentation.Wpf.exe'
 $dataDir = Join-Path $env:TEMP ("yamb-screenshot-data-" + [Guid]::NewGuid().ToString('N'))
-$shotDir = Join-Path $repoRoot 'docs\screenshots'
+$shotDir = if ([string]::IsNullOrWhiteSpace($OutputDir)) {
+    Join-Path $repoRoot 'docs\screenshots'
+}
+else {
+    [System.IO.Path]::GetFullPath($OutputDir)
+}
 $graphicsKey = 'HKCU:\Software\Microsoft\Avalon.Graphics'
 $hwAccelName = 'DISABLEHWACCELERATION'
 $hwAccelProperty = Get-ItemProperty -Path $graphicsKey -Name $hwAccelName -ErrorAction SilentlyContinue

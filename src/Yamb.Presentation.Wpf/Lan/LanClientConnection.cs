@@ -65,6 +65,8 @@ public sealed class LanClientConnection : IAsyncDisposable
                 ?? throw new InvalidOperationException("Host did not respond.");
             if (!welcome.Ok)
                 throw new InvalidOperationException(welcome.Error ?? "Host rejected the connection.");
+            if (!LanCertificateAuth.Verify(stream.RemoteCertificate?.GetRawCertData(), pin, welcome.CertificateAuthTag))
+                throw new InvalidOperationException("Host authentication failed. Check the PIN.");
 
             var connection = new LanClientConnection(client, stream, host, port, playerName, pin)
             {
@@ -193,6 +195,8 @@ public sealed class LanClientConnection : IAsyncDisposable
                 var welcome = await LanJson.ReadAsync<LanWelcome>(stream, welcomeCts.Token);
                 if (welcome is null || !welcome.Ok)
                     throw new InvalidOperationException(welcome?.Error ?? "Reconnect rejected.");
+                if (!LanCertificateAuth.Verify(stream.RemoteCertificate?.GetRawCertData(), _pin, welcome.CertificateAuthTag))
+                    throw new InvalidOperationException("Host authentication failed. Check the PIN.");
 
                 var oldClient = _client;
                 var oldStream = _stream;

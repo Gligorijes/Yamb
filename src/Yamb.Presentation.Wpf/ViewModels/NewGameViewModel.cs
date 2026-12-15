@@ -257,6 +257,7 @@ public sealed class NewGameViewModel : ObservableObject
         return message switch
         {
             "Invalid PIN." => Localization.Text("L.New.LanBadPin"),
+            "Host authentication failed. Check the PIN." => Localization.Text("L.New.LanBadPin"),
             "Host rejected the connection." => Localization.Text("L.New.LanRejected"),
             "Incompatible client." => Localization.Text("L.New.LanErrorTitle") + ": " + message,
             _ => message

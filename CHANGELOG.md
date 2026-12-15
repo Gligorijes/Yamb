@@ -1,6 +1,8 @@
 # Istorija verzija / Build history
 
 ## [Unreleased]
+- LAN PIN sada kriptografski vezuje TLS sertifikat hosta (HMAC-SHA256 preko SHA-256 sertifikata u Welcome poruci), pa klijent koji zna PIN odbija MITM zamenu sertifikata; protokol je verzije 3.
+- Dodat je automatski visual regression: `tools/wpf-visual-regression.ps1` poredi sveže screenshotove sa baseline-om uz toleranciju i pokrece se u CI-ju; baseline screenshotovi su regenerisani.
 - `GameView` je sada na `GameViewModel`-u: stanje partije, busy guard, dostupni potezi, LAN poll brojači, klasifikacija poteza (local/remote/bot) i svi pozivi `IGameService`-a su u ViewModelu; View zadržava render, animacije, bot pacing i popup-e.
 - LAN host sada piše strukturirani JSONL log (`logs/lan.jsonl`) sa `RequestId` korelacijom, metodom, ishodom i trajanjem svakog zahteva.
 - Dodati su performance regresioni testovi za cold start + prvi potez i odluku Normal bota.

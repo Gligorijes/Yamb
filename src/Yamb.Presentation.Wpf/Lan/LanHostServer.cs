@@ -191,7 +191,10 @@ public sealed class LanHostServer : IAsyncDisposable
                         PlayerIndex = 1,
                         HostName = _hostName,
                         GuestName = guestName,
-                        ReconnectToken = _guestToken
+                        ReconnectToken = _guestToken,
+                        CertificateAuthTag = string.IsNullOrEmpty(_pin)
+                            ? null
+                            : LanCertificateAuth.ComputeTag(_certificate.RawData, _pin)
                     }, welcomeCts.Token);
 
                     if (!reconnect)

@@ -3,7 +3,7 @@ namespace Yamb.Presentation.Wpf.Lan;
 internal static class LanProtocol
 {
     public const string Kind = "yamb-lan";
-    public const int Version = 2;
+    public const int Version = 3;
     public const int MaxMessageBytes = 1024 * 1024;
     public const int MaxRequestIdLength = 64;
     public const int MaxGuestNameLength = 32;

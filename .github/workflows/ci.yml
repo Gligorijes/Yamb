@@ -50,6 +50,10 @@ jobs:
         shell: pwsh
         run: .\tools\wpf-e2e-test.ps1
 
+      - name: WPF visual regression
+        shell: pwsh
+        run: .\tools\wpf-visual-regression.ps1 -TolerancePercent 5
+
   mutation-testing:
     # Mutation runs are slow, so they run weekly and on manual dispatch.
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
