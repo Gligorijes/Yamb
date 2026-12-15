@@ -57,8 +57,10 @@ public static class Localization
         LanguageChanged?.Invoke(null, EventArgs.Empty);
     }
 
-    private static CultureInfo CultureFor(AppLanguage language) =>
-        language == AppLanguage.English
-            ? CultureInfo.GetCultureInfo("en")
-            : CultureInfo.InvariantCulture;
+    private static CultureInfo CultureFor(AppLanguage language) => language switch
+    {
+        AppLanguage.English => CultureInfo.GetCultureInfo("en"),
+        AppLanguage.German => CultureInfo.GetCultureInfo("de"),
+        _ => CultureInfo.InvariantCulture
+    };
 }

@@ -203,7 +203,10 @@ public partial class NewGameView : UserControl
                 string address = GetLocalIpv4() + ":" + server.Port;
                 _viewModel.SetLastLanAddress(address);
                 UpdateLanUi();
-                ShowLanStatus(Localization.Format("L.New.LanWaiting", address));
+                ShowLanStatus(
+                    Localization.Format("L.New.LanWaiting", address) +
+                    Environment.NewLine +
+                    Localization.Format("L.New.LanVerificationCode", server.CertificateCode));
 
                 string guestName = await server.GuestHello.WaitAsync(ct);
 
@@ -230,6 +233,20 @@ public partial class NewGameView : UserControl
 
                 ShowLanStatus(Localization.Format("L.New.LanConnecting", $"{hostIp}:{port}"));
                 var (connection, welcome) = await LanClientConnection.ConnectAsync(hostIp, port, myName, pin, ct);
+                if (string.IsNullOrEmpty(pin))
+                {
+                    var verify = MessageBox.Show(
+                        Window.GetWindow(this),
+                        Localization.Format("L.New.LanConfirmHost", welcome.HostFingerprint ?? "?"),
+                        Localization.Text("L.New.LanConfirmHostTitle"),
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+                    if (verify != MessageBoxResult.Yes)
+                    {
+                        await connection.DisposeAsync();
+                        return;
+                    }
+                }
                 var remote = new RemoteGameService(connection);
                 var session = new LanSession(remote, welcome.GameId, welcome.PlayerIndex, null, connection);
                 _pendingSession = session;

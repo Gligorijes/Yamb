@@ -1,0 +1,1360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="L.App.ErrorTitle" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
+  <data name="L.App.StartErrorTitle" xml:space="preserve">
+    <value>Yamb konnte nicht gestartet werden</value>
+  </data>
+  <data name="L.Crash.Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="L.Crash.Copied" xml:space="preserve">
+    <value>Details kopiert.</value>
+  </data>
+  <data name="L.Crash.Copy" xml:space="preserve">
+    <value>Details kopieren</value>
+  </data>
+  <data name="L.Crash.CopyError" xml:space="preserve">
+    <value>Der Kopiervorgang ist fehlgeschlagen. Wählen Sie den Text manuell aus.</value>
+  </data>
+  <data name="L.Crash.Eyebrow" xml:space="preserve">
+    <value>UNERWARTETER FEHLER</value>
+  </data>
+  <data name="L.Crash.Heading" xml:space="preserve">
+    <value>Etwas ist schief gelaufen</value>
+  </data>
+  <data name="L.Crash.Message" xml:space="preserve">
+    <value>Die Details wurden in einem lokalen Protokoll gespeichert und können unten kopiert werden. Nichts wird automatisch irgendwohin gesendet.</value>
+  </data>
+  <data name="L.Crash.Title" xml:space="preserve">
+    <value>Yamb – Fehlerbericht</value>
+  </data>
+  <data name="L.Error.AlreadyAnnounced" xml:space="preserve">
+    <value>Für diesen Zug wurde bereits ein Streit angekündigt.</value>
+  </data>
+  <data name="L.Error.AnnouncePhase" xml:space="preserve">
+    <value>Eine Bekanntgabe kann erst nach dem ersten Wurf erfolgen.</value>
+  </data>
+  <data name="L.Error.AnnouncementFilled" xml:space="preserve">
+    <value>Diese Zelle in der Spalte „Ankündigung“ ist bereits gefüllt.</value>
+  </data>
+  <data name="L.Error.ColumnMissing" xml:space="preserve">
+    <value>Die ausgewählte Spalte ist nicht Teil dieses Blattes.</value>
+  </data>
+  <data name="L.Error.ComputerNotReady" xml:space="preserve">
+    <value>Das Spielen gegen den Computer ist noch nicht möglich.</value>
+  </data>
+  <data name="L.Error.GameDamaged" xml:space="preserve">
+    <value>Dieses gespeicherte Spiel ist beschädigt und kann nicht geladen werden.</value>
+  </data>
+  <data name="L.Error.GameNotFound" xml:space="preserve">
+    <value>Das gespeicherte Spiel wurde nicht gefunden.</value>
+  </data>
+  <data name="L.Error.GameOver" xml:space="preserve">
+    <value>Das Spiel ist bereits vorbei.</value>
+  </data>
+  <data name="L.Error.Generic" xml:space="preserve">
+    <value>Es ist ein unerwarteter Fehler aufgetreten.</value>
+  </data>
+  <data name="L.Error.HoldWouldBlockHand" xml:space="preserve">
+    <value>Dieser Würfel kann nicht gehalten werden: Die Handspalte wäre nicht mehr verfügbar und es wäre kein anderer Zug mehr möglich.</value>
+  </data>
+  <data name="L.Error.HoldsAfterFinal" xml:space="preserve">
+    <value>Holds können nach dem letzten Wurf nicht mehr geändert werden.</value>
+  </data>
+  <data name="L.Error.InvalidPlayer" xml:space="preserve">
+    <value>Der ausgewählte Spieler ist ungültig.</value>
+  </data>
+  <data name="L.Error.MaxRolls" xml:space="preserve">
+    <value>Maximal drei Würfe pro Runde. Schreiben Sie zunächst eine Partitur.</value>
+  </data>
+  <data name="L.Error.MaximumColumn" xml:space="preserve">
+    <value>Die Spalte „Maximum“ erfordert die höchstmögliche Punktzahl für die ausgewählte Zeile oder 0, wenn dieses Maximum nicht möglich ist.</value>
+  </data>
+  <data name="L.Error.NameEmpty" xml:space="preserve">
+    <value>Spielernamen dürfen nicht leer sein.</value>
+  </data>
+  <data name="L.Error.NameRequired" xml:space="preserve">
+    <value>Es ist mindestens ein Spielername erforderlich.</value>
+  </data>
+  <data name="L.Error.NotAvailable" xml:space="preserve">
+    <value>Die ausgewählte Zelle ist nach den aktuellen Regeln nicht verfügbar.</value>
+  </data>
+  <data name="L.Error.OtherTurn" xml:space="preserve">
+    <value>Jetzt ist {0} an der Reihe.</value>
+  </data>
+  <data name="L.Error.PlayerRequired" xml:space="preserve">
+    <value>Es ist mindestens ein Spieler erforderlich.</value>
+  </data>
+  <data name="L.Error.RollFirst" xml:space="preserve">
+    <value>Wirf zuerst die Würfel.</value>
+  </data>
+  <data name="L.Error.SinglePlayerCount" xml:space="preserve">
+    <value>Der Einzelspielermodus erfordert genau einen Spieler.</value>
+  </data>
+  <data name="L.Error.TooManyPlayers" xml:space="preserve">
+    <value>Das Spiel unterstützt höchstens zwei Spieler.</value>
+  </data>
+  <data name="L.Error.TwoPlayerCount" xml:space="preserve">
+    <value>Für den Zwei-Spieler-Modus sind genau zwei Spieler erforderlich.</value>
+  </data>
+  <data name="L.Error.WriteAnnouncement" xml:space="preserve">
+    <value>Sie haben eine Zelle angekündigt; In dieser Runde können Sie nur diese Zelle in der Spalte „Ankündigung“ schreiben.</value>
+  </data>
+  <data name="L.Error.WriteBeforeRoll" xml:space="preserve">
+    <value>Sie müssen mindestens einmal würfeln, bevor Sie eine Partitur schreiben.</value>
+  </data>
+  <data name="L.Game.Active" xml:space="preserve">
+    <value>AKTIV</value>
+  </data>
+  <data name="L.Game.Bot" xml:space="preserve">
+    <value>Bot-Spiel</value>
+  </data>
+  <data name="L.Game.BotNoMove" xml:space="preserve">
+    <value>Der Bot hat keinen verfügbaren Zug. Das Spiel wurde gestoppt.</value>
+  </data>
+  <data name="L.Game.BotThinking" xml:space="preserve">
+    <value>Bot denkt...</value>
+  </data>
+  <data name="L.Game.BotThinkingDifficulty" xml:space="preserve">
+    <value>Bot denkt ({0})...</value>
+  </data>
+  <data name="L.Game.CannotWrite" xml:space="preserve">
+    <value>Da kann man nicht schreiben.</value>
+  </data>
+  <data name="L.Game.CellUnavailableTitle" xml:space="preserve">
+    <value>Zelle nicht verfügbar</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Name" xml:space="preserve">
+    <value>Bekanntmachung</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Short" xml:space="preserve">
+    <value>A</value>
+  </data>
+  <data name="L.Game.Column.Announcement.Tooltip" xml:space="preserve">
+    <value>Nach dem ersten Wurf bekannt geben</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Name" xml:space="preserve">
+    <value>Beide Enden</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Short" xml:space="preserve">
+    <value>▼
+▲</value>
+  </data>
+  <data name="L.Game.Column.BothEnds.Tooltip" xml:space="preserve">
+    <value>Abwechselnd von oben und unten</value>
+  </data>
+  <data name="L.Game.Column.Directed.Name" xml:space="preserve">
+    <value>Regie geführt</value>
+  </data>
+  <data name="L.Game.Column.Directed.Short" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="L.Game.Column.Directed.Tooltip" xml:space="preserve">
+    <value>Gezielt – die Reihe aus der Ansage des Gegners</value>
+  </data>
+  <data name="L.Game.Column.Downward.Name" xml:space="preserve">
+    <value>Runter</value>
+  </data>
+  <data name="L.Game.Column.Downward.Short" xml:space="preserve">
+    <value>▼</value>
+  </data>
+  <data name="L.Game.Column.Downward.Tooltip" xml:space="preserve">
+    <value>Von oben bis unten gefüllt</value>
+  </data>
+  <data name="L.Game.Column.Free.Name" xml:space="preserve">
+    <value>Frei</value>
+  </data>
+  <data name="L.Game.Column.Free.Short" xml:space="preserve">
+    <value>▼▲</value>
+  </data>
+  <data name="L.Game.Column.Free.Tooltip" xml:space="preserve">
+    <value>Jede Bestellung</value>
+  </data>
+  <data name="L.Game.Column.Hand.Name" xml:space="preserve">
+    <value>Hand</value>
+  </data>
+  <data name="L.Game.Column.Hand.Short" xml:space="preserve">
+    <value>H</value>
+  </data>
+  <data name="L.Game.Column.Hand.Tooltip" xml:space="preserve">
+    <value>Hand – wenn alle Würfel auf einmal gewürfelt werden</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Name" xml:space="preserve">
+    <value>Maximal</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Short" xml:space="preserve">
+    <value>M</value>
+  </data>
+  <data name="L.Game.Column.Maximum.Tooltip" xml:space="preserve">
+    <value>Nur die maximale Punktzahl für die ausgewählte Zeile</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Name" xml:space="preserve">
+    <value>Mitte raus</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Short" xml:space="preserve">
+    <value>▲
+▼</value>
+  </data>
+  <data name="L.Game.Column.MiddleOut.Tooltip" xml:space="preserve">
+    <value>Abwechselnd von der Mitte nach oben und unten</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Name" xml:space="preserve">
+    <value>Obligatorisch</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Short" xml:space="preserve">
+    <value>O</value>
+  </data>
+  <data name="L.Game.Column.Obligatory.Tooltip" xml:space="preserve">
+    <value>Obligatorisch – am Ende freigeschaltet</value>
+  </data>
+  <data name="L.Game.Column.Upward.Name" xml:space="preserve">
+    <value>Hoch</value>
+  </data>
+  <data name="L.Game.Column.Upward.Short" xml:space="preserve">
+    <value>▲</value>
+  </data>
+  <data name="L.Game.Column.Upward.Tooltip" xml:space="preserve">
+    <value>Von unten nach oben gefüllt</value>
+  </data>
+  <data name="L.Game.Continue" xml:space="preserve">
+    <value>Weitermachen</value>
+  </data>
+  <data name="L.Game.Dice" xml:space="preserve">
+    <value>WÜRFEL</value>
+  </data>
+  <data name="L.Game.DiceHint" xml:space="preserve">
+    <value>Klicken Sie auf einen Würfel, um ihn zwischen den Würfen zu halten.</value>
+  </data>
+  <data name="L.Game.Die.Blue" xml:space="preserve">
+    <value>Blau</value>
+  </data>
+  <data name="L.Game.Die.Green" xml:space="preserve">
+    <value>Grün</value>
+  </data>
+  <data name="L.Game.Die.Magenta" xml:space="preserve">
+    <value>Magenta</value>
+  </data>
+  <data name="L.Game.Die.Red" xml:space="preserve">
+    <value>Rot</value>
+  </data>
+  <data name="L.Game.Die.White" xml:space="preserve">
+    <value>Weiß</value>
+  </data>
+  <data name="L.Game.Die.Yellow" xml:space="preserve">
+    <value>Gelb</value>
+  </data>
+  <data name="L.Game.Draw" xml:space="preserve">
+    <value>Ziehen!</value>
+  </data>
+  <data name="L.Game.GameOver" xml:space="preserve">
+    <value>Spiel vorbei</value>
+  </data>
+  <data name="L.Game.HandYambText" xml:space="preserve">
+    <value>Hand Yamb! Du hast die ultimative Leistung in der Hand-Spalte geschafft. Glückwunsch!</value>
+  </data>
+  <data name="L.Game.HandYambTitle" xml:space="preserve">
+    <value>Unglaubliches Glück!</value>
+  </data>
+  <data name="L.Game.HoldHint" xml:space="preserve">
+    <value>Zum Halten klicken</value>
+  </data>
+  <data name="L.Game.HoldTooltip" xml:space="preserve">
+    <value>Gehalten – zum Freigeben klicken</value>
+  </data>
+  <data name="L.Game.Lan" xml:space="preserve">
+    <value>LAN-Spiel</value>
+  </data>
+  <data name="L.Game.LanDisconnected" xml:space="preserve">
+    <value>LAN-Verbindung unterbrochen. Rückkehr zum Hauptmenü.</value>
+  </data>
+  <data name="L.Game.Menu" xml:space="preserve">
+    <value>Speisekarte</value>
+  </data>
+  <data name="L.Game.No" xml:space="preserve">
+    <value>NEIN</value>
+  </data>
+  <data name="L.Game.NotAvailable" xml:space="preserve">
+    <value>Diese Zelle ist nicht verfügbar.</value>
+  </data>
+  <data name="L.Game.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="L.Game.PausedText" xml:space="preserve">
+    <value>Möchten Sie das aktuelle Spiel wirklich beenden und zum Hauptmenü zurückkehren?</value>
+  </data>
+  <data name="L.Game.PausedTitle" xml:space="preserve">
+    <value>Angehalten</value>
+  </data>
+  <data name="L.Game.PlayerResult" xml:space="preserve">
+    <value>{0}: {1} Punkte</value>
+  </data>
+  <data name="L.Game.Progress" xml:space="preserve">
+    <value>gefüllte Zellen: {0}/{1}</value>
+  </data>
+  <data name="L.Game.Result" xml:space="preserve">
+    <value>GESAMTGESAMT</value>
+  </data>
+  <data name="L.Game.Roll" xml:space="preserve">
+    <value>Rollen</value>
+  </data>
+  <data name="L.Game.Rolls0" xml:space="preserve">
+    <value>0 Rollen</value>
+  </data>
+  <data name="L.Game.Rolls1" xml:space="preserve">
+    <value>1 Rolle</value>
+  </data>
+  <data name="L.Game.RollsN" xml:space="preserve">
+    <value>{0} Rollen</value>
+  </data>
+  <data name="L.Game.Row.Fives" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="L.Game.Row.Fives.Tooltip" xml:space="preserve">
+    <value>Summe aller Würfel, die eine 5 zeigen</value>
+  </data>
+  <data name="L.Game.Row.FourOfAKind" xml:space="preserve">
+    <value>4 von einer Art</value>
+  </data>
+  <data name="L.Game.Row.FourOfAKind.Tooltip" xml:space="preserve">
+    <value>Vierling + 40</value>
+  </data>
+  <data name="L.Game.Row.Fours" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="L.Game.Row.Fours.Tooltip" xml:space="preserve">
+    <value>Summe aller Würfel mit der Zahl 4</value>
+  </data>
+  <data name="L.Game.Row.FullHouse" xml:space="preserve">
+    <value>Volles Haus</value>
+  </data>
+  <data name="L.Game.Row.FullHouse.Tooltip" xml:space="preserve">
+    <value>Drilling und Paar + 30</value>
+  </data>
+  <data name="L.Game.Row.Max" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="L.Game.Row.Max.Tooltip" xml:space="preserve">
+    <value>Summe der besten fünf Würfel</value>
+  </data>
+  <data name="L.Game.Row.Min" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="L.Game.Row.Min.Tooltip" xml:space="preserve">
+    <value>Summe der schlechtesten fünf Würfel</value>
+  </data>
+  <data name="L.Game.Row.Ones" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="L.Game.Row.Ones.Tooltip" xml:space="preserve">
+    <value>Summe aller Würfel, die eine 1 zeigen</value>
+  </data>
+  <data name="L.Game.Row.Sixes" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="L.Game.Row.Sixes.Tooltip" xml:space="preserve">
+    <value>Summe aller Würfel mit der Zahl 6</value>
+  </data>
+  <data name="L.Game.Row.Straight" xml:space="preserve">
+    <value>Gerade</value>
+  </data>
+  <data name="L.Game.Row.Straight.Tooltip" xml:space="preserve">
+    <value>Fünf Würfel nacheinander</value>
+  </data>
+  <data name="L.Game.Row.ThreeOfAKind" xml:space="preserve">
+    <value>3 von einer Art</value>
+  </data>
+  <data name="L.Game.Row.ThreeOfAKind.Tooltip" xml:space="preserve">
+    <value>Drilling + 20</value>
+  </data>
+  <data name="L.Game.Row.Threes" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="L.Game.Row.Threes.Tooltip" xml:space="preserve">
+    <value>Summe aller Würfel mit der Zahl 3</value>
+  </data>
+  <data name="L.Game.Row.Twos" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="L.Game.Row.Twos.Tooltip" xml:space="preserve">
+    <value>Summe aller Würfel, die eine 2 zeigen</value>
+  </data>
+  <data name="L.Game.Row.Yamb" xml:space="preserve">
+    <value>@@MARKE@@</value>
+  </data>
+  <data name="L.Game.Row.Yamb.Tooltip" xml:space="preserve">
+    <value>Fünfling + 50</value>
+  </data>
+  <data name="L.Game.SheetComplete" xml:space="preserve">
+    <value>Du hast das ganze Blatt ausgefüllt!</value>
+  </data>
+  <data name="L.Game.Shortcuts" xml:space="preserve">
+    <value>R / Leertaste – rollen · 1-6 – gedrückt halten · Eingabetaste – schreiben · F1 – Hilfe</value>
+  </data>
+  <data name="L.Game.SinglePlayer" xml:space="preserve">
+    <value>Einzelspieler-Spiel</value>
+  </data>
+  <data name="L.Game.Status" xml:space="preserve">
+    <value>STATUS</value>
+  </data>
+  <data name="L.Game.Sum" xml:space="preserve">
+    <value>SUMME</value>
+  </data>
+  <data name="L.Game.Turn" xml:space="preserve">
+    <value>Abbiegen: {0}</value>
+  </data>
+  <data name="L.Game.TwoPlayer" xml:space="preserve">
+    <value>Spiel für zwei Spieler</value>
+  </data>
+  <data name="L.Game.WaitingOpponent" xml:space="preserve">
+    <value>Warten auf den Zug des anderen Spielers...</value>
+  </data>
+  <data name="L.Game.Winner" xml:space="preserve">
+    <value>{0} gewinnt!</value>
+  </data>
+  <data name="L.Game.Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="L.Help.About" xml:space="preserve">
+    <value>Um</value>
+  </data>
+  <data name="L.Help.AboutPage" xml:space="preserve">
+    <value>UM
+
+Yamb ist ein Würfelspiel für einen oder zwei Spieler. Das Ziel ist es
+Füllen Sie jede Spalte auf Ihrem Blatt aus und erreichen Sie das Höchste
+mögliche Gesamtpunktzahl.
+
+In einer Runde würfelt man bis zu dreimal. Zwischen Rollen
+Du darfst die Würfel halten, die du behalten möchtest. Nachdem du dich gerollt hast
+Schreiben Sie das Ergebnis in eine verfügbare Zelle. Wenn jede Spalte
+ist gefüllt, das Spiel endet und alle Punkte und Boni sind gelöscht
+summiert.
+
+Ein Blatt kann je nach 4, 6, 7, 8, 9 oder 10 Spalten haben
+ausgewählte Regeln. Das Standardspiel verwendet 7 Spalten. Das Spiel kann
+Verwenden Sie 6 Würfel, wobei Max, Min und Kombinationen 5 Würfel zählen, oder
+5 Würfel, wobei alle Würfel zählen.
+
+Die Ergebnisse werden lokal gespeichert und die besten Ergebnisse werden angezeigt
+die Bestenliste. Die Einstellungen erinnern sich an das Thema, die Sprache und die Sprache
+Größe und Anzahl, Gesichtsstil und Bewertungsmethode.
+
+AKTUELLE VERSION
+{0}</value>
+  </data>
+  <data name="L.Help.Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="L.Help.Bonuses" xml:space="preserve">
+    <value>Boni</value>
+  </data>
+  <data name="L.Help.BonusesPage" xml:space="preserve">
+    <value>BONI
+
+Bonus 1 – die Summe der Zeilen 1–6 in einer Spalte. Wenn die Summe 60 beträgt
+oder mehr werden weitere 30 Punkte vergeben.
+Bonus 2 – die Differenz zwischen Max und Min multipliziert mit
+Wert von Zeile 1 in derselben Spalte. Es kann negativ sein.
+Bonus 3 – die Summe aus Straight, Drilling, Full House,
+Vier Gleiche und Yamb in einer Kolumne.
+
+Das Ergebnis jedes Abschnitts wird in seine Summenzeile und die Summe geschrieben
+aller Spalten für diesen Abschnitt in der YAMB-Spalte.</value>
+  </data>
+  <data name="L.Help.CheckUpdates" xml:space="preserve">
+    <value>Suchen Sie nach Updates</value>
+  </data>
+  <data name="L.Help.CheckingUpdates" xml:space="preserve">
+    <value>Suche nach der neuesten Version...</value>
+  </data>
+  <data name="L.Help.Columns" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="L.Help.ColumnsPage" xml:space="preserve">
+    <value>SPALTEN
+
+Ein Blatt kann 4, 5, 6, 7, 8, 9 oder 10 Spalten haben. Jede Spalte
+hat 13 Reihen, aber jede folgt ihrer eigenen Füllregel. Die Bestellung
+unten ist die kanonische Reihenfolge; Varianten mit weniger Spalten einfach
+Überspringen Sie die fehlenden.
+
+1. RUNTER
+Streng von oben nach unten gefüllt:
+1, 2, 3, 4, 5, 6, Max, Min, Straight, Drilling,
+Volles Haus, Vierling, Yamb.
+In jeder Runde steht nur die erste leere Reihe zur Verfügung
+Überspringen ist nicht möglich. Frühe Reihen müssen schwächer absorbieren
+rollt, während Yamb erst am Ende kommt.
+
+2. KOSTENLOS
+Jede leere Zeile kann in jeder Runde geschrieben werden. Das ist das
+flexibelste Säule; Speichern Sie es für starke Würfe, Bonus 1
+und Reihen, die schwer zu treffen sind.
+
+3. AUF
+Streng von unten nach oben gefüllt:
+Yamb, Vierling, Volles Haus, Dreiling,
+Gerade, Min, Max, 6, 5, 4, 3, 2, 1.
+Die Spalte endet mit Zeile 1, also sichern Sie sich frühzeitig eine gute 1.
+
+4. ANKÜNDIGUNG
+Klicken Sie nach dem ersten Wurf auf eine Zelle in dieser Spalte, um
+verkünde es. Die angekündigte Zelle ist markiert und nur sie
+kann in dieser Runde in die Ankündigungsspalte geschrieben werden.
+Die Ankündigung kann nicht geändert werden. Nach dem dritten Wurf
+Die markierte Zelle bleibt bereit und Sie schreiben sie manuell durch
+Klicken Sie darauf. Kündigen Sie eine Reihe an, die Sie realistischerweise erreichen können
+mit den aktuellen Würfeln.
+
+5. HAND
+Eine Wertung darf nur in einer Runde geschrieben werden, in der alle Würfel waren
+wird sofort gewürfelt, ohne dass ein Würfel gehalten wird.
+Wenn Sie einen Würfel gehalten und erneut gewürfelt haben, lassen Sie alle Würfel los
+und noch einmal würfeln – das Ergebnis zählt wieder als Hand.
+Verwenden Sie es, wenn Sie einen völlig neuen Würfelsatz benötigen.
+
+6. BEIDE ENDEN
+In jeder Runde wählst du zwischen der ersten leeren Reihe aus
+oben (1, 2, 3, ...) und die erste leere Zeile von unten
+(Yamb, Vierling, ...). Dies beschleunigt die Säule und
+hilft zu vermeiden, eine schwache Punktzahl in eine wichtige Zeile zu schreiben.
+
+7. MITTE AUS
+Wählen Sie zwischen der ersten leeren Zeile aufwärts von Max:
+Max, 6, 5, 4, 3, 2, 1,
+und die erste leere Zeile abwärts von Min:
+Min, Straight, Drilling, Full House,
+Ein Vierling, Yamb.
+Die Zeilen 1 und Yamb kommen am Ende ihrer Ketten, also planen Sie
+sie im Voraus.
+
+8. GERICHTET
+Die Zeile wird durch die letzte Ankündigung bestimmt. In einem
+Bei einem Spiel zu zweit ist es die Reihe, die der Gegner angesagt hat
+zuletzt; In einem Einzelspielerspiel ist es Ihr eigener Leisten
+angekündigte Reihe. Wenn diese Zeile bereits gefüllt ist, dies
+Die Spalte hat in dieser Runde keine verfügbare Zelle. Ihre Ankündigung
+wirkt sich also auch auf den Gegner aus.
+
+9. PFLICHT
+Gesperrt bis jede zweite Spalte außer Obligatorisch und
+Maximum ist abgeschlossen. Wenn es entriegelt wird, ist es gefüllt
+streng von oben nach unten, wie die DOWN-Spalte. Normalerweise
+Es bleiben nur noch wenige Runden übrig, also lassen Sie dort Reihen, in denen Sie punkten können
+zuverlässig.
+
+10. MAXIMAL
+Jede leere Zeile kann ausgewählt werden, die Punktzahl jedoch möglicherweise
+wird nur geschrieben, wenn der Wurf das theoretische Maximum ergibt
+für diese Zeile. Zum Beispiel: 1 = 5, 2 = 10, 3 = 15, 4 = 20,
+5 = 25, 6 = 30, Max = 30, Min = 30, Gerade = 66,
+Drilling = 38, Full House = 58,
+Vierling = 64, Yamb = 80.
+Wenn der Wurf nicht maximal ist, kann die Zelle nicht beschrieben werden.</value>
+  </data>
+  <data name="L.Help.Contents" xml:space="preserve">
+    <value>INHALT</value>
+  </data>
+  <data name="L.Help.Eyebrow" xml:space="preserve">
+    <value>HELFEN</value>
+  </data>
+  <data name="L.Help.Goal" xml:space="preserve">
+    <value>Ziel</value>
+  </data>
+  <data name="L.Help.GoalPage" xml:space="preserve">
+    <value>ZIEL
+
+Füllen Sie jede Zelle auf Ihrem Blatt aus und erzielen Sie so viele Punkte wie möglich
+möglich.
+
+Das Gesamtergebnis (TOTAL) ist die Summe aller geschriebenen Zellen und
+alle verdienten Boni.
+
+Bei einem Spiel mit zwei Spielern gewinnt der Spieler mit der höheren Gesamtsumme.</value>
+  </data>
+  <data name="L.Help.Next" xml:space="preserve">
+    <value>Weiter &gt;</value>
+  </data>
+  <data name="L.Help.NoResults" xml:space="preserve">
+    <value>Keine Ergebnisse für diese Suche.</value>
+  </data>
+  <data name="L.Help.OpenUpdate" xml:space="preserve">
+    <value>Download öffnen</value>
+  </data>
+  <data name="L.Help.Previous" xml:space="preserve">
+    <value>&lt; Zurück</value>
+  </data>
+  <data name="L.Help.Rows" xml:space="preserve">
+    <value>Reihen</value>
+  </data>
+  <data name="L.Help.RowsPage" xml:space="preserve">
+    <value>REIHEN
+
+1, 2, 3, 4, 5, 6 – die Summe aller Würfel, die diese Zahl zeigen.
+Max – die Summe der besten 5 Würfel (alle 5 in einem 5-Würfel-Spiel).
+Min – die Summe der schlechtesten 5 Würfel (alle 5 in einem 5-Würfel-Spiel).
+
+Straight – fünf Würfel in Folge (1-2-3-4-5 oder 2-3-4-5-6):
+ab dem ersten Wurf 66 Punkte,
+ab dem zweiten Wurf 56 Punkte,
+ab dem dritten Wurf 46 Punkte.
+
+Drilling – drei gleiche Würfel + 20 Punkte.
+Full House – drei Gleiche + zwei Gleiche + 30 Punkte.
+Vierling – vier gleiche Würfel + 40 Punkte.
+Yamb - fünf gleiche Würfel + 50 Punkte.
+
+Bei Spielen werden entweder 6 oder 5 Würfel verwendet; Es werden immer 5 Würfel gewertet, also alle bei einem 5-Würfel-Spiel.</value>
+  </data>
+  <data name="L.Help.Search" xml:space="preserve">
+    <value>SUCHEN</value>
+  </data>
+  <data name="L.Help.Subtitle" xml:space="preserve">
+    <value>Alles über Zeilen, Spalten, Boni und das Ziel</value>
+  </data>
+  <data name="L.Help.Title" xml:space="preserve">
+    <value>Regeln und Gameplay</value>
+  </data>
+  <data name="L.Help.DownloadingUpdate" xml:space="preserve">
+    <value>Update wird heruntergeladen... {0}%</value>
+  </data>
+  <data name="L.Help.InstallUpdate" xml:space="preserve">
+    <value>Herunterladen und installieren</value>
+  </data>
+  <data name="L.Help.UpdateAvailable" xml:space="preserve">
+    <value>Version {0} ist verfügbar.</value>
+  </data>
+  <data name="L.Help.UpdateDownloadFailed" xml:space="preserve">
+    <value>Der Update-Download ist fehlgeschlagen: {0}</value>
+  </data>
+  <data name="L.Help.UpdateDownloadFailedTitle" xml:space="preserve">
+    <value>Das Update wurde nicht heruntergeladen</value>
+  </data>
+  <data name="L.Help.UpdateDownloaded" xml:space="preserve">
+    <value>Das Update wurde heruntergeladen.</value>
+  </data>
+  <data name="L.Help.UpdateInstallFailed" xml:space="preserve">
+    <value>Das Installationsprogramm konnte nicht gestartet werden: {0}</value>
+  </data>
+  <data name="L.Help.UpdateReadyConfirm" xml:space="preserve">
+    <value>Version {0} wurde heruntergeladen. Jetzt installieren? Yamb wird geschlossen und neu gestartet.</value>
+  </data>
+  <data name="L.Help.UpdateReadyTitle" xml:space="preserve">
+    <value>Update bereit</value>
+  </data>
+  <data name="L.Help.UpdateError" xml:space="preserve">
+    <value>Der Link konnte in Ihrem Browser nicht geöffnet werden: {0}</value>
+  </data>
+  <data name="L.Help.UpdateErrorTitle" xml:space="preserve">
+    <value>Link konnte nicht geöffnet werden</value>
+  </data>
+  <data name="L.Help.UpdateFailed" xml:space="preserve">
+    <value>Die Prüfung ist fehlgeschlagen. Überprüfen Sie Ihre Internetverbindung.</value>
+  </data>
+  <data name="L.Help.UpdateUpToDate" xml:space="preserve">
+    <value>Sie haben die neueste Version.</value>
+  </data>
+  <data name="L.Help.VersionLabel" xml:space="preserve">
+    <value>APP-VERSION</value>
+  </data>
+  <data name="L.Leaderboard.Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="L.Leaderboard.Clear" xml:space="preserve">
+    <value>Klare Ergebnisse</value>
+  </data>
+  <data name="L.Leaderboard.ClearText" xml:space="preserve">
+    <value>Sind Sie sicher, dass Sie alle Bewertungen für die ausgewählte Spaltenanzahl ({0}) löschen möchten?</value>
+  </data>
+  <data name="L.Leaderboard.ClearTitle" xml:space="preserve">
+    <value>Klare Ergebnisse</value>
+  </data>
+  <data name="L.Leaderboard.Date" xml:space="preserve">
+    <value>DATUM</value>
+  </data>
+  <data name="L.Leaderboard.Empty" xml:space="preserve">
+    <value>Noch keine Punkte.</value>
+  </data>
+  <data name="L.Leaderboard.EmptyForVariant" xml:space="preserve">
+    <value>Für die ausgewählte Spaltenanzahl gibt es noch keine Bewertungen ({0}).</value>
+  </data>
+  <data name="L.Leaderboard.Eyebrow" xml:space="preserve">
+    <value>BESTENLISTE</value>
+  </data>
+  <data name="L.Leaderboard.No" xml:space="preserve">
+    <value>NEIN</value>
+  </data>
+  <data name="L.Leaderboard.Players" xml:space="preserve">
+    <value>SPIELER</value>
+  </data>
+  <data name="L.Leaderboard.Rank" xml:space="preserve">
+    <value>RANG</value>
+  </data>
+  <data name="L.Leaderboard.Score" xml:space="preserve">
+    <value>PUNKTZAHL</value>
+  </data>
+  <data name="L.Leaderboard.Subtitle" xml:space="preserve">
+    <value>Auf diesem Computer werden die besten 50 Punkte pro Spalte gezählt</value>
+  </data>
+  <data name="L.Leaderboard.Title" xml:space="preserve">
+    <value>Hohe Punktzahlen</value>
+  </data>
+  <data name="L.Leaderboard.VariantLabel" xml:space="preserve">
+    <value>SPALTEN</value>
+  </data>
+  <data name="L.Leaderboard.VariantTooltip" xml:space="preserve">
+    <value>Spalten: {0}</value>
+  </data>
+  <data name="L.Leaderboard.Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="L.Main.ExitFullscreen" xml:space="preserve">
+    <value>Vollbild beenden (F11)</value>
+  </data>
+  <data name="L.Main.Fullscreen" xml:space="preserve">
+    <value>Vollbild (F11)</value>
+  </data>
+  <data name="L.Menu.AutoOff" xml:space="preserve">
+    <value>Manuelle Wertung</value>
+  </data>
+  <data name="L.Menu.AutoOn" xml:space="preserve">
+    <value>Automatische Wertung</value>
+  </data>
+  <data name="L.Menu.DiceCount" xml:space="preserve">
+    <value>{0} Würfel</value>
+  </data>
+  <data name="L.Menu.Exit" xml:space="preserve">
+    <value>Ausfahrt</value>
+  </data>
+  <data name="L.Menu.ExitSubtitle" xml:space="preserve">
+    <value>Schließen Sie die App</value>
+  </data>
+  <data name="L.Menu.Eyebrow" xml:space="preserve">
+    <value>HAUPTMENÜ</value>
+  </data>
+  <data name="L.Menu.Help" xml:space="preserve">
+    <value>Helfen</value>
+  </data>
+  <data name="L.Menu.HelpSubtitle" xml:space="preserve">
+    <value>Regeln und Gameplay</value>
+  </data>
+  <data name="L.Menu.Leaderboard" xml:space="preserve">
+    <value>Hohe Punktzahlen</value>
+  </data>
+  <data name="L.Menu.LeaderboardSubtitle" xml:space="preserve">
+    <value>Rankings auf diesem Computer</value>
+  </data>
+  <data name="L.Menu.NewGame" xml:space="preserve">
+    <value>Neues Spiel</value>
+  </data>
+  <data name="L.Menu.NewGameSubtitle" xml:space="preserve">
+    <value>Starten Sie ein Spiel für einen oder zwei Spieler</value>
+  </data>
+  <data name="L.Menu.NoSaved" xml:space="preserve">
+    <value>Kein gespeichertes Spiel</value>
+  </data>
+  <data name="L.Menu.QuickPlay" xml:space="preserve">
+    <value>SCHNELLES SPIEL</value>
+  </data>
+  <data name="L.Menu.Resume" xml:space="preserve">
+    <value>Spiel fortsetzen</value>
+  </data>
+  <data name="L.Menu.ResumeSubtitle" xml:space="preserve">
+    <value>Wählen Sie ein gespeichertes Spiel</value>
+  </data>
+  <data name="L.Menu.Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="L.Menu.SettingsSubtitle" xml:space="preserve">
+    <value>Aussehen, Sprache und Wertung</value>
+  </data>
+  <data name="L.Menu.Subtitle" xml:space="preserve">
+    <value>Wählen Sie Ihren nächsten Schritt.</value>
+  </data>
+  <data name="L.Menu.ThemeChip" xml:space="preserve">
+    <value>Thema: {0}</value>
+  </data>
+  <data name="L.Menu.Title" xml:space="preserve">
+    <value>Bereit für ein Spiel?</value>
+  </data>
+  <data name="L.Nav.Game" xml:space="preserve">
+    <value>Spiel</value>
+  </data>
+  <data name="L.Nav.Help" xml:space="preserve">
+    <value>Helfen</value>
+  </data>
+  <data name="L.Nav.Leaderboard" xml:space="preserve">
+    <value>Hohe Punktzahlen</value>
+  </data>
+  <data name="L.Nav.Menu" xml:space="preserve">
+    <value>Speisekarte</value>
+  </data>
+  <data name="L.Nav.MoreSection" xml:space="preserve">
+    <value>MEHR</value>
+  </data>
+  <data name="L.Nav.NewGame" xml:space="preserve">
+    <value>Neues Spiel</value>
+  </data>
+  <data name="L.Nav.PlaySection" xml:space="preserve">
+    <value>SPIELEN</value>
+  </data>
+  <data name="L.Nav.SavedGames" xml:space="preserve">
+    <value>Gespeicherte Spiele</value>
+  </data>
+  <data name="L.Nav.Settings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="L.Nav.Support" xml:space="preserve">
+    <value>Unterstützen Sie das Projekt</value>
+  </data>
+  <data name="L.New.Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="L.New.Bot" xml:space="preserve">
+    <value>bot</value>
+  </data>
+  <data name="L.New.BotBadge" xml:space="preserve">
+    <value>KI</value>
+  </data>
+  <data name="L.New.BotName" xml:space="preserve">
+    <value>Bot-Name</value>
+  </data>
+  <data name="L.New.BotSubtitle" xml:space="preserve">
+    <value>Kluger Gegner</value>
+  </data>
+  <data name="L.New.Columns4" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="L.New.ColumnsMany" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="L.New.DefaultBot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="L.New.DefaultPlayer1" xml:space="preserve">
+    <value>Spieler 1</value>
+  </data>
+  <data name="L.New.DefaultPlayer2" xml:space="preserve">
+    <value>Spieler 2</value>
+  </data>
+  <data name="L.New.Eyebrow" xml:space="preserve">
+    <value>NEUES SPIEL</value>
+  </data>
+  <data name="L.New.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="L.New.LanAddress" xml:space="preserve">
+    <value>Hostadresse (IP:Port)</value>
+  </data>
+  <data name="L.New.LanBadAddress" xml:space="preserve">
+    <value>Geben Sie die Hostadresse als IP:Port ein.</value>
+  </data>
+  <data name="L.New.LanBadPin" xml:space="preserve">
+    <value>Ungültige PIN.</value>
+  </data>
+  <data name="L.New.LanBadge" xml:space="preserve">
+    <value>2P</value>
+  </data>
+  <data name="L.New.LanCancel" xml:space="preserve">
+    <value>Stornieren</value>
+  </data>
+  <data name="L.New.LanConnected" xml:space="preserve">
+    <value>Verbunden. Beginnt...</value>
+  </data>
+  <data name="L.New.LanConnecting" xml:space="preserve">
+    <value>Verbindung zu {0} wird hergestellt...</value>
+  </data>
+  <data name="L.New.LanCopied" xml:space="preserve">
+    <value>Kopiert: {0}</value>
+  </data>
+  <data name="L.New.LanCopyAddress" xml:space="preserve">
+    <value>Adresse kopieren</value>
+  </data>
+  <data name="L.New.LanErrorTitle" xml:space="preserve">
+    <value>LAN-Fehler</value>
+  </data>
+  <data name="L.New.LanHint" xml:space="preserve">
+    <value>Der Host erstellt das Spiel und wartet. Der andere Spieler gibt die Host-IP-Adresse ein (z. B. 192.168.1.5:7777). PIN und Gastgenehmigung sind optional, werden aber empfohlen. Wenn die Verbindung fehlschlägt, lassen Sie Yamb durch die Windows-Firewall für private Netzwerke zu.</value>
+  </data>
+  <data name="L.New.LanHost" xml:space="preserve">
+    <value>Gastgeber (erstellen)</value>
+  </data>
+  <data name="L.New.LanHostStart" xml:space="preserve">
+    <value>LAN-Spiel erstellen</value>
+  </data>
+  <data name="L.New.LanJoin" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="L.New.LanJoinRequestBody" xml:space="preserve">
+    <value>Spieler '{0}' möchte dem Spiel beitreten. Akzeptieren?</value>
+  </data>
+  <data name="L.New.LanJoinRequestTitle" xml:space="preserve">
+    <value>LAN-Anfrage</value>
+  </data>
+  <data name="L.New.LanJoinStart" xml:space="preserve">
+    <value>Nehmen Sie am Spiel teil</value>
+  </data>
+  <data name="L.New.LanPin" xml:space="preserve">
+    <value>PIN (optional)</value>
+  </data>
+  <data name="L.New.LanPinHint" xml:space="preserve">
+    <value>Wenn Sie eine PIN festlegen, muss der Gast dieselbe PIN eingeben. PIN ist nicht verschlüsselt (LAN MVP).</value>
+  </data>
+  <data name="L.New.LanRejected" xml:space="preserve">
+    <value>Der Host hat die Verbindung abgelehnt.</value>
+  </data>
+  <data name="L.New.LanRole" xml:space="preserve">
+    <value>Rolle</value>
+  </data>
+  <data name="L.New.LanSubtitle" xml:space="preserve">
+    <value>Zwei Computer im selben Netzwerk</value>
+  </data>
+  <data name="L.New.LanWaiting" xml:space="preserve">
+    <value>Warten auf einen anderen Spieler... Ihre Adresse: {0}</value>
+  </data>
+  <data name="L.New.LanYourName" xml:space="preserve">
+    <value>Ihr Name</value>
+  </data>
+  <data name="L.New.Next" xml:space="preserve">
+    <value>Nächste</value>
+  </data>
+  <data name="L.New.OnePlayer" xml:space="preserve">
+    <value>Spieler</value>
+  </data>
+  <data name="L.New.OnePlayerSubtitle" xml:space="preserve">
+    <value>Solo gegen das Laken</value>
+  </data>
+  <data name="L.New.Player1" xml:space="preserve">
+    <value>Name von Spieler 1</value>
+  </data>
+  <data name="L.New.Player2" xml:space="preserve">
+    <value>Name von Spieler 2</value>
+  </data>
+  <data name="L.New.Previous" xml:space="preserve">
+    <value>Vorherige</value>
+  </data>
+  <data name="L.New.Start" xml:space="preserve">
+    <value>Spiel starten</value>
+  </data>
+  <data name="L.New.Step1" xml:space="preserve">
+    <value>SCHRITT 1 · SPALTENANZAHL</value>
+  </data>
+  <data name="L.New.Step1Subtitle" xml:space="preserve">
+    <value>Wählen Sie eines der Standard-Balkan-Blätter mit 4 bis 10 Spalten.</value>
+  </data>
+  <data name="L.New.Step1Title" xml:space="preserve">
+    <value>Wählen Sie die Blattgröße</value>
+  </data>
+  <data name="L.New.Step2" xml:space="preserve">
+    <value>SCHRITT 2 · SPIELER</value>
+  </data>
+  <data name="L.New.Step2Subtitle" xml:space="preserve">
+    <value>Bei einem Spiel zu zweit werden die Blätter abwechselnd aufgefüllt und der Spieler mit der höheren Summe gewinnt.</value>
+  </data>
+  <data name="L.New.Step2Title" xml:space="preserve">
+    <value>Wie viele Spieler?</value>
+  </data>
+  <data name="L.New.Step3" xml:space="preserve">
+    <value>SCHRITT 3 · NAMEN</value>
+  </data>
+  <data name="L.New.Step3Subtitle" xml:space="preserve">
+    <value>Die Namen werden während des Spiels und in der Highscore-Tabelle angezeigt.</value>
+  </data>
+  <data name="L.New.Step3Title" xml:space="preserve">
+    <value>Geben Sie Spielernamen ein</value>
+  </data>
+  <data name="L.New.StepCount" xml:space="preserve">
+    <value>Schritt {0}/3</value>
+  </data>
+  <data name="L.New.Subtitle" xml:space="preserve">
+    <value>Wählen Sie zunächst die Anzahl der Spalten, dann die Anzahl der Spieler und schließlich deren Namen.</value>
+  </data>
+  <data name="L.New.Title" xml:space="preserve">
+    <value>Richten Sie ein Spiel in drei Schritten ein</value>
+  </data>
+  <data name="L.New.TwoPlayers" xml:space="preserve">
+    <value>Spieler</value>
+  </data>
+  <data name="L.New.TwoPlayersSubtitle" xml:space="preserve">
+    <value>Abwechselnde Wendungen</value>
+  </data>
+  <data name="L.New.Variant10" xml:space="preserve">
+    <value>Vollpension</value>
+  </data>
+  <data name="L.New.Variant4" xml:space="preserve">
+    <value>Klassiker</value>
+  </data>
+  <data name="L.New.Variant5" xml:space="preserve">
+    <value>Fünf</value>
+  </data>
+  <data name="L.New.Variant6" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="L.New.Variant7" xml:space="preserve">
+    <value>Siebener</value>
+  </data>
+  <data name="L.New.Variant8" xml:space="preserve">
+    <value>Erweitert</value>
+  </data>
+  <data name="L.New.Variant9" xml:space="preserve">
+    <value>Ausschlagen</value>
+  </data>
+  <data name="L.SavedGames.Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="L.SavedGames.Continue" xml:space="preserve">
+    <value>Weitermachen</value>
+  </data>
+  <data name="L.SavedGames.Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="L.SavedGames.DeleteNo" xml:space="preserve">
+    <value>Stornieren</value>
+  </data>
+  <data name="L.SavedGames.DeleteText" xml:space="preserve">
+    <value>Das Spiel „{0}“ wird dauerhaft gelöscht.</value>
+  </data>
+  <data name="L.SavedGames.DeleteTitle" xml:space="preserve">
+    <value>Spiel löschen?</value>
+  </data>
+  <data name="L.SavedGames.DeleteYes" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="L.SavedGames.Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="L.SavedGames.ExportFailed" xml:space="preserve">
+    <value>Export fehlgeschlagen: {0}</value>
+  </data>
+  <data name="L.SavedGames.ExportFailedTitle" xml:space="preserve">
+    <value>Gespeicherte Spiele exportieren</value>
+  </data>
+  <data name="L.SavedGames.ExportSuccess" xml:space="preserve">
+    <value>{0} gespeicherte Spiele exportiert.</value>
+  </data>
+  <data name="L.SavedGames.ExportTitle" xml:space="preserve">
+    <value>Gespeicherte Spiele exportieren</value>
+  </data>
+  <data name="L.SavedGames.Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="L.SavedGames.ImportFailed" xml:space="preserve">
+    <value>Import fehlgeschlagen: {0}</value>
+  </data>
+  <data name="L.SavedGames.ImportFailedTitle" xml:space="preserve">
+    <value>Gespeicherte Spiele importieren</value>
+  </data>
+  <data name="L.SavedGames.ImportSuccess" xml:space="preserve">
+    <value>{0} gespeicherte Spiele importiert.</value>
+  </data>
+  <data name="L.SavedGames.ImportTitle" xml:space="preserve">
+    <value>Gespeicherte Spiele importieren</value>
+  </data>
+  <data name="L.SavedGames.EmptyText" xml:space="preserve">
+    <value>Starten Sie ein neues Spiel und es wird nach jedem Zug automatisch gespeichert.</value>
+  </data>
+  <data name="L.SavedGames.EmptyTitle" xml:space="preserve">
+    <value>Keine gespeicherten Spiele</value>
+  </data>
+  <data name="L.SavedGames.Eyebrow" xml:space="preserve">
+    <value>GESPEICHERTE SPIELE</value>
+  </data>
+  <data name="L.SavedGames.Meta" xml:space="preserve">
+    <value>{0} Spalten · {1} Würfel</value>
+  </data>
+  <data name="L.SavedGames.Mode.Lan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="L.SavedGames.Progress" xml:space="preserve">
+    <value>{0}/{1} Zellen gefüllt</value>
+  </data>
+  <data name="L.SavedGames.SavedAt" xml:space="preserve">
+    <value>Gespeichert {0}</value>
+  </data>
+  <data name="L.SavedGames.Subtitle" xml:space="preserve">
+    <value>Wählen Sie ein gespeichertes Spiel oder löschen Sie diejenigen, die Sie nicht mehr benötigen.</value>
+  </data>
+  <data name="L.SavedGames.Title" xml:space="preserve">
+    <value>Machen Sie dort weiter, wo Sie aufgehört haben</value>
+  </data>
+  <data name="L.SavedGames.Turn" xml:space="preserve">
+    <value>Abbiegen: {0}</value>
+  </data>
+  <data name="L.Settings.AnimationFpsHint" xml:space="preserve">
+    <value>Bilder pro Sekunde für alle Animationen (24–999).</value>
+  </data>
+  <data name="L.Settings.AutoCalculate" xml:space="preserve">
+    <value>AUTOMATISCHE BERECHNUNG</value>
+  </data>
+  <data name="L.Settings.AutoCalculateOption" xml:space="preserve">
+    <value>Zeigen Sie die Abschnittssummen und das Gesamtergebnis während des Spiels an</value>
+  </data>
+  <data name="L.Settings.AutoCalculateSubtitle" xml:space="preserve">
+    <value>Zeigt die Abschnittssummen und das Gesamtergebnis während des Spiels an.</value>
+  </data>
+  <data name="L.Settings.Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="L.Settings.BotDifficulty" xml:space="preserve">
+    <value>BOT SCHWIERIGKEIT</value>
+  </data>
+  <data name="L.Settings.BotExpert" xml:space="preserve">
+    <value>Experte</value>
+  </data>
+  <data name="L.Settings.BotHard" xml:space="preserve">
+    <value>Hart</value>
+  </data>
+  <data name="L.Settings.BotMaster" xml:space="preserve">
+    <value>Master</value>
+  </data>
+  <data name="L.Settings.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.Settings.CustomAccent" xml:space="preserve">
+    <value>Akzent</value>
+  </data>
+  <data name="L.Settings.CustomBackground" xml:space="preserve">
+    <value>Hintergrund</value>
+  </data>
+  <data name="L.Settings.CustomContrastWarning" xml:space="preserve">
+    <value>Geringer Farbkontrast – Text oder Akzente können schwer lesbar sein.</value>
+  </data>
+  <data name="L.Settings.CustomDice" xml:space="preserve">
+    <value>WÜRFELFARBEN</value>
+  </data>
+  <data name="L.Settings.CustomDie1" xml:space="preserve">
+    <value>Stirb 1</value>
+  </data>
+  <data name="L.Settings.CustomDie2" xml:space="preserve">
+    <value>Stirb 2</value>
+  </data>
+  <data name="L.Settings.CustomDie3" xml:space="preserve">
+    <value>Stirb 3</value>
+  </data>
+  <data name="L.Settings.CustomDie4" xml:space="preserve">
+    <value>Stirb 4</value>
+  </data>
+  <data name="L.Settings.CustomDie5" xml:space="preserve">
+    <value>Stirb 5</value>
+  </data>
+  <data name="L.Settings.CustomDie6" xml:space="preserve">
+    <value>Stirb 6</value>
+  </data>
+  <data name="L.Settings.CustomInvalid" xml:space="preserve">
+    <value>Geben Sie eine Farbe als #RRGGBB ein.</value>
+  </data>
+  <data name="L.Settings.CustomPresets" xml:space="preserve">
+    <value>Schnelle Farben</value>
+  </data>
+  <data name="L.Settings.CustomReset" xml:space="preserve">
+    <value>Standardfarben wiederherstellen</value>
+  </data>
+  <data name="L.Settings.CustomSurface" xml:space="preserve">
+    <value>Oberflächen</value>
+  </data>
+  <data name="L.Settings.CustomText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="L.Settings.CustomTheme" xml:space="preserve">
+    <value>BENUTZERDEFINIERTES THEMA</value>
+  </data>
+  <data name="L.Settings.CustomThemeHint" xml:space="preserve">
+    <value>Wählen Sie Farben aus oder geben Sie einen genauen Hex-Code ein (#RRGGBB). Änderungen werden sofort wirksam.</value>
+  </data>
+  <data name="L.Settings.DiceCount" xml:space="preserve">
+    <value>WÜRFELZÄHLUNG</value>
+  </data>
+  <data name="L.Settings.DiceFive" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="L.Settings.DiceSix" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="L.Settings.DiceUnit" xml:space="preserve">
+    <value>Würfel</value>
+  </data>
+  <data name="L.Settings.Eyebrow" xml:space="preserve">
+    <value>EINSTELLUNGEN</value>
+  </data>
+  <data name="L.Settings.Face" xml:space="preserve">
+    <value>WÜRFELGESICHTER</value>
+  </data>
+  <data name="L.Settings.Language" xml:space="preserve">
+    <value>SPRACHE</value>
+  </data>
+  <data name="L.Settings.LoadError" xml:space="preserve">
+    <value>Die Einstellungen wurden auf die Standardwerte zurückgesetzt. Details: {0}</value>
+  </data>
+  <data name="L.Settings.LoadErrorTitle" xml:space="preserve">
+    <value>Einstellungen wurden nicht geladen</value>
+  </data>
+  <data name="L.Settings.Numbers" xml:space="preserve">
+    <value>Zahlen</value>
+  </data>
+  <data name="L.Settings.NumbersSubtitle" xml:space="preserve">
+    <value>Wert wird als Zahl angezeigt</value>
+  </data>
+  <data name="L.Settings.Pips" xml:space="preserve">
+    <value>Kerne</value>
+  </data>
+  <data name="L.Settings.PipsSubtitle" xml:space="preserve">
+    <value>Klassischer Würfel-Look</value>
+  </data>
+  <data name="L.Settings.Preview" xml:space="preserve">
+    <value>Vorschau auf die Würfel.</value>
+  </data>
+  <data name="L.Settings.SafeMode" xml:space="preserve">
+    <value>Aktivieren Sie den abgesicherten Modus</value>
+  </data>
+  <data name="L.Settings.SafeModeHint" xml:space="preserve">
+    <value>Schaltet Animationen und Ton mit einem Klick aus.</value>
+  </data>
+  <data name="L.Settings.ReduceMotion" xml:space="preserve">
+    <value>REDUZIERTE BEWEGUNG</value>
+  </data>
+  <data name="L.Settings.ReduceMotionOption" xml:space="preserve">
+    <value>Schalten Sie Animationen aus und zeigen Sie sofort den Endzustand an.</value>
+  </data>
+  <data name="L.Settings.Reset" xml:space="preserve">
+    <value>Auf Standardeinstellungen zurücksetzen</value>
+  </data>
+  <data name="L.Settings.ResetConfirm" xml:space="preserve">
+    <value>Möchten Sie alle Einstellungen auf ihre Standardwerte zurücksetzen?</value>
+  </data>
+  <data name="L.Settings.ResetTitle" xml:space="preserve">
+    <value>Einstellungen zurücksetzen</value>
+  </data>
+  <data name="L.Settings.Roman" xml:space="preserve">
+    <value>Römische Ziffern</value>
+  </data>
+  <data name="L.Settings.RomanSubtitle" xml:space="preserve">
+    <value>Wert wird in römischen Ziffern angezeigt</value>
+  </data>
+  <data name="L.Settings.SaveError" xml:space="preserve">
+    <value>Beim Speichern der Einstellungen ist ein Fehler aufgetreten: {0}</value>
+  </data>
+  <data name="L.Settings.SaveErrorTitle" xml:space="preserve">
+    <value>Einstellungen wurden nicht gespeichert</value>
+  </data>
+  <data name="L.Settings.Size" xml:space="preserve">
+    <value>WÜRFELGRÖSSE</value>
+  </data>
+  <data name="L.Settings.Sound" xml:space="preserve">
+    <value>KLANG</value>
+  </data>
+  <data name="L.Settings.SoundOption" xml:space="preserve">
+    <value>Spielen Sie Würfel, Punkte und Game-Over-Sounds.</value>
+  </data>
+  <data name="L.Settings.StraightInfo" xml:space="preserve">
+    <value>Gerade: 66 Punkte aus dem ersten Wurf, 56 aus dem zweiten, 46 aus dem dritten.</value>
+  </data>
+  <data name="L.Settings.Subtitle" xml:space="preserve">
+    <value>Wählen Sie Würfel, Aussehen, Sprache und Wertungsverhalten</value>
+  </data>
+  <data name="L.Settings.SupportButton" xml:space="preserve">
+    <value>Unterstützung für Ko-Fi</value>
+  </data>
+  <data name="L.Settings.SupportEyebrow" xml:space="preserve">
+    <value>UNTERSTÜTZEN SIE DIE ENTWICKLUNG</value>
+  </data>
+  <data name="L.Settings.SupportOpenError" xml:space="preserve">
+    <value>Der Link konnte in Ihrem Browser nicht geöffnet werden. Besuchen Sie es manuell: {0}</value>
+  </data>
+  <data name="L.Settings.SupportOpenErrorTitle" xml:space="preserve">
+    <value>Link konnte nicht geöffnet werden</value>
+  </data>
+  <data name="L.Settings.SupportText" xml:space="preserve">
+    <value>Wenn Ihnen das Spiel gefällt, können Sie seine Entwicklung auf Ko-fi unterstützen. Jede Spende trägt dazu bei, neue Funktionen und Verbesserungen zu ermöglichen. Danke schön!</value>
+  </data>
+  <data name="L.Settings.SupportTitle" xml:space="preserve">
+    <value>Yamb wächst mit Ihnen</value>
+  </data>
+  <data name="L.Settings.Theme" xml:space="preserve">
+    <value>THEMA</value>
+  </data>
+  <data name="L.Settings.ThemeCustom" xml:space="preserve">
+    <value>Brauch</value>
+  </data>
+  <data name="L.Settings.ThemeCustomSubtitle" xml:space="preserve">
+    <value>Deine Farben</value>
+  </data>
+  <data name="L.Settings.ThemeDark" xml:space="preserve">
+    <value>Dunkel</value>
+  </data>
+  <data name="L.Settings.ThemeDarkSubtitle" xml:space="preserve">
+    <value>Neutral dunkel</value>
+  </data>
+  <data name="L.Settings.ThemeEmerald" xml:space="preserve">
+    <value>Smaragd</value>
+  </data>
+  <data name="L.Settings.ThemeEmeraldSubtitle" xml:space="preserve">
+    <value>Waldgrün</value>
+  </data>
+  <data name="L.Settings.ThemeHint" xml:space="preserve">
+    <value>Licht: Weiß und Hellblau. Dunkel: Marineblau und Weiß. Andere Themen sorgen für einen stärkeren Akzent.</value>
+  </data>
+  <data name="L.Settings.ThemeLight" xml:space="preserve">
+    <value>Licht</value>
+  </data>
+  <data name="L.Settings.ThemeLightSubtitle" xml:space="preserve">
+    <value>Neutral · Standard</value>
+  </data>
+  <data name="L.Settings.ThemeMidnight" xml:space="preserve">
+    <value>Mitternacht</value>
+  </data>
+  <data name="L.Settings.ThemeMidnightSubtitle" xml:space="preserve">
+    <value>Tiefblaue Nacht</value>
+  </data>
+  <data name="L.Settings.ThemeRose" xml:space="preserve">
+    <value>Rose</value>
+  </data>
+  <data name="L.Settings.ThemeRoseSubtitle" xml:space="preserve">
+    <value>Sanftes Beerenlicht</value>
+  </data>
+  <data name="L.Settings.ThemeSunset" xml:space="preserve">
+    <value>Sonnenuntergang</value>
+  </data>
+  <data name="L.Settings.ThemeSunsetSubtitle" xml:space="preserve">
+    <value>Warmer Bernsteinglanz</value>
+  </data>
+  <data name="L.Settings.Title" xml:space="preserve">
+    <value>Passen Sie das Spiel an</value>
+  </data>
+  <data name="L.Update.AvailableTooltip" xml:space="preserve">
+    <value>Version {0} ist verfügbar. Klicken Sie hier, um es herunterzuladen und zu installieren.</value>
+  </data>
+  <data name="L.Update.Button" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="L.Update.ButtonWithVersion" xml:space="preserve">
+    <value>v{0} aktualisieren</value>
+  </data>
+  <data name="L.New.LanVerificationCode" xml:space="preserve">
+    <value>Verifizierungscode: {0}</value>
+  </data>
+  <data name="L.New.LanConfirmHost" xml:space="preserve">
+    <value>Pr?fe, ob der Code auf dem Host ?bereinstimmt: {0}
+
+Verbindung fortsetzen?</value>
+  </data>
+  <data name="L.New.LanConfirmHostTitle" xml:space="preserve">
+    <value>Host best?tigen</value>
+  </data>
+  <data name="L.Settings.LanguageGerman" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+</root>

@@ -54,4 +54,5 @@ public sealed class LanWelcome
     public string? GuestName { get; set; }
     public string? ReconnectToken { get; set; }
     public string? CertificateAuthTag { get; set; }
+    public string? HostFingerprint { get; set; }
 }

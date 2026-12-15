@@ -540,6 +540,7 @@ public partial class SettingsView : UserControl
         RomanRadio.IsChecked = _viewModel.FaceStyle == DiceFaceStyle.Roman;
         LanguageSerbianRadio.IsChecked = _viewModel.Language == AppLanguage.Serbian;
         LanguageEnglishRadio.IsChecked = _viewModel.Language == AppLanguage.English;
+        LanguageGermanRadio.IsChecked = _viewModel.Language == AppLanguage.German;
         AutoCalculateCheck.IsChecked = _viewModel.AutoCalculate;
         BotNormalRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Normal;
         BotHardRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Hard;
@@ -597,7 +598,11 @@ public partial class SettingsView : UserControl
     {
         if (!_loaded) return;
 
-        var language = LanguageEnglishRadio.IsChecked == true ? AppLanguage.English : AppLanguage.Serbian;
+        var language = LanguageGermanRadio.IsChecked == true
+            ? AppLanguage.German
+            : LanguageEnglishRadio.IsChecked == true
+                ? AppLanguage.English
+                : AppLanguage.Serbian;
         if (_viewModel.Language == language) return;
 
         _viewModel.SetLanguage(language);

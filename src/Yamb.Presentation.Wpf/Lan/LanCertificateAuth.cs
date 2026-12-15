@@ -11,6 +11,13 @@ namespace Yamb.Presentation.Wpf.Lan;
 /// </summary>
 internal static class LanCertificateAuth
 {
+    public static string CertificateCode(byte[]? rawCertificate)
+    {
+        if (rawCertificate is null || rawCertificate.Length == 0) return string.Empty;
+        byte[] hash = SHA256.HashData(rawCertificate);
+        return $"{hash[0]:X2}{hash[1]:X2}-{hash[2]:X2}{hash[3]:X2}";
+    }
+
     public static string ComputeTag(byte[]? rawCertificate, string? pin)
     {
         if (rawCertificate is null || rawCertificate.Length == 0 || string.IsNullOrEmpty(pin))

@@ -14,7 +14,8 @@ public enum DiceFaceStyle
 public enum AppLanguage
 {
     Serbian,
-    English
+    English,
+    German
 }
 
 public static class WpfSettings

@@ -13,14 +13,14 @@ public static class ErrorText
         if (exception is GameException gameEx)
             return FromGame(gameEx);
 
-        if (Localization.Language == AppLanguage.English) return exception.Message;
+        if (Localization.Language != AppLanguage.Serbian) return exception.Message;
 
         return TranslateDynamic(exception.Message);
     }
 
     private static string FromGame(GameException ex)
     {
-        if (Localization.Language == AppLanguage.English) return ex.Message;
+        if (Localization.Language != AppLanguage.Serbian) return ex.Message;
 
         return ex.Code switch
         {
@@ -33,7 +33,7 @@ public static class ErrorText
 
     private static string FromDomain(DomainException ex)
     {
-        if (Localization.Language == AppLanguage.English) return ex.Message;
+        if (Localization.Language != AppLanguage.Serbian) return ex.Message;
 
         return ex.Code switch
         {

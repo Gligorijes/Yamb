@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -9,6 +10,7 @@ using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
 using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
+using Yamb.Presentation.Wpf.ViewModels;
 using Yamb.Presentation.Wpf.Views;
 
 namespace Yamb.Presentation.Wpf;
@@ -21,12 +23,9 @@ public partial class MainWindow : Window
     private readonly ILeaderboardService _leaderboardService;
     private readonly IBotAdvisor _botAdvisor;
     private readonly GameRuleset _rules;
+    private readonly MainWindowViewModel _viewModel = new();
     private bool _started;
-    private bool _isFullscreen;
-    private string _breadcrumbKey = "L.Nav.Menu";
     private WindowState _previousState = WindowState.Normal;
-    private string? _updateReleaseUrl;
-    private UpdateCheckResult? _pendingUpdateResult;
 
     public MainWindow(
         IGameService gameService,
@@ -40,6 +39,7 @@ public partial class MainWindow : Window
         _botAdvisor = botAdvisor;
         _rules = rules;
         Localization.LanguageChanged += OnLanguageChanged;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         Loaded += OnWindowLoaded;
         Closed += OnWindowClosed;
     }
@@ -47,15 +47,28 @@ public partial class MainWindow : Window
     private void OnWindowClosed(object? sender, EventArgs e)
     {
         Localization.LanguageChanged -= OnLanguageChanged;
+        _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
         Loaded -= OnWindowLoaded;
     }
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
-        BreadcrumbText.Text = Localization.Text(_breadcrumbKey);
-        FullscreenButton.ToolTip = Localization.Text(
-            _isFullscreen ? "L.Main.ExitFullscreen" : "L.Main.Fullscreen");
-        RefreshUpdateButtonText();
+        _viewModel.RefreshLocalization();
+        ApplyViewModelToUi();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) => ApplyViewModelToUi();
+
+    private void ApplyViewModelToUi()
+    {
+        if (BreadcrumbText is null) return;
+        BreadcrumbText.Text = _viewModel.BreadcrumbText;
+        FullscreenButton.Content = _viewModel.FullscreenGlyph;
+        FullscreenButton.ToolTip = Localization.Text(_viewModel.FullscreenTooltipKey);
+        UpdateButton.Visibility = _viewModel.UpdateButtonVisible ? Visibility.Visible : Visibility.Collapsed;
+        UpdateButton.ToolTip = _viewModel.UpdateButtonTooltip;
+        UpdateButtonText.Text = _viewModel.UpdateButtonText;
+        SetActiveNav(_viewModel.BreadcrumbKey);
     }
 
     private async void OnWindowLoaded(object sender, RoutedEventArgs e)
@@ -64,7 +77,7 @@ public partial class MainWindow : Window
         if (_started) return;
         _started = true;
         await ShowMenuAsync();
-        _ = CheckForUpdatesInBackgroundAsync();
+        _ = _viewModel.CheckForUpdatesAsync();
     }
 
     private async Task ShowMenuAsync()
@@ -92,8 +105,8 @@ public partial class MainWindow : Window
 
     private void Navigate(FrameworkElement view, string breadcrumbKey)
     {
-        _breadcrumbKey = breadcrumbKey;
-        BreadcrumbText.Text = Localization.Text(breadcrumbKey);
+        _viewModel.SetBreadcrumb(breadcrumbKey);
+        BreadcrumbText.Text = _viewModel.BreadcrumbText;
         SetActiveNav(breadcrumbKey);
         PageHost.Content = view;
         UiAnimations.SlideIn(view);
@@ -145,156 +158,59 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task CheckForUpdatesInBackgroundAsync()
-    {
-        try
-        {
-            // Show a cached result immediately so the button appears even offline.
-            if (!string.IsNullOrWhiteSpace(WpfSettings.LatestAvailableVersion)
-                && UpdateChecker.IsNewer(WpfSettings.LatestAvailableVersion, BuildInfo.Version))
-            {
-                _updateReleaseUrl = WpfSettings.LatestReleaseUrl;
-                ShowUpdateAvailable(WpfSettings.LatestAvailableVersion);
-            }
-
-            var lastCheck = WpfSettings.LastUpdateCheckUtc;
-            if (lastCheck.HasValue && DateTime.UtcNow - lastCheck.Value < TimeSpan.FromHours(6))
-                return;
-
-            var result = await UpdateChecker.CheckAsync();
-            WpfSettings.LastUpdateCheckUtc = DateTime.UtcNow;
-
-            if (result.Status == UpdateCheckStatus.Available && !string.IsNullOrWhiteSpace(result.LatestVersion))
-            {
-                string? bestUrl = result.ReleaseUrl ?? result.DownloadUrl;
-                WpfSettings.LatestAvailableVersion = result.LatestVersion;
-                WpfSettings.LatestReleaseUrl = bestUrl;
-                WpfSettings.Save();
-                _updateReleaseUrl = bestUrl;
-                _pendingUpdateResult = result;
-                ShowUpdateAvailable(result.LatestVersion);
-                return;
-            }
-
-            if (result.Status == UpdateCheckStatus.UpToDate)
-            {
-                WpfSettings.LatestAvailableVersion = null;
-                WpfSettings.LatestReleaseUrl = null;
-                WpfSettings.Save();
-                HideUpdateButton();
-            }
-            // On failure keep cached state (might just be offline).
-        }
-        catch
-        {
-            // Update check is optional and must never affect app startup.
-        }
-    }
-
-    private void HideUpdateButton()
-    {
-        if (!Dispatcher.CheckAccess())
-        {
-            Dispatcher.Invoke(HideUpdateButton);
-            return;
-        }
-
-        UpdateButton.Visibility = Visibility.Collapsed;
-        UpdateButton.ToolTip = null;
-        UpdateButtonText.Text = Localization.Text("L.Update.Button");
-    }
-
-    private void ShowUpdateAvailable(string latestVersion)
-    {
-        if (!Dispatcher.CheckAccess())
-        {
-            Dispatcher.Invoke(() => ShowUpdateAvailable(latestVersion));
-            return;
-        }
-
-        UpdateButton.Visibility = Visibility.Visible;
-        UpdateButton.ToolTip = Localization.Format("L.Update.AvailableTooltip", latestVersion);
-        UpdateButtonText.Text = Localization.Format("L.Update.ButtonWithVersion", latestVersion);
-    }
-
-    private void RefreshUpdateButtonText()
-    {
-        if (UpdateButton.Visibility != Visibility.Visible) return;
-        string version = WpfSettings.LatestAvailableVersion ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(version))
-        {
-            UpdateButtonText.Text = Localization.Text("L.Update.Button");
-            UpdateButton.ToolTip = Localization.Text("L.Update.Button");
-            return;
-        }
-
-        UpdateButton.ToolTip = Localization.Format("L.Update.AvailableTooltip", version);
-        UpdateButtonText.Text = Localization.Format("L.Update.ButtonWithVersion", version);
-    }
-
     private async void OnUpdateButtonClick(object sender, RoutedEventArgs e)
     {
-        string fallbackUrl = _updateReleaseUrl
-            ?? WpfSettings.LatestReleaseUrl
-            ?? "https://github.com/Gligorijes/Yamb/releases/latest";
-
         UpdateButton.IsEnabled = false;
         try
         {
-            var result = _pendingUpdateResult;
-            if (result is null || !string.Equals(result.LatestVersion, WpfSettings.LatestAvailableVersion, StringComparison.Ordinal))
+            var outcome = await _viewModel.DownloadLatestUpdateAsync();
+            if (outcome.Success && outcome.InstallerPath is not null)
             {
-                UpdateButtonText.Text = Localization.Text("L.Help.CheckingUpdates");
-                result = await UpdateChecker.CheckAsync();
-            }
-
-            if (UpdateInstaller.CanAutoInstall(result))
-            {
-                _pendingUpdateResult = result;
-                UpdateButtonText.Text = Localization.Format("L.Help.DownloadingUpdate", 0);
-                var progress = new Progress<double>(value =>
-                {
-                    UpdateButtonText.Text = Localization.Format(
-                        "L.Help.DownloadingUpdate",
-                        (int)Math.Round(Math.Clamp(value, 0, 1) * 100));
-                });
-                string installer = await UpdateInstaller.DownloadUpdateAsync(result, progress);
-                UpdateButtonText.Text = Localization.Text("L.Help.UpdateDownloaded");
                 var confirm = MessageBox.Show(
                     this,
-                    Localization.Format("L.Help.UpdateReadyConfirm", result.LatestVersion ?? ""),
+                    Localization.Format("L.Help.UpdateReadyConfirm", _viewModel.PendingUpdate?.LatestVersion ?? WpfSettings.LatestAvailableVersion ?? ""),
                     Localization.Text("L.Help.UpdateReadyTitle"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
                 if (confirm == MessageBoxResult.Yes)
                 {
                     UpdateInstaller.StartInstallerAndShutdown(
-                        installer,
+                        outcome.InstallerPath,
                         () => System.Windows.Application.Current.Shutdown());
-                    return;
                 }
-
                 return;
             }
 
-            string url = result.DownloadUrl ?? result.ReleaseUrl ?? fallbackUrl;
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-        }
-        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or System.IO.IOException
-            or System.IO.InvalidDataException or InvalidOperationException or UnauthorizedAccessException
-            or TaskCanceledException or System.ComponentModel.Win32Exception)
-        {
-            MessageBox.Show(
-                this,
-                Localization.Format("L.Help.UpdateDownloadFailed", ex.Message),
-                Localization.Text("L.Help.UpdateDownloadFailedTitle"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
+            if (!string.IsNullOrWhiteSpace(outcome.ErrorMessage))
+            {
+                MessageBox.Show(
+                    this,
+                    Localization.Format("L.Help.UpdateDownloadFailed", outcome.ErrorMessage),
+                    Localization.Text("L.Help.UpdateDownloadFailedTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            string url = _viewModel.FallbackUrl;
+            try
+            {
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                MessageBox.Show(
+                    this,
+                    Localization.Format("L.Help.UpdateError", url),
+                    Localization.Text("L.Help.UpdateErrorTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
         finally
         {
             UpdateButton.IsEnabled = true;
-            RefreshUpdateButtonText();
+            _viewModel.RefreshLocalization();
         }
     }
 
@@ -419,7 +335,7 @@ public partial class MainWindow : Window
             ToggleFullscreen();
             e.Handled = true;
         }
-        else if (e.Key == Key.Escape && _isFullscreen)
+        else if (e.Key == Key.Escape && _viewModel.IsFullscreen)
         {
             ToggleFullscreen();
             e.Handled = true;
@@ -428,24 +344,20 @@ public partial class MainWindow : Window
 
     private void ToggleFullscreen()
     {
-        if (!_isFullscreen)
+        if (!_viewModel.IsFullscreen)
         {
             _previousState = WindowState;
             WindowState = WindowState.Normal;
             Topmost = true;
             WindowState = WindowState.Maximized;
-            _isFullscreen = true;
-            FullscreenButton.Content = "\uE73F";
-            FullscreenButton.ToolTip = Localization.Text("L.Main.ExitFullscreen");
+            _viewModel.SetFullscreen(true);
             return;
         }
 
         Topmost = false;
         WindowState = WindowState.Normal;
         WindowState = _previousState;
-        _isFullscreen = false;
-        FullscreenButton.Content = "\uE740";
-        FullscreenButton.ToolTip = Localization.Text("L.Main.Fullscreen");
+        _viewModel.SetFullscreen(false);
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs e)

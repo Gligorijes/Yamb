@@ -1338,4 +1338,18 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   <data name="L.Update.ButtonWithVersion" xml:space="preserve">
     <value>Ažuriraj v{0}</value>
   </data>
+  <data name="L.New.LanVerificationCode" xml:space="preserve">
+    <value>Kod za proveru: {0}</value>
+  </data>
+  <data name="L.New.LanConfirmHost" xml:space="preserve">
+    <value>Proveri da li se kod na hostu poklapa: {0}
+
+Nastaviti povezivanje?</value>
+  </data>
+  <data name="L.New.LanConfirmHostTitle" xml:space="preserve">
+    <value>Potvrda doma?ina</value>
+  </data>
+  <data name="L.Settings.LanguageGerman" xml:space="preserve">
+    <value>Nema?ki</value>
+  </data>
 </root>

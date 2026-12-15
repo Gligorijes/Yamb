@@ -1,5 +1,13 @@
 # Istorija verzija / Build history
 
+## [Unreleased]
+- `MainWindow` je prebačen na `MainWindowViewModel` (navigacija/breadcrumb, fullscreen stanje i update dugme/proces).
+- Dodat je nemački jezik (`Strings.de.resx`, `AppLanguage.German`) i izbor jezika u podešavanjima.
+- LAN bez PIN-a sada prikazuje kratak verifikacioni kod hosta koji gost potvrđuje pre povezivanja (zaštita od MITM-a i kada PIN nije podešen).
+- Popravljeno je očuvanje UTF-8 BOM-a u PowerShell skriptama sa srpskim prevodima (sprečava mojibake u E2E testovima).
+- Winget PR za 1.2.5 je poslat: https://github.com/microsoft/winget-pkgs/pull/506931
+- Baseline screenshotovi su osveženi nakon dodavanja nemačkog jezika.
+
 ## [1.2.5] - 2026-12-15
 - LAN PIN sada kriptografski vezuje TLS sertifikat hosta (HMAC-SHA256 preko SHA-256 sertifikata u Welcome poruci), pa klijent koji zna PIN odbija MITM zamenu sertifikata; protokol je verzije 3.
 - Dodat je automatski visual regression: `tools/wpf-visual-regression.ps1` poredi sveže screenshotove sa baseline-om uz toleranciju i pokrece se u CI-ju; baseline screenshotovi su regenerisani.

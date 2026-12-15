@@ -37,6 +37,16 @@ public class LanCertificateAuthTests
     }
 
     [Fact]
+    public void CertificateCode_IsShortStableFingerprint()
+    {
+        byte[] cert = { 1, 2, 3, 4, 5 };
+        string code = Yamb.Presentation.Wpf.Lan.LanCertificateAuth.CertificateCode(cert);
+        code.Should().MatchRegex("^[0-9A-F]{4}-[0-9A-F]{4}$");
+        code.Should().Be(Yamb.Presentation.Wpf.Lan.LanCertificateAuth.CertificateCode(cert));
+        Yamb.Presentation.Wpf.Lan.LanCertificateAuth.CertificateCode(Array.Empty<byte>()).Should().BeEmpty();
+    }
+
+    [Fact]
     public void Verify_ChecksCertificateAndPin()
     {
         byte[] cert = { 1, 2, 3, 4, 5 };

@@ -59,12 +59,14 @@ public sealed class LanHostServer : IAsyncDisposable
         _approveJoin = approveJoin;
         _requestLog = string.IsNullOrWhiteSpace(logPath) ? null : new LanRequestLog(logPath);
         _certificate = CreateCertificate();
+        CertificateCode = LanCertificateAuth.CertificateCode(_certificate.RawData);
         _listener = new TcpListener(IPAddress.Any, 0);
         _listener.Start();
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
     }
 
     public int Port { get; }
+    public string CertificateCode { get; }
     public Task<string> GuestHello => _guestHello.Task;
     public bool IsGuestConnected => _activeSession is not null;
 
@@ -194,7 +196,8 @@ public sealed class LanHostServer : IAsyncDisposable
                         ReconnectToken = _guestToken,
                         CertificateAuthTag = string.IsNullOrEmpty(_pin)
                             ? null
-                            : LanCertificateAuth.ComputeTag(_certificate.RawData, _pin)
+                            : LanCertificateAuth.ComputeTag(_certificate.RawData, _pin),
+                        HostFingerprint = CertificateCode
                     }, welcomeCts.Token);
 
                     if (!reconnect)

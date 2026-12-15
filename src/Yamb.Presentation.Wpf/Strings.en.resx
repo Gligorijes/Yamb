@@ -1343,4 +1343,18 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   <data name="L.Update.ButtonWithVersion" xml:space="preserve">
     <value>Update v{0}</value>
   </data>
+  <data name="L.New.LanVerificationCode" xml:space="preserve">
+    <value>Verification code: {0}</value>
+  </data>
+  <data name="L.New.LanConfirmHost" xml:space="preserve">
+    <value>Check that the code matches the host: {0}
+
+Continue connecting?</value>
+  </data>
+  <data name="L.New.LanConfirmHostTitle" xml:space="preserve">
+    <value>Verify host</value>
+  </data>
+  <data name="L.Settings.LanguageGerman" xml:space="preserve">
+    <value>German</value>
+  </data>
 </root>

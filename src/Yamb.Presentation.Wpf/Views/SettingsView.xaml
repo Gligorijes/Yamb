@@ -390,6 +390,8 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="12" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
                                 <RadioButton x:Name="LanguageSerbianRadio"
@@ -407,6 +409,14 @@
                                              FontSize="13"
                                              Checked="OnLanguageChanged"
                                              AutomationProperties.AutomationId="LanguageEnglish" />
+
+                                <RadioButton x:Name="LanguageGermanRadio"
+                                             Grid.Column="4"
+                                             GroupName="Language"
+                                             Content="Deutsch"
+                                             FontSize="13"
+                                             Checked="OnLanguageChanged"
+                                             AutomationProperties.AutomationId="LanguageGerman" />
                             </Grid>
 
                             <Border Height="1"

@@ -25,7 +25,7 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 - One-click safe mode in Settings that disables animations and sound.
 - Local top-50 leaderboard per column count, with a separate entry for each player.
 - Seven themes: Light (default, white and light blue), Dark (navy and white), Midnight, Emerald, Sunset, Rose and a Custom theme maker with per-colour hex input, quick presets and live preview.
-- Serbian and English interface.
+- Serbian, English and German interface.
 - Keyboard shortcuts, F1 help and searchable rules.
 - Pips, numbers and Roman-numeral dice faces.
 - Special celebration for a handwritten Jamb in the Hand column.
