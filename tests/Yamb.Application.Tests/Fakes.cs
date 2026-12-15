@@ -31,6 +31,9 @@ internal sealed class FakeGameRepository : IGameRepository
             _games.Values
                 .Select(g => GameSummaryDto.FromGame(g, DateTime.UtcNow))
                 .ToList());
+
+    public Task<IReadOnlyList<YambGame>> ListAllAsync() =>
+        Task.FromResult<IReadOnlyList<YambGame>>(_games.Values.ToList());
 }
 
 internal sealed class BlockingGameRepository : IGameRepository
@@ -62,6 +65,8 @@ internal sealed class BlockingGameRepository : IGameRepository
     public Task DeleteAsync(Guid id) => _inner.DeleteAsync(id);
 
     public Task<IReadOnlyList<GameSummaryDto>> ListSummariesAsync() => _inner.ListSummariesAsync();
+
+    public Task<IReadOnlyList<YambGame>> ListAllAsync() => _inner.ListAllAsync();
 }
 
 internal sealed class FakeDomainEventPublisher : IDomainEventPublisher

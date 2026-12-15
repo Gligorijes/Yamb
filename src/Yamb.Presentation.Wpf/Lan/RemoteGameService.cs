@@ -43,6 +43,12 @@ public sealed class RemoteGameService : IGameService
     public async Task<IReadOnlyList<AvailableMoveDto>> GetAnnouncementCandidatesAsync(Guid gameId, int playerIndex) =>
         await RequestMovesAsync(new LanRequest { Method = LanMethod.GetAnnouncementCandidates, GameId = gameId, PlayerIndex = playerIndex });
 
+    public Task<string> ExportSavedGamesAsync() =>
+        throw new NotSupportedException("Remote client cannot export saved games.");
+
+    public Task<int> ImportSavedGamesAsync(string json) =>
+        throw new NotSupportedException("Remote client cannot import saved games.");
+
     public async Task<int> PreviewScoreAsync(Guid gameId, int playerIndex, Row row)
     {
         var moves = await GetAnnouncementCandidatesAsync(gameId, playerIndex);

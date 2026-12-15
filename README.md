@@ -21,7 +21,8 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 - 4 to 10 score columns, with 5 or 6 dice.
 - Live score totals with an option to hide them until the game ends.
 - Manual announcement confirmation right after the first roll of a turn.
-- Saved-game chooser with player summaries, progress, continue and delete actions.
+- Saved-game chooser with player summaries, progress, continue and delete actions, plus JSON export/import backup of all saved games.
+- One-click safe mode in Settings that disables animations and sound.
 - Local top-50 leaderboard per column count, with a separate entry for each player.
 - Seven themes: Light (default, white and light blue), Dark (navy and white), Midnight, Emerald, Sunset, Rose and a Custom theme maker with per-colour hex input, quick presets and live preview.
 - Serbian and English interface.
@@ -38,7 +39,7 @@ Download `YambSetup.exe` from the [latest release](https://github.com/Gligorijes
 2. Keep the default folder or choose another one.
 3. Launch Yamb from the Start Menu.
 
-The current installer is not code-signed yet, so Windows SmartScreen may show **Windows protected your PC**. If you downloaded the file from this repository's Releases page, choose **More info -> Run anyway**. Saved games and settings live in `%LOCALAPPDATA%\Yamb` and are preserved across upgrades and uninstalls.
+The current installer is signed with a **self-signed** certificate, so Windows SmartScreen may still show **Windows protected your PC** or an unknown publisher warning. If you downloaded the file from this repository's Releases page, choose **More info -> Run anyway**. Saved games and settings live in `%LOCALAPPDATA%\Yamb` and are preserved across upgrades and uninstalls.
 
 Windows 10 or newer is required; the .NET runtime is bundled, so nothing else needs to be installed.
 

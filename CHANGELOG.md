@@ -1,6 +1,8 @@
 # Istorija verzija / Build history
 
 ## [Unreleased]
+- Dodat je izvoz i uvoz sačuvanih partija u JSON backup fajl (`SavedGamesBackup`, verzija formata 1) sa dugmadima Export/Import na ekranu sačuvanih partija; uvoz validira format i oštećene partije.
+- Dodato je dugme „Uključi safe mode“ u podešavanjima koje jednim klikom isključuje animacije i zvuk.
 - Popravljen auto-update: `UpdateInstaller` sada zatvara preuzeti fajl pre `File.Move`-a, pa preuzimanje i provera SHA-256 digest-a rade na Windowsu bez `IOException` greske.
 
 ## [1.2.4] - 2026-12-15

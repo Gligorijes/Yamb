@@ -311,4 +311,10 @@ internal sealed class FakeLanGameService : IGameService
 
     public Task<int> PreviewScoreAsync(Guid gameId, int playerIndex, Row row) =>
         Task.FromResult(0);
+
+    public Task<string> ExportSavedGamesAsync() =>
+        Task.FromResult("{}");
+
+    public Task<int> ImportSavedGamesAsync(string json) =>
+        Task.FromResult(0);
 }

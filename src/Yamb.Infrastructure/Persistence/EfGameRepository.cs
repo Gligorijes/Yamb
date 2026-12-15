@@ -111,4 +111,31 @@ public sealed class EfGameRepository : IGameRepository
 
         return summaries;
     }
+
+    public async Task<IReadOnlyList<YambGame>> ListAllAsync()
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var rows = await db.SavedGames
+            .AsNoTracking()
+            .OrderByDescending(g => g.SavedAt)
+            .Select(g => g.SnapshotJson)
+            .ToListAsync();
+
+        var games = new List<YambGame>(rows.Count);
+        foreach (string json in rows)
+        {
+            try
+            {
+                var snapshot = JsonSerializer.Deserialize<GameSnapshot>(json);
+                if (snapshot is null) continue;
+                games.Add(YambGame.FromSnapshot(snapshot, _rules));
+            }
+            catch (Exception ex) when (ex is JsonException or DomainException or ArgumentException or InvalidOperationException)
+            {
+                _logger.LogWarning(ex, "Skipping unreadable saved game while exporting.");
+            }
+        }
+
+        return games;
+    }
 }

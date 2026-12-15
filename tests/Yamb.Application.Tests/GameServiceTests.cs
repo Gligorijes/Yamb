@@ -82,6 +82,42 @@ public class GameServiceTests
     }
 
     [Fact]
+    public async Task ExportThenImport_RestoresSavedGamesIncludingRulesAndDice()
+    {
+        var game = await _service.StartGameAsync(
+            new StartGameCommand(GameMode.SinglePlayer, new[] { "Ana" }, DiceCount: 5));
+        await _service.RollDiceAsync(game.Id, 0);
+        await _service.ToggleHoldAsync(game.Id, 0, 2);
+
+        string backup = await _service.ExportSavedGamesAsync();
+        backup.Should().Contain("\"FormatVersion\":1");
+
+        await _service.DeleteGameAsync(game.Id);
+        (await _service.ListGamesAsync()).Should().BeEmpty();
+
+        int imported = await _service.ImportSavedGamesAsync(backup);
+
+        imported.Should().Be(1);
+        var restored = await _service.GetGameAsync(game.Id);
+        restored.Id.Should().Be(game.Id);
+        restored.RollNumber.Should().Be(1);
+        restored.Dice.Dice.Should().HaveCount(5);
+        restored.Players[0].Scoresheet.TotalCells.Should().Be(91);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("{\"FormatVersion\":99,\"Games\":[]}")]
+    public async Task ImportSavedGames_InvalidBackup_ThrowsGameException(string json)
+    {
+        var act = () => _service.ImportSavedGamesAsync(json);
+
+        await act.Should().ThrowAsync<GameException>()
+            .Where(ex => ex.Code == GameErrorCode.InvalidRequest);
+    }
+
+    [Fact]
     public async Task StartGame_FiveDice_CreatesAndReloadsFiveDice()
     {
         var dto = await _service.StartGameAsync(

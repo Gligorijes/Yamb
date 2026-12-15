@@ -13,6 +13,8 @@ public interface IGameRepository
     Task DeleteAsync(Guid id);
 
     Task<IReadOnlyList<GameSummaryDto>> ListSummariesAsync();
+
+    Task<IReadOnlyList<YambGame>> ListAllAsync();
 }
 
 public interface ILeaderboardRepository

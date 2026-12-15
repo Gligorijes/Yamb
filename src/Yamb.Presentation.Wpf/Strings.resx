@@ -1029,6 +1029,36 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   <data name="L.SavedGames.DeleteYes" xml:space="preserve">
     <value>Obriši</value>
   </data>
+  <data name="L.SavedGames.Export" xml:space="preserve">
+    <value>Izvezi</value>
+  </data>
+  <data name="L.SavedGames.ExportFailed" xml:space="preserve">
+    <value>Izvoz nije uspeo: {0}</value>
+  </data>
+  <data name="L.SavedGames.ExportFailedTitle" xml:space="preserve">
+    <value>Izvoz sa?uvanih partija</value>
+  </data>
+  <data name="L.SavedGames.ExportSuccess" xml:space="preserve">
+    <value>Izvezeno je {0} sa?uvanih partija.</value>
+  </data>
+  <data name="L.SavedGames.ExportTitle" xml:space="preserve">
+    <value>Izvezi sa?uvane partije</value>
+  </data>
+  <data name="L.SavedGames.Import" xml:space="preserve">
+    <value>Uvezi</value>
+  </data>
+  <data name="L.SavedGames.ImportFailed" xml:space="preserve">
+    <value>Uvoz nije uspeo: {0}</value>
+  </data>
+  <data name="L.SavedGames.ImportFailedTitle" xml:space="preserve">
+    <value>Uvoz sa?uvanih partija</value>
+  </data>
+  <data name="L.SavedGames.ImportSuccess" xml:space="preserve">
+    <value>Uvezeno je {0} sa?uvanih partija.</value>
+  </data>
+  <data name="L.SavedGames.ImportTitle" xml:space="preserve">
+    <value>Uvezi sa?uvane partije</value>
+  </data>
   <data name="L.SavedGames.EmptyText" xml:space="preserve">
     <value>Započnite novu partiju i ona će se automatski sačuvati posle svakog poteza.</value>
   </data>
@@ -1181,6 +1211,12 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
   </data>
   <data name="L.Settings.Preview" xml:space="preserve">
     <value>Primer prikaza kockica.</value>
+  </data>
+  <data name="L.Settings.SafeMode" xml:space="preserve">
+    <value>Uklju?i safe mode</value>
+  </data>
+  <data name="L.Settings.SafeModeHint" xml:space="preserve">
+    <value>Isklju?uje animacije i zvuk jednim klikom.</value>
   </data>
   <data name="L.Settings.ReduceMotion" xml:space="preserve">
     <value>SMANJI ANIMACIJE</value>

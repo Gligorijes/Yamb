@@ -357,6 +357,8 @@ try {
 
     Invoke-ById $mainEl 'MenuResume'
     Check 'saved games chooser appears' ($null -ne (Wait-El { Find-ById $mainEl 'SavedGamesBack' }))
+    Check 'saved games export button present' ($null -ne (Wait-El { Find-ById $mainEl 'SavedGamesExport' }))
+    Check 'saved games import button present' ($null -ne (Find-ById $mainEl 'SavedGamesImport'))
     Check 'saved game card has delete action' ($null -ne (Wait-El { @(Get-CellsByIdPrefix $mainEl 'DeleteGame_') | Select-Object -First 1 }))
     $resumeGame = Wait-El { @(Get-CellsByIdPrefix $mainEl 'ResumeGame_') | Select-Object -First 1 }
     Check 'saved game card has continue action' ($null -ne $resumeGame)
@@ -604,6 +606,31 @@ try {
                 Start-Sleep -Milliseconds 500
                 $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
                 Check 'sound true persists' ($settingsJson -match '"SoundEnabled":true')
+            }
+
+            $safeMode = Wait-El { Find-ById $mainEl 'SafeMode' }
+            Check 'safe mode button present' ($null -ne $safeMode)
+            if ($safeMode) {
+                Invoke-ById $mainEl 'SafeMode'
+                Start-Sleep -Milliseconds 500
+                $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
+                Check 'safe mode disables motion and sound' (
+                    $settingsJson -match '"ReduceMotion":true' -and
+                    $settingsJson -match '"SoundEnabled":false')
+                $reduceMotion = Wait-El { Find-ById $mainEl 'ReduceMotion' }
+                if ($reduceMotion) {
+                    $reduceMotion.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+                    Start-Sleep -Milliseconds 400
+                }
+                $soundCheck = Wait-El { Find-ById $mainEl 'SoundEnabled' }
+                if ($soundCheck) {
+                    $soundCheck.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+                    Start-Sleep -Milliseconds 400
+                }
+                $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
+                Check 'safe mode restored' (
+                    $settingsJson -match '"ReduceMotion":false' -and
+                    $settingsJson -match '"SoundEnabled":true')
             }
 
             $animationFps = Find-ById $mainEl 'AnimationFpsSlider'

@@ -1,7 +1,10 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Text;
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Microsoft.Win32;
 using Yamb.Application.DTOs;
 using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
@@ -256,6 +259,85 @@ public partial class SavedGamesView : UserControl
         catch (Exception ex)
         {
             MessageBox.Show(Window.GetWindow(this), ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void OnExportClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = Localization.Text("L.SavedGames.ExportTitle"),
+            Filter = "Yamb backup (*.json)|*.json|All files (*.*)|*.*",
+            DefaultExt = ".json",
+            FileName = $"yamb-saved-games-{DateTime.Now:yyyyMMdd-HHmm}.json"
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+
+        try
+        {
+            string json = await _gameService.ExportSavedGamesAsync();
+            await File.WriteAllTextAsync(dialog.FileName, json, Encoding.UTF8);
+            MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.SavedGames.ExportSuccess", await CountGamesAsync()),
+                Localization.Text("L.SavedGames.ExportTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or GameException or NotSupportedException)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.SavedGames.ExportFailed", ErrorText.From(ex)),
+                Localization.Text("L.SavedGames.ExportFailedTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private async void OnImportClick(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = Localization.Text("L.SavedGames.ImportTitle"),
+            Filter = "Yamb backup (*.json)|*.json|All files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
+
+        try
+        {
+            string json = await File.ReadAllTextAsync(dialog.FileName, Encoding.UTF8);
+            int imported = await _gameService.ImportSavedGamesAsync(json);
+            await LoadAsync();
+            MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.SavedGames.ImportSuccess", imported),
+                Localization.Text("L.SavedGames.ImportTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or GameException or NotSupportedException)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                Localization.Format("L.SavedGames.ImportFailed", ErrorText.From(ex)),
+                Localization.Text("L.SavedGames.ImportFailedTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private async Task<int> CountGamesAsync()
+    {
+        try
+        {
+            return (await _gameService.ListGamesAsync()).Count;
+        }
+        catch
+        {
+            return 0;
         }
     }
 

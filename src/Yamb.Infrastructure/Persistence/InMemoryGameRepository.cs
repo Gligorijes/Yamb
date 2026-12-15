@@ -32,4 +32,7 @@ public sealed class InMemoryGameRepository : IGameRepository
                 .Select(g => GameSummaryDto.FromGame(g, _savedAt.GetValueOrDefault(g.Id)))
                 .OrderByDescending(s => s.SavedAt)
                 .ToList());
+
+    public Task<IReadOnlyList<YambGame>> ListAllAsync() =>
+        Task.FromResult<IReadOnlyList<YambGame>>(_games.Values.ToList());
 }

@@ -634,6 +634,18 @@ public partial class SettingsView : UserControl
         SaveSettings();
     }
 
+    private void OnSafeModeClick(object sender, RoutedEventArgs e)
+    {
+        WpfSettings.ReduceMotion = true;
+        WpfSettings.SoundEnabled = false;
+        SaveSettings();
+
+        _loaded = false;
+        ReduceMotionCheck.IsChecked = true;
+        SoundCheck.IsChecked = false;
+        _loaded = true;
+    }
+
     private void OnSoundChanged(object sender, RoutedEventArgs e)
     {
         if (!_loaded) return;

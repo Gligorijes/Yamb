@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Yamb.Application.DTOs;
@@ -6,6 +7,7 @@ using Yamb.Application.Interfaces;
 using Yamb.Application.Models;
 using Yamb.Domain.Aggregates;
 using Yamb.Domain.Enums;
+using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
 using Yamb.Domain.Services;
 
@@ -294,6 +296,63 @@ public sealed class GameService : IGameService
         var game = await LoadGameAsync(gameId);
         EnsureActingPlayer(game, playerIndex);
         return game.PreviewScore(row);
+    }
+
+    public async Task<string> ExportSavedGamesAsync()
+    {
+        var games = await _gameRepository.ListAllAsync();
+        var backup = new SavedGamesBackup
+        {
+            FormatVersion = SavedGamesBackup.CurrentFormatVersion,
+            ExportedAtUtc = DateTime.UtcNow,
+            Games = games.Select(game => game.ToSnapshot()).ToList()
+        };
+        return JsonSerializer.Serialize(backup);
+    }
+
+    public async Task<int> ImportSavedGamesAsync(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            throw new GameException("Backup file is empty.", GameErrorCode.InvalidRequest);
+
+        SavedGamesBackup? backup;
+        try
+        {
+            backup = JsonSerializer.Deserialize<SavedGamesBackup>(json);
+        }
+        catch (JsonException ex)
+        {
+            throw new GameException("Backup file is not valid JSON.", ex, GameErrorCode.InvalidRequest);
+        }
+
+        if (backup?.Games is null)
+            throw new GameException("Backup file does not contain any saved games.", GameErrorCode.InvalidRequest);
+        if (backup.FormatVersion != SavedGamesBackup.CurrentFormatVersion)
+            throw new GameException(
+                $"Unsupported backup format version {backup.FormatVersion}.",
+                GameErrorCode.InvalidRequest);
+
+        int imported = 0;
+        foreach (var snapshot in backup.Games)
+        {
+            if (snapshot is null)
+                throw new GameException("Backup contains an empty saved game.", GameErrorCode.InvalidRequest);
+
+            YambGame game;
+            try
+            {
+                game = YambGame.FromSnapshot(snapshot, _ruleset);
+            }
+            catch (Exception ex) when (ex is DomainException or ArgumentException or InvalidOperationException)
+            {
+                throw new GameException("Backup contains a damaged saved game.", ex, GameErrorCode.InvalidRequest);
+            }
+
+            await _gameRepository.SaveAsync(game);
+            imported++;
+        }
+
+        return imported;
     }
 
     private async Task<YambGame> LoadGameAsync(Guid gameId)

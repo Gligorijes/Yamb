@@ -1034,6 +1034,36 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   <data name="L.SavedGames.DeleteYes" xml:space="preserve">
     <value>Delete</value>
   </data>
+  <data name="L.SavedGames.Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="L.SavedGames.ExportFailed" xml:space="preserve">
+    <value>Export failed: {0}</value>
+  </data>
+  <data name="L.SavedGames.ExportFailedTitle" xml:space="preserve">
+    <value>Export saved games</value>
+  </data>
+  <data name="L.SavedGames.ExportSuccess" xml:space="preserve">
+    <value>Exported {0} saved games.</value>
+  </data>
+  <data name="L.SavedGames.ExportTitle" xml:space="preserve">
+    <value>Export saved games</value>
+  </data>
+  <data name="L.SavedGames.Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="L.SavedGames.ImportFailed" xml:space="preserve">
+    <value>Import failed: {0}</value>
+  </data>
+  <data name="L.SavedGames.ImportFailedTitle" xml:space="preserve">
+    <value>Import saved games</value>
+  </data>
+  <data name="L.SavedGames.ImportSuccess" xml:space="preserve">
+    <value>Imported {0} saved games.</value>
+  </data>
+  <data name="L.SavedGames.ImportTitle" xml:space="preserve">
+    <value>Import saved games</value>
+  </data>
   <data name="L.SavedGames.EmptyText" xml:space="preserve">
     <value>Start a new game and it will be saved automatically after every move.</value>
   </data>
@@ -1186,6 +1216,12 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
   </data>
   <data name="L.Settings.Preview" xml:space="preserve">
     <value>Preview of the dice.</value>
+  </data>
+  <data name="L.Settings.SafeMode" xml:space="preserve">
+    <value>Enable safe mode</value>
+  </data>
+  <data name="L.Settings.SafeModeHint" xml:space="preserve">
+    <value>Turns off animations and sound with one click.</value>
   </data>
   <data name="L.Settings.ReduceMotion" xml:space="preserve">
     <value>REDUCED MOTION</value>
