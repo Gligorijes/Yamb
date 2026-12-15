@@ -142,7 +142,7 @@ powershell -ExecutionPolicy Bypass -File tools/wpf-screenshots.ps1
 - `wpf-e2e-test.ps1` drives the real WPF app through UI Automation and checks the main flows. It runs against an isolated temporary data directory via `YAMB_DATA_DIR`, so your real saved games are never touched. Set `YAMB_E2E_CLEANUP=0` to keep the temporary data for debugging.
 - `wpf-screenshots.ps1` regenerates the images in `docs/screenshots` against an isolated temporary data directory (`YAMB_DATA_DIR`), leaving your real saved games untouched.
 - `wpf-visual-check.ps1` captures diagnostic screenshots and colour metrics for theme checks.
-- `wpf-visual-regression.ps1` regenerates all screenshots into a temporary folder and compares each one against `docs/screenshots` with a pixel-difference tolerance; CI runs it after the E2E suite.
+- `wpf-visual-regression.ps1` regenerates all screenshots into a temporary folder and compares each one against `docs/screenshots` with a pixel-difference tolerance. Run it locally after UI changes (`-TolerancePercent 5`); CI currently runs it as a non-blocking report because hosted runner DPI/window size differs from the baseline captures.
 - `check-coverage.ps1` aggregates all Cobertura reports and fails below the configured line-coverage threshold.
 - `check-vulnerable-packages.ps1` restores the solution and fails if `dotnet list package --vulnerable --include-transitive` reports any vulnerable top-level or transitive NuGet package; CI runs it on every push and pull request.
 - `Yamb.Bot.Benchmark` (part of the solution) plays headless bot-vs-bot matches:

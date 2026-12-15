@@ -51,6 +51,7 @@ jobs:
         run: .\tools\wpf-e2e-test.ps1
 
       - name: WPF visual regression
+        continue-on-error: true
         shell: pwsh
         run: .\tools\wpf-visual-regression.ps1 -TolerancePercent 5
 
