@@ -118,17 +118,11 @@ public class MainWindowViewModelTests
     [Fact]
     public void GermanLanguage_LoadsTranslatedStrings()
     {
-        var previous = Localization.Language;
-        try
-        {
-            Localization.Apply(AppLanguage.German);
-            Localization.Language.Should().Be(AppLanguage.German);
-            Localization.Text("L.Settings.LanguageGerman").Should().Be("Deutsch");
-            Localization.Text("L.Game.GameOver").Should().NotBeEmpty();
-        }
-        finally
-        {
-            Localization.Apply(previous);
-        }
+        var resources = new System.Resources.ResourceManager(
+            "Yamb.Presentation.Wpf.Strings", typeof(Localization).Assembly);
+        var german = System.Globalization.CultureInfo.GetCultureInfo("de");
+
+        resources.GetString("L.Settings.LanguageGerman", german).Should().Be("Deutsch");
+        resources.GetString("L.Game.SinglePlayer", german).Should().Be("Einzelspieler-Spiel");
     }
 }

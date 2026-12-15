@@ -723,7 +723,7 @@ try {
     Invoke-ById $mainEl 'HelpPrev'
     Check 'help page goes back' (Wait-Text $mainEl 'HelpPage' '1/5')
     $versionEl = Wait-El { Find-ById $mainEl 'HelpVersion' }
-    Check 'help shows build version' ($versionEl -and $versionEl.Current.Name -match 'Release 1\.2\.5' -and $versionEl.Current.Name -match 'build 1')
+    Check 'help shows build version' ($versionEl -and $versionEl.Current.Name -match 'Release 1\.2\.6' -and $versionEl.Current.Name -match 'build 1')
     Check 'update check button present' ($null -ne (Wait-El { Find-ById $mainEl 'HelpCheckUpdates' }))
     for ($i = 0; $i -lt 4; $i++) {
         Invoke-ById $mainEl 'HelpNext'

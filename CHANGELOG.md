@@ -1,6 +1,6 @@
 # Istorija verzija / Build history
 
-## [Unreleased]
+## [1.2.6] - 2026-12-15
 - `MainWindow` je prebačen na `MainWindowViewModel` (navigacija/breadcrumb, fullscreen stanje i update dugme/proces).
 - Dodat je nemački jezik (`Strings.de.resx`, `AppLanguage.German`) i izbor jezika u podešavanjima.
 - LAN bez PIN-a sada prikazuje kratak verifikacioni kod hosta koji gost potvrđuje pre povezivanja (zaštita od MITM-a i kada PIN nije podešen).

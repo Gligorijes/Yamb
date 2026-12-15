@@ -38,8 +38,8 @@ GitHub Actions run number for published installers.
 5. Create and push the tag:
 
    ```powershell
-   git tag v1.2.5
-   git push origin v1.2.5
+   git tag v1.2.6
+   git push origin v1.2.6
    ```
 
 The workflow fails when the tag does not match the WPF project, installer project,
