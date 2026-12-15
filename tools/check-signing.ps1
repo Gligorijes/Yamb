@@ -54,6 +54,9 @@ foreach ($path in $artifacts) {
     if ($signature.SignerCertificate) {
         Write-Host ("  potpisnik: {0}" -f $signature.SignerCertificate.Subject)
         Write-Host ("  ističe:    {0}" -f $signature.SignerCertificate.NotAfter)
+        if ($signature.SignerCertificate.Subject -eq $signature.SignerCertificate.Issuer) {
+            Write-Host '  napomena: self-signed sertifikat (drugi računari ga ne veruju bez importa .cer).'
+        }
     }
 
     if ($signature.Status -ne 'Valid') {

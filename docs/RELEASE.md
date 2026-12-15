@@ -65,6 +65,22 @@ Then follow [WINGET.md](WINGET.md) to validate and submit the manifests.
 Without a certificate the installer stays unsigned and Windows SmartScreen may warn on the
 first run. Two supported setups:
 
+### Self-signed certificate (current repository setup)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/new-selfsigned-cert.ps1
+$env:YAMB_SIGNING_THUMBPRINT = '<printed thumbprint>'
+powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
+```
+
+`new-selfsigned-cert.ps1` creates `CN=Yamb Self-Signed Code Signing` in `CurrentUser\My`
+and exports the public certificate to `artifacts/signing/YambSelfSigned.cer`. Pass `-Trust`
+to import the public certificate into the current user's Trusted Root and Trusted
+Publishers stores, `-PfxPath` and `-PfxPassword` to export a PFX for GitHub Actions
+secrets (`WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD`). Without the
+public certificate imported on another machine, Windows reports an untrusted signature;
+SmartScreen reputation is not granted by a self-signed certificate.
+
 ### PFX certificate (CI and local builds)
 
 1. Export the certificate as a password-protected `.pfx`.

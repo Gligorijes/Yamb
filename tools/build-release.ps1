@@ -28,7 +28,7 @@ $artifactDir = Join-Path $root 'artifacts\release'
 
 if ($Version -match '^\d+\.\d+\.\d+$') {
     if ($BuildNumber -lt 0 -or $BuildNumber -gt 65535) {
-        throw 'BuildNumber mora biti između 0 i 65535.'
+        throw 'BuildNumber must be between 0 and 65535.'
     }
     $fileVersion = "$Version.$BuildNumber"
 }
@@ -108,20 +108,22 @@ function Invoke-CodeSign([string]$Path) {
     }
 
     $signTool = Resolve-SignTool
-    if (-not $signTool) {
-        throw 'signtool.exe was not found. Install the Windows SDK or set SIGNTOOL_PATH.'
-    }
-
-    $signArgs = @('sign', '/fd', 'SHA256', '/tr', $TimestampUrl, '/td', 'SHA256')
 
     if ($hasPfx) {
+        if (-not $signTool) {
+            throw 'signtool.exe was not found. Install the Windows SDK or set SIGNTOOL_PATH for PFX signing.'
+        }
         if (-not (Test-Path -LiteralPath $SigningPfx)) {
             throw "Signing certificate not found: $SigningPfx"
         }
-        $signArgs += @('/f', (Resolve-Path -LiteralPath $SigningPfx).Path)
+        $signArgs = @('sign', '/fd', 'SHA256', '/tr', $TimestampUrl, '/td', 'SHA256',
+            '/f', (Resolve-Path -LiteralPath $SigningPfx).Path)
         if (-not [string]::IsNullOrWhiteSpace($SigningPassword)) {
             $signArgs += @('/p', $SigningPassword)
         }
+        $signArgs += $Path
+        & $signTool @signArgs
+        if ($LASTEXITCODE -ne 0) { throw "Code signing failed for $Path" }
         $description = 'PFX'
     }
     else {
@@ -140,15 +142,47 @@ function Invoke-CodeSign([string]$Path) {
             throw "Certificate is not valid before $($resolved.Certificate.NotBefore)."
         }
 
-        $signArgs += @('/sha1', $resolved.Certificate.Thumbprint)
-        if ($resolved.Machine) { $signArgs += '/sm' }
-        $description = "store $($resolved.Store)"
+        if ($signTool) {
+            $signArgs = @('sign', '/fd', 'SHA256', '/tr', $TimestampUrl, '/td', 'SHA256',
+                '/sha1', $resolved.Certificate.Thumbprint)
+            if ($resolved.Machine) { $signArgs += '/sm' }
+            $signArgs += $Path
+            & $signTool @signArgs
+            if ($LASTEXITCODE -ne 0) { throw "Code signing failed for $Path" }
+            $description = "store $($resolved.Store)"
+        }
+        else {
+            # Windows SDK / signtool may be absent on machines that only build locally.
+            # PowerShell can sign directly from the certificate store instead.
+            $signParams = @{
+                FilePath      = $Path
+                Certificate   = $resolved.Certificate
+                HashAlgorithm = 'SHA256'
+            }
+            $usedTimestamp = $false
+            if (-not [string]::IsNullOrWhiteSpace($TimestampUrl)) {
+                $signParams['TimestampServer'] = $TimestampUrl
+                $usedTimestamp = $true
+            }
+
+            try {
+                $signResult = Set-AuthenticodeSignature @signParams -ErrorAction Stop
+            }
+            catch {
+                if (-not $usedTimestamp) { throw }
+                $signParams.Remove('TimestampServer')
+                $signResult = Set-AuthenticodeSignature @signParams -ErrorAction Stop
+            }
+
+            if ($null -eq $signResult -or $signResult.Status -in @('NotSigned', 'HashMismatch')) {
+                throw "Code signing failed for $Path ($($signResult.Status))."
+            }
+            if ($signResult.Status -ne 'Valid') {
+                Write-Host "  note: signature status is $($signResult.Status) (expected for a self-signed certificate that is not in Trusted Root)." -ForegroundColor Yellow
+            }
+            $description = "store $($resolved.Store), PowerShell"
+        }
     }
-
-    $signArgs += $Path
-
-    & $signTool @signArgs
-    if ($LASTEXITCODE -ne 0) { throw "Code signing failed for $Path" }
 
     $signature = Get-AuthenticodeSignature -LiteralPath $Path
     if ($signature.Status -in @('NotSigned', 'HashMismatch')) {

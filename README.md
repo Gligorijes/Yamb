@@ -185,7 +185,22 @@ Artifacts and their SHA-256 hashes are printed at the end and written to `artifa
 
 The release workflow is tag-driven: pushing a tag such as `v1.2.3` builds and attaches **only `YambSetup.exe`**. The frozen `v1.0.0` release stays exactly as it was, and no portable executable is uploaded to new releases. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
 
-Code signing is optional: set `YAMB_SIGNING_PFX` and `YAMB_SIGNING_PASSWORD`, or `YAMB_SIGNING_THUMBPRINT` for a certificate already installed in the Windows store (plus optional `YAMB_TIMESTAMP_URL` / `SIGNTOOL_PATH`). In CI, use the `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` secrets, or Azure Trusted Signing. Without a certificate the build stays unsigned and Windows SmartScreen may warn on first run. Use `tools/check-signing.ps1` to list available certificates and verify the produced executables.
+Code signing is optional: set `YAMB_SIGNING_PFX` and `YAMB_SIGNING_PASSWORD`, or `YAMB_SIGNING_THUMBPRINT` for a certificate already installed in the Windows store (plus optional `YAMB_TIMESTAMP_URL` / `SIGNTOOL_PATH`). In CI, use the `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` secrets.
+
+This repository currently uses a **self-signed** code-signing certificate, created with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/new-selfsigned-cert.ps1
+```
+
+The script creates `CN=Yamb Self-Signed Code Signing` in `CurrentUser\My`, exports the public certificate to `artifacts/signing/YambSelfSigned.cer`, and prints the thumbprint. Sign a local release build with:
+
+```powershell
+$env:YAMB_SIGNING_THUMBPRINT = '<thumbprint>'
+powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
+```
+
+`build-release.ps1` uses `signtool.exe` when available and otherwise falls back to PowerShell `Set-AuthenticodeSignature`. A self-signed certificate is trusted only on machines where its public `.cer` is imported into Trusted Root / Trusted Publishers (the script's `-Trust` switch does this for the current user), so other users will still see an untrusted publisher / SmartScreen warning. Use `tools/check-signing.ps1` to list available certificates and verify the produced executables.
 
 ## Versioning
 
