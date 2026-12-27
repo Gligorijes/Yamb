@@ -129,7 +129,7 @@ public sealed class Scoresheet
         IEnumerable<CellSnapshot> cells,
         IReadOnlyList<Column>? columns = null)
     {
-        var snapshotCells = cells.ToList();
+        var snapshotCells = cells.Where(cell => cell is not null).ToList();
         var activeColumns = (columns is { Count: > 0 }
             ? columns
             : snapshotCells.Select(cell => cell.Column))

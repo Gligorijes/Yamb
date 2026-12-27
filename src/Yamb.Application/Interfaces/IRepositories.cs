@@ -36,6 +36,35 @@ public interface ILeaderboardRepository
     Task<bool> SubmitScoreAsync(Guid? gameId, int columnCount, string participants, int score, int maxEntries);
 }
 
+public interface IGameHistoryRepository
+{
+    Task RecordAsync(Models.GameHistoryEntry entry);
+
+    Task<IReadOnlyList<Models.GameHistoryEntry>> GetRecentAsync(int count);
+
+    Task ClearAsync();
+}
+
+/// <summary>
+/// Optional fast path implemented by databases that can aggregate history with
+/// SQL instead of loading every row into memory.
+/// </summary>
+public interface IGameHistoryAggregateRepository
+{
+    Task<GameStatsDto> GetStatsAggregateAsync(int recentCount);
+
+    Task<IReadOnlyList<PlayerStatsDto>> GetPlayerStatsAggregateAsync();
+}
+
+public interface IStatsService
+{
+    Task<GameStatsDto> GetStatsAsync();
+
+    Task<IReadOnlyList<PlayerStatsDto>> GetPlayerStatsAsync();
+
+    Task ClearHistoryAsync();
+}
+
 public interface IAnalyticsService
 {
     Task TrackGameStartedAsync(GameMode mode);

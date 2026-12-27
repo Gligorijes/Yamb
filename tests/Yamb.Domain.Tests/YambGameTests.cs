@@ -470,7 +470,11 @@ public class YambGameTests
         act2.Should().Throw<DomainException>();
 
         var three = new[] { new Player("P1"), new Player("P2"), new Player("P3") };
-        var act3 = () => new YambGame(GameMode.TwoPlayer, three);
+        var validThree = () => new YambGame(GameMode.TwoPlayer, three);
+        validThree.Should().NotThrow();
+
+        var five = Enumerable.Range(1, 5).Select(i => new Player($"P{i}")).ToArray();
+        var act3 = () => new YambGame(GameMode.TwoPlayer, five);
         act3.Should().Throw<DomainException>();
     }
 

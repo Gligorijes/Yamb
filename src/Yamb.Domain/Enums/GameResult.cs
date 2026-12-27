@@ -5,5 +5,7 @@ public enum GameResult
     InProgress,
     PlayerOneWins,
     PlayerTwoWins,
-    Draw
+    Draw,
+    PlayerThreeWins,
+    PlayerFourWins
 }

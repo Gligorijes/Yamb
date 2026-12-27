@@ -1,3 +1,4 @@
+using Yamb.Application.Models;
 using Yamb.Domain.Aggregates;
 using Yamb.Domain.Enums;
 
@@ -49,6 +50,12 @@ public record GameDto(
     public Row? LastAnnouncementRow { get; init; }
 
     public int? LastAnnouncementPlayerIndex { get; init; }
+
+    public BotDifficulty BotDifficulty { get; init; } = BotDifficulty.Hard;
+
+    public bool CompletionRecorded { get; init; }
+
+    public IReadOnlyList<AchievementDto> UnlockedAchievements { get; init; } = Array.Empty<AchievementDto>();
 }
 
 public record AvailableMoveDto(Column Column, Row Row, int PreviewScore);
@@ -60,7 +67,50 @@ public record LeaderboardEntryDto(
     int ColumnCount,
     string Participants,
     int Score,
-    DateTime AchievedAt);
+    DateTime AchievedAt,
+    int DiceCount = 6,
+    GameMode Mode = GameMode.SinglePlayer);
+
+public record GameHistoryEntryDto(
+    Guid GameId,
+    GameMode Mode,
+    int ColumnCount,
+    int DiceCount,
+    DateTime CompletedAt,
+    IReadOnlyList<PlayerScoreDto> Players);
+
+public record GameStatsDto(
+    int TotalGames,
+    int SoloGames,
+    int LocalGames,
+    int BotGames,
+    int LanGames,
+    int BotWins,
+    int BotLosses,
+    int BotDraws,
+    int BestScore,
+    int AverageScore,
+    int CurrentBotWinStreak,
+    IReadOnlyList<GameHistoryEntryDto> RecentGames);
+
+public record PlayerStatsDto(
+    string Name,
+    int Games,
+    int Wins,
+    int Draws,
+    int AverageScore,
+    int BestScore,
+    DateTime LastPlayed,
+    int BotGames,
+    int BotWins);
+
+public record AchievementDto(
+    string Id,
+    string NameKey,
+    string DescriptionKey,
+    string Glyph,
+    bool Unlocked,
+    DateTime? UnlockedAt);
 
 public record SavedPlayerSummaryDto(string Name, int Score, int FilledCells);
 
@@ -99,4 +149,5 @@ public record StartGameCommand(
     int DiceCount = 6,
     bool LanHost = false,
     string? LanAddress = null,
-    int? LanPort = null);
+    int? LanPort = null,
+    BotDifficulty BotDifficulty = BotDifficulty.Hard);

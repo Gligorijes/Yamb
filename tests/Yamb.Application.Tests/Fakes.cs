@@ -89,6 +89,7 @@ internal sealed class FakeLeaderboardRepository : ILeaderboardRepository
 
     public IReadOnlyList<LeaderboardEntry> Entries => _entries.OrderByDescending(e => e.Score).ToList();
     public int SubmitCalls { get; private set; }
+    public bool ThrowOnSubmit { get; set; }
 
     public IReadOnlyList<LeaderboardEntry> EntriesFor(int columnCount) =>
         _entries
@@ -140,6 +141,7 @@ internal sealed class FakeLeaderboardRepository : ILeaderboardRepository
         int maxEntries)
     {
         SubmitCalls++;
+        if (ThrowOnSubmit) throw new InvalidOperationException("leaderboard boom");
         string trimmed = participants.Trim();
         string key = gameId.HasValue && gameId.Value != Guid.Empty
             ? gameId.Value + "|" + columnCount + "|" + trimmed
@@ -171,6 +173,52 @@ internal sealed class ThrowingAnalytics : IAnalyticsService
     {
         ColumnUsageCalls++;
         if (ThrowOnTrackColumnUsage) throw new InvalidOperationException("analytics boom");
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class FakeAchievementStore : IAchievementStore
+{
+    private readonly Dictionary<string, DateTime> _unlocked = new(StringComparer.Ordinal);
+
+    public IReadOnlyDictionary<string, DateTime> Unlocked => _unlocked;
+
+    public Task<IReadOnlyDictionary<string, DateTime>> GetAllAsync() =>
+        Task.FromResult<IReadOnlyDictionary<string, DateTime>>(
+            new Dictionary<string, DateTime>(_unlocked, StringComparer.Ordinal));
+
+    public Task<bool> UnlockAsync(string achievementId, DateTime unlockedAtUtc)
+    {
+        if (_unlocked.ContainsKey(achievementId)) return Task.FromResult(false);
+        _unlocked[achievementId] = unlockedAtUtc;
+        return Task.FromResult(true);
+    }
+}
+
+internal sealed class FakeGameHistoryRepository : IGameHistoryRepository
+{
+    private readonly List<GameHistoryEntry> _entries = new();
+
+    public IReadOnlyList<GameHistoryEntry> Entries => _entries;
+    public bool ThrowOnRecord { get; set; }
+    public int RecordCalls { get; private set; }
+
+    public Task RecordAsync(GameHistoryEntry entry)
+    {
+        RecordCalls++;
+        if (ThrowOnRecord) throw new InvalidOperationException("history boom");
+        if (_entries.All(existing => existing.GameId != entry.GameId))
+            _entries.Add(entry);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<GameHistoryEntry>> GetRecentAsync(int count) =>
+        Task.FromResult<IReadOnlyList<GameHistoryEntry>>(
+            _entries.OrderByDescending(entry => entry.CompletedAt).Take(count).ToList());
+
+    public Task ClearAsync()
+    {
+        _entries.Clear();
         return Task.CompletedTask;
     }
 }

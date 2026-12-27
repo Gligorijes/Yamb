@@ -28,6 +28,9 @@ public sealed class YambGame
     public bool IsGameOver => Players.All(p => p.Scoresheet.IsComplete);
     public bool CompletionRecorded { get; private set; }
 
+    /// <summary>Persisted mirror of Application.Models.BotDifficulty (0..3).</summary>
+    public int BotDifficulty { get; }
+
     public void MarkCompletionRecorded() => CompletionRecorded = true;
 
     private readonly ScoringEngine _engine;
@@ -52,22 +55,28 @@ public sealed class YambGame
         GameRuleset? rules = null,
         Random? rng = null,
         Guid? id = null,
-        IReadOnlyList<Column>? columns = null)
+        IReadOnlyList<Column>? columns = null,
+        int botDifficulty = 1)
     {
         Mode = mode;
         Rules = rules ?? GameRuleset.Default;
         _engine = new ScoringEngine(Rules);
         _rng = rng ?? Random.Shared;
         Id = id ?? Guid.NewGuid();
+        BotDifficulty = botDifficulty is >= 0 and <= 3 ? botDifficulty : 1;
 
         if (players is null || players.Count == 0)
             throw new DomainException("At least one player is required.");
-        if (players.Count > 2)
-            throw new DomainException("Yamb supports at most 2 players.");
+        if (players.Count > 4)
+            throw new DomainException("Yamb supports at most 4 players.");
+        if (players.Select(player => player.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != players.Count)
+            throw new DomainException("Player names must be unique.", DomainErrorCode.InvalidPlayerName);
         if (Mode == GameMode.SinglePlayer && players.Count != 1)
             throw new DomainException("Single player mode requires exactly one player.");
-        if (Mode is GameMode.TwoPlayer or GameMode.VersusComputer or GameMode.Lan && players.Count != 2)
+        if (Mode is GameMode.VersusComputer or GameMode.Lan && players.Count != 2)
             throw new DomainException("Two player mode requires exactly two players.");
+        if (Mode == GameMode.TwoPlayer && players.Count is < 2 or > 4)
+            throw new DomainException("Local multiplayer requires between two and four players.");
 
         Players = players;
         Columns = columns is { Count: > 0 }
@@ -212,15 +221,26 @@ public sealed class YambGame
     public GameResult GetResult()
     {
         if (!IsGameOver) return GameResult.InProgress;
-
         if (Players.Count == 1) return GameResult.PlayerOneWins;
 
-        int score1 = Players[0].Scoresheet.FinalScore!.Value;
-        int score2 = Players[1].Scoresheet.FinalScore!.Value;
+        int bestScore = Players.Max(player => player.Scoresheet.FinalScore ?? 0);
+        int winnerIndex = -1;
+        int winners = 0;
+        for (int i = 0; i < Players.Count; i++)
+        {
+            if ((Players[i].Scoresheet.FinalScore ?? 0) != bestScore) continue;
+            winners++;
+            winnerIndex = i;
+        }
 
-        return score1 > score2 ? GameResult.PlayerOneWins
-             : score2 > score1 ? GameResult.PlayerTwoWins
-             : GameResult.Draw;
+        if (winners != 1) return GameResult.Draw;
+        return winnerIndex switch
+        {
+            0 => GameResult.PlayerOneWins,
+            1 => GameResult.PlayerTwoWins,
+            2 => GameResult.PlayerThreeWins,
+            _ => GameResult.PlayerFourWins
+        };
     }
 
     private Row? GetDirectedRow()
@@ -285,13 +305,18 @@ public sealed class YambGame
         Rules.DiceCount,
         CompletionRecorded,
         Rules,
-        GameRuleset.CurrentVersion);
+        GameRuleset.CurrentVersion,
+        BotDifficulty);
 
     public static YambGame FromSnapshot(GameSnapshot snapshot, GameRuleset? rules = null, Random? rng = null)
     {
         if (snapshot is null) throw new ArgumentNullException(nameof(snapshot));
         if (snapshot.Players is null || snapshot.Players.Count == 0)
             throw new DomainException("Saved game has no players.");
+        if (snapshot.Players.Count > 4)
+            throw new DomainException("Saved game has too many players.");
+        if (snapshot.Players.Any(player => player is null))
+            throw new DomainException("Saved game contains an empty player.");
         if (!Enum.IsDefined(snapshot.Mode))
             throw new DomainException("Saved game has an invalid mode.");
         if (snapshot.RulesVersion > GameRuleset.CurrentVersion)
@@ -315,7 +340,9 @@ public sealed class YambGame
 
         var activeColumns = (snapshot.Columns is { Count: > 0 }
             ? snapshot.Columns
-            : snapshot.Players.SelectMany(player => player.Cells).Select(cell => cell.Column))
+            : snapshot.Players.SelectMany(player => player.Cells ?? Array.Empty<CellSnapshot>())
+                .Where(cell => cell is not null)
+                .Select(cell => cell.Column))
             .Where(column => Enum.IsDefined(column))
             .Distinct()
             .ToList();
@@ -328,6 +355,8 @@ public sealed class YambGame
                 ps.Name,
                 Scoresheet.Restore(ruleset, ps.Cells ?? Array.Empty<CellSnapshot>(), activeColumns)))
             .ToList();
+        if (players.Select(player => player.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != players.Count)
+            throw new DomainException("Player names must be unique.", DomainErrorCode.InvalidPlayerName);
 
         int rollNumber = Math.Clamp(snapshot.RollNumber, 0, ruleset.MaxRollsPerTurn);
 
@@ -356,7 +385,7 @@ public sealed class YambGame
                 .ToList();
         while (dice.Count < ruleset.DiceCount) dice.Add(new Die(1));
 
-        return new YambGame(snapshot.Mode, players, ruleset, rng, snapshot.Id, activeColumns)
+        return new YambGame(snapshot.Mode, players, ruleset, rng, snapshot.Id, activeColumns, Math.Clamp(snapshot.BotDifficulty, 0, 3))
         {
             CurrentPlayerIndex = Math.Clamp(snapshot.CurrentPlayerIndex, 0, players.Count - 1),
             CurrentDice = new DiceSet(dice),
