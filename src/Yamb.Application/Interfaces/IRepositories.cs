@@ -21,9 +21,13 @@ public interface ILeaderboardRepository
 {
     Task<IReadOnlyList<Models.LeaderboardEntry>> GetTopAsync(int columnCount, int count);
 
+    Task<IReadOnlyList<Models.LeaderboardEntry>> GetTopAsync(Models.LeaderboardFilter filter, int count);
+
     Task AddAsync(Models.LeaderboardEntry entry);
 
     Task<bool> QualifiesAsync(int columnCount, int score, int topN);
+
+    Task<bool> QualifiesAsync(Models.LeaderboardFilter filter, int score, int topN);
 
     Task TrimToAsync(int columnCount, int max);
 
@@ -34,6 +38,15 @@ public interface ILeaderboardRepository
     /// is provided, submission is idempotent for the same (gameId, participants) pair.
     /// </summary>
     Task<bool> SubmitScoreAsync(Guid? gameId, int columnCount, string participants, int score, int maxEntries);
+
+    Task<bool> SubmitScoreAsync(
+        Guid? gameId,
+        int columnCount,
+        string participants,
+        int score,
+        int maxEntries,
+        int diceCount,
+        GameMode mode);
 }
 
 public interface IGameHistoryRepository

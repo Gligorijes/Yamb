@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Xunit;
 using Yamb.Application.DTOs;
+using Yamb.Application.Models;
+using Yamb.Domain.Enums;
 using Yamb.Application.Interfaces;
 using Yamb.Presentation.Wpf.ViewModels;
 
@@ -81,11 +83,16 @@ public class LeaderboardViewModelTests
                     ? list.Take(count ?? int.MaxValue).ToList()
                     : Array.Empty<LeaderboardEntryDto>());
 
+        public Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(LeaderboardFilter filter, int? count = null) =>
+            Task.FromResult<IReadOnlyList<LeaderboardEntryDto>>(_entries.Values.SelectMany(list => list).Take(count ?? int.MaxValue).ToList());
+
         public Task<bool> IsHighScoreAsync(int columnCount, int score) => Task.FromResult(false);
 
         public Task<bool> SubmitScoreAsync(int columnCount, string participants, int score) => Task.FromResult(true);
 
         public Task<bool> SubmitScoreAsync(int columnCount, Guid gameId, string participants, int score) => Task.FromResult(true);
+
+        public Task<bool> SubmitScoreAsync(Guid gameId, string participants, int score, int columnCount, int diceCount, GameMode mode) => Task.FromResult(true);
 
         public Task ClearScoresAsync(int columnCount)
         {

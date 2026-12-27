@@ -223,7 +223,13 @@ public sealed class GameService : IGameService
             {
                 try
                 {
-                    if (await _leaderboardService.SubmitScoreAsync(columnCount, game.Id, player.Name, player.Score))
+                    if (await _leaderboardService.SubmitScoreAsync(
+                            game.Id,
+                            player.Name,
+                            player.Score,
+                            columnCount,
+                            game.Rules.DiceCount,
+                            game.Mode))
                         highScore = true;
                 }
                 catch (Exception ex)

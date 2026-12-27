@@ -133,7 +133,7 @@ public class EfLeaderboardRepositoryTests
 
         (await repo.SubmitScoreAsync(gameId, 7, "Ana", 100, maxEntries: 10)).Should().BeTrue();
         (await repo.SubmitScoreAsync(gameId, 7, "Ana", 100, maxEntries: 10)).Should().BeFalse();
-        (await repo.SubmitScoreAsync(gameId, 10, "Ana", 100, maxEntries: 10)).Should().BeTrue();
+        (await repo.SubmitScoreAsync(Guid.NewGuid(), 10, "Ana", 100, maxEntries: 10)).Should().BeTrue();
 
         (await repo.GetTopAsync(7, 10)).Should().ContainSingle();
         (await repo.GetTopAsync(10, 10)).Should().ContainSingle();

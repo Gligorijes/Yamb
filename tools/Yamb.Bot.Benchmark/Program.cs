@@ -296,11 +296,16 @@ internal sealed class NullLeaderboardService : ILeaderboardService
     public Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(int columnCount, int? count = null) =>
         Task.FromResult<IReadOnlyList<LeaderboardEntryDto>>(Array.Empty<LeaderboardEntryDto>());
 
+    public Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(LeaderboardFilter filter, int? count = null) =>
+        Task.FromResult<IReadOnlyList<LeaderboardEntryDto>>(Array.Empty<LeaderboardEntryDto>());
+
     public Task<bool> IsHighScoreAsync(int columnCount, int score) => Task.FromResult(false);
 
     public Task<bool> SubmitScoreAsync(int columnCount, string participants, int score) => Task.FromResult(true);
 
     public Task<bool> SubmitScoreAsync(int columnCount, Guid gameId, string participants, int score) => Task.FromResult(true);
+
+    public Task<bool> SubmitScoreAsync(Guid gameId, string participants, int score, int columnCount, int diceCount, GameMode mode) => Task.FromResult(true);
 
     public Task ClearScoresAsync(int columnCount) => Task.CompletedTask;
 }
