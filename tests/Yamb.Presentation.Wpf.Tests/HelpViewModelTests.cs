@@ -8,6 +8,8 @@ namespace Yamb.Presentation.Wpf.Tests;
 
 public class HelpViewModelTests
 {
+    private const string Digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
     [Fact]
     public void PageNavigation_WrapsAndClamps()
     {
@@ -44,14 +46,15 @@ public class HelpViewModelTests
     [Fact]
     public async Task CheckUpdates_AvailableAutoInstall_ShowsInstallButton()
     {
+        using var sandbox = new SettingsSandbox();
         var result = new UpdateCheckResult(
             UpdateCheckStatus.Available,
             "9.9.9",
             "https://github.com/Gligorijes/Yamb/releases/tag/v9.9.9",
             "https://github.com/Gligorijes/Yamb/releases/download/v9.9.9/YambSetup.exe",
             null,
-            "sha256:" + new string('a', 64));
-        var vm = new HelpViewModel(0, () => Task.FromResult(result));
+            Digest);
+        var vm = new HelpViewModel(0, new UpdateService(_ => Task.FromResult(result)));
 
         await vm.CheckUpdatesAsync();
 
@@ -60,13 +63,15 @@ public class HelpViewModelTests
         vm.UpdateButtonContentKey.Should().Be("L.Help.InstallUpdate");
         vm.CanAutoInstall.Should().BeTrue();
         vm.CheckUpdatesButtonEnabledForTest().Should().BeTrue();
+        WpfSettings.LatestDigest.Should().Be(Digest);
     }
 
     [Fact]
     public async Task CheckUpdates_Failure_ShowsDangerStatus()
     {
-        var vm = new HelpViewModel(0, () => Task.FromResult(
-            new UpdateCheckResult(UpdateCheckStatus.Failed, null, null, null, "offline")));
+        using var sandbox = new SettingsSandbox();
+        var vm = new HelpViewModel(0, new UpdateService(_ => Task.FromResult(
+            new UpdateCheckResult(UpdateCheckStatus.Failed, null, null, null, "offline"))));
 
         await vm.CheckUpdatesAsync();
 
@@ -76,15 +81,38 @@ public class HelpViewModelTests
     }
 
     [Fact]
+    public async Task CheckUpdates_PageOnlyAvailable_OffersOpenReleasePage()
+    {
+        using var sandbox = new SettingsSandbox();
+        var result = new UpdateCheckResult(
+            UpdateCheckStatus.Available,
+            "9.9.9",
+            "https://github.com/Gligorijes/Yamb/releases/tag/v9.9.9",
+            null,
+            null);
+        var vm = new HelpViewModel(0, new UpdateService(_ => Task.FromResult(result)));
+
+        await vm.CheckUpdatesAsync();
+
+        vm.UpdateButtonVisible.Should().BeTrue();
+        vm.UpdateButtonContentKey.Should().Be("L.Help.OpenUpdate");
+        vm.CanAutoInstall.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task DownloadUpdate_ReturnsInstallerOnSuccessAndErrorOnFailure()
     {
+        using var sandbox = new SettingsSandbox();
         var result = new UpdateCheckResult(
             UpdateCheckStatus.Available,
             "9.9.9",
             "https://github.com/Gligorijes/Yamb/releases/tag/v9.9.9",
             "https://github.com/Gligorijes/Yamb/releases/download/v9.9.9/YambSetup.exe",
-            null);
-        var success = new HelpViewModel(0, () => Task.FromResult(result),
+            null,
+            Digest);
+        var success = new HelpViewModel(
+            0,
+            new UpdateService(_ => Task.FromResult(result)),
             (_, _) => Task.FromResult("C:\\temp\\YambSetup.exe"));
         await success.CheckUpdatesAsync();
 
@@ -94,7 +122,9 @@ public class HelpViewModelTests
         ok.ErrorMessage.Should().BeNull();
         success.UpdateStatusKind.Should().Be(UpdateStatusKind.Accent);
 
-        var failure = new HelpViewModel(0, () => Task.FromResult(result),
+        var failure = new HelpViewModel(
+            0,
+            new UpdateService(_ => Task.FromResult(result)),
             (_, _) => Task.FromException<string>(new IOException("network down")));
         await failure.CheckUpdatesAsync();
 

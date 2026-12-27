@@ -50,16 +50,6 @@ public partial class SettingsView : UserControl
 
         _loaded = true;
         RenderPreview();
-
-        if (WpfSettings.LastError is not null)
-        {
-            Loaded += (_, _) => MessageBox.Show(
-                Window.GetWindow(this),
-                Localization.Format("L.Settings.LoadError", WpfSettings.LastError),
-                Localization.Text("L.Settings.LoadErrorTitle"),
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
     }
 
     private void BuildThemeCards()
@@ -542,6 +532,7 @@ public partial class SettingsView : UserControl
         LanguageEnglishRadio.IsChecked = _viewModel.Language == AppLanguage.English;
         LanguageGermanRadio.IsChecked = _viewModel.Language == AppLanguage.German;
         AutoCalculateCheck.IsChecked = _viewModel.AutoCalculate;
+        AutoUpdateCheck.IsChecked = _viewModel.AutoCheckForUpdates;
         BotNormalRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Normal;
         BotHardRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Hard;
         BotExpertRadio.IsChecked = _viewModel.BotDifficulty == BotDifficulty.Expert;
@@ -615,6 +606,14 @@ public partial class SettingsView : UserControl
         if (!_loaded) return;
 
         _viewModel.SetAutoCalculate(AutoCalculateCheck.IsChecked == true);
+        SaveSettings();
+    }
+
+    private void OnAutoUpdateChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        _viewModel.SetAutoCheckForUpdates(AutoUpdateCheck.IsChecked == true);
         SaveSettings();
     }
 

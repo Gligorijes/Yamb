@@ -443,6 +443,26 @@
                                     Background="{DynamicResource BorderBrush}"
                                     Margin="0,18,0,16" />
 
+                            <TextBlock Text="{DynamicResource L.Settings.AutoUpdate}"
+                                       FontSize="11"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+
+                            <CheckBox x:Name="AutoUpdateCheck"
+                                      Margin="0,12,0,0"
+                                      Checked="OnAutoUpdateChanged"
+                                      Unchecked="OnAutoUpdateChanged"
+                                      AutomationProperties.AutomationId="AutoCheckForUpdates">
+                                <TextBlock Text="{DynamicResource L.Settings.AutoUpdateOption}"
+                                           TextWrapping="Wrap"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                            </CheckBox>
+
+                            <Border Height="1"
+                                    Background="{DynamicResource BorderBrush}"
+                                    Margin="0,18,0,16" />
+
                             <TextBlock Text="{DynamicResource L.Settings.BotDifficulty}"
                                        FontSize="11"
                                        FontWeight="Bold"

@@ -28,7 +28,7 @@ Yamb follows a Clean Architecture layout. Game rules stay independent of storage
 
 ## Update and LAN
 
-- Updates call the GitHub releases API, validate HTTPS GitHub hosts and SHA-256 digests, and hand the installer `--silent --wait-pid <pid> --restart`.
+- `UpdateService` is the single check/cache/persistence path used by the title-bar updater (opt-in auto-check only) and Help (manual check always available). `UpdateChecker` validates the GitHub release payload, `UpdateInstaller` enforces the exact host allowlist, manual redirect validation, strict `sha256:<64 hex>` digest and 256 MB cap, and hands the installer `--silent --wait-pid <pid> --restart`.
 - LAN uses TLS with an ephemeral certificate, certificate pinning, HMAC-bound PIN and a verification code fallback (protocol v4). Each connection handshakes in its own task (at most 8 pending), frames are capped at 256 KiB, and optional UDP discovery uses port 47777 (`yamb-discover-v1`). Read-only requests may be retried after reconnect; mutating requests raise `LanRequestOutcomeUnknownException` instead of being replayed.
 
 ## Testing

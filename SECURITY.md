@@ -12,8 +12,9 @@ Please do not open a public issue for security problems. Use GitHub's private vu
 
 ### Updates
 
-- Update checks call the public GitHub releases API over HTTPS and send only the application version in `User-Agent`.
-- Installers must come from HTTPS GitHub hosts and carry a SHA-256 digest in GitHub's `sha256:<64 hex>` format; the download is verified before installation.
+- Manual update checks (Help) always work. Automatic checks at startup are opt-in via `AutoCheckForUpdates` (default off) and send only the application version in `User-Agent`, with no game data.
+- Release metadata is cached in `settings.json` only after URLs and digest pass validation; cached URLs and digests are revalidated on every read.
+- Installers must use HTTPS on an exact GitHub host allowlist (`github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) and carry a SHA-256 digest in strict `sha256:<64 hex>` format. Redirects are validated hop-by-hop without automatic redirects; downloads are capped at 256 MB and the SHA-256 is verified before installation.
 - The installer runs with `--silent --wait-pid <pid> --restart` so the updated game starts after the old process exits.
 - Release builds are code-signed with a self-signed certificate unless a trusted certificate is configured; Windows SmartScreen may warn on first run for other users.
 
@@ -30,7 +31,7 @@ Please do not open a public issue for security problems. Use GitHub's private vu
 
 ### Local data
 
-Saved games, history, achievements, settings and logs live under `%LOCALAPPDATA%\Yamb` (or `YAMB_DATA_DIR` when set). Exported saved-game backups contain player names and scores and should be stored carefully. Local telemetry (`analytics.jsonl`, `domain-events.jsonl`) never leaves the machine.
+Saved games, history, achievements, settings and logs live under `%LOCALAPPDATA%\Yamb` (or `YAMB_DATA_DIR` when set). Exported saved-game backups contain player names and scores and should be stored carefully. Local telemetry (`analytics.jsonl`, `domain-events.jsonl`) never leaves the machine. `settings.json` includes a schema version, keeps a `.bak` copy and is recovered from backup (or safely reset) after corruption; a startup notice explains which recovery happened.
 
 ### Dependencies and CI
 

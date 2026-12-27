@@ -24,8 +24,10 @@ public static class Localization
         return Resources.GetString(key, CultureFor(Language)) ?? key;
     }
 
+    public static CultureInfo Culture => CultureFor(Language);
+
     public static string Format(string key, params object[] args) =>
-        string.Format(CultureInfo.CurrentCulture, Text(key), args);
+        string.Format(Culture, Text(key), args);
 
     public static void Apply(AppLanguage language)
     {
@@ -59,8 +61,8 @@ public static class Localization
 
     private static CultureInfo CultureFor(AppLanguage language) => language switch
     {
-        AppLanguage.English => CultureInfo.GetCultureInfo("en"),
-        AppLanguage.German => CultureInfo.GetCultureInfo("de"),
-        _ => CultureInfo.InvariantCulture
+        AppLanguage.English => CultureInfo.GetCultureInfo("en-US"),
+        AppLanguage.German => CultureInfo.GetCultureInfo("de-DE"),
+        _ => CultureInfo.GetCultureInfo("sr-RS")
     };
 }

@@ -77,7 +77,21 @@ public partial class MainWindow : Window
         if (_started) return;
         _started = true;
         await ShowMenuAsync();
-        _ = _viewModel.CheckForUpdatesAsync();
+        if (WpfSettings.LastLoadStatus != SettingsLoadStatus.Ok)
+        {
+            bool recovered = WpfSettings.LastLoadStatus == SettingsLoadStatus.RecoveredFromBackup;
+            MessageBox.Show(
+                this,
+                Localization.Format(
+                    recovered ? "L.Settings.BackupRecovered" : "L.Settings.LoadError",
+                    WpfSettings.LastError ?? string.Empty),
+                Localization.Text(recovered ? "L.Settings.BackupRecoveredTitle" : "L.Settings.LoadErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            WpfSettings.AcknowledgeLoadStatus();
+        }
+        if (WpfSettings.AutoCheckForUpdates)
+            _ = _viewModel.CheckForUpdatesAsync();
     }
 
     private async Task ShowMenuAsync()

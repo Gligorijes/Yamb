@@ -12,6 +12,7 @@ public sealed class SettingsViewModel : ObservableObject
     public BotDifficulty BotDifficulty { get; private set; }
     public bool ReduceMotion { get; private set; }
     public bool SoundEnabled { get; private set; }
+    public bool AutoCheckForUpdates { get; private set; }
     public int DiceCount { get; private set; }
     public double DieSize { get; private set; }
     public bool HasLowContrast => WpfSettings.CustomTheme.HasLowContrast;
@@ -30,6 +31,7 @@ public sealed class SettingsViewModel : ObservableObject
         BotDifficulty = WpfSettings.BotDifficulty;
         ReduceMotion = WpfSettings.ReduceMotion;
         SoundEnabled = WpfSettings.SoundEnabled;
+        AutoCheckForUpdates = WpfSettings.AutoCheckForUpdates;
         DiceCount = WpfSettings.DiceCount;
         DieSize = WpfSettings.DieSize;
         OnPropertyChanged(string.Empty);
@@ -84,6 +86,13 @@ public sealed class SettingsViewModel : ObservableObject
         SoundEnabled = value;
         WpfSettings.SoundEnabled = value;
         OnPropertyChanged(nameof(SoundEnabled));
+    }
+
+    public void SetAutoCheckForUpdates(bool value)
+    {
+        AutoCheckForUpdates = value;
+        WpfSettings.AutoCheckForUpdates = value;
+        OnPropertyChanged(nameof(AutoCheckForUpdates));
     }
 
     public void EnableSafeMode()
