@@ -1,5 +1,11 @@
 # Istorija verzija / Build history
 
+## [1.3.1] - 2026-12-27
+- Ispravljeni su pokvareni prevodi u srpskom i engleskom resursnom fajlu (100 srpskih i 15 engleskih vrednosti) koji su na ekranima Dostignuća, Vodič kroz igru, Nova partija, u hintovima partije, ažuriranjima i pojedinim greškama prikazivali box znakove umesto slova i interpunkcije. Nemački prevodi nisu bili pogođeni.
+- Popravljeno je odsecanje teksta na karticama „Vodič kroz igru“ i „Napredak“ u glavnom meniju: kartice sada imaju automatsku visinu, minimalnu visinu i prelamanje teksta, uključujući duže nemačke stringove.
+- Dodati su testovi koji odbijaju CP437/UTF-8 mojibake i nedozvoljene kodne tačke u izvornim i kompajliranim resursima za srpski, engleski i nemački jezik.
+- Verzija je podignuta na 1.3.1; izdanje 1.3.0 ostaje nepromenjeno.
+
 ## [1.3.0] - 2026-12-27
 - **Napredak:** dodato je 16 lokalnih dostignuća (prva partija, Jamb, ručni Jamb, 60+ bonus, Max–Min bonus, Kenta, pobede protiv Normal/Hard/Expert/Master bota, partija za četiri igrača, 10 kolona, 5 kockica, LAN partija i 10/100 partija) i lista rekorda po igraču. Dostignuća su zajednička za profil i ostaju sačuvana kada se obriše istorija partija.
 - **Vodič kroz igru:** novi ekran sa šest kratkih koraka objašnjava cilj, bacanje, zadržavanje, upis, kolone i bonuse; dostupan je iz glavnog menija.

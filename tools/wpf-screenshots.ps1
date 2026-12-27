@@ -29,6 +29,7 @@ public static class Native {
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int cmd);
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 
     public static List<IntPtr> WindowsOf(uint pid) {
@@ -143,8 +144,31 @@ function Save-Shot([long]$hwnd, [string]$path) {
     $height = $rect.Bottom - $rect.Top
     $bmp = New-Object System.Drawing.Bitmap $width, $height
     $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
-    $g.Dispose()
+    $captured = $false
+    try {
+        try {
+            $g.CopyFromScreen($rect.Left, $rect.Top, 0, 0, $bmp.Size)
+            $captured = $true
+        }
+        catch {
+            # Locked/disconnected desktop sessions cannot use CopyFromScreen;
+            # PrintWindow asks the app itself to render into the bitmap.
+            $hdc = $g.GetHdc()
+            try {
+                $captured = [Native]::PrintWindow([IntPtr]$hwnd, $hdc, 2)
+            }
+            finally {
+                $g.ReleaseHdc($hdc)
+            }
+        }
+    }
+    finally {
+        $g.Dispose()
+    }
+    if (-not $captured) {
+        $bmp.Dispose()
+        throw 'Could not capture the Yamb window.'
+    }
     $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
     $bmp.Dispose()
 }

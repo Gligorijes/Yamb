@@ -145,6 +145,102 @@ public class LocalizationTests
         de["L.Help.AboutPage"].Should().Contain("STATISTIK");
     }
 
+    private static readonly HashSet<char> CommonAllowedNonAscii =
+        "\u00B7\u00D7\u00A9\u00AE\u00B0\u2013\u2014\u201C\u201D\u201E\u25B2\u25BC".ToHashSet();
+
+    private static HashSet<char> AllowedNonAscii(string language)
+    {
+        var allowed = new HashSet<char>(CommonAllowedNonAscii);
+        if (language == "sr")
+        {
+            foreach (char c in "\u0106\u0107\u010C\u010D\u0110\u0111\u0160\u0161\u017D\u017E")
+                allowed.Add(c);
+        }
+        else if (language == "de")
+        {
+            foreach (char c in "\u00C4\u00D6\u00DC\u00DF\u00E4\u00F6\u00FC\u00D8")
+                allowed.Add(c);
+        }
+
+        return allowed;
+    }
+
+    private static List<string> FindUnexpectedCharacters(
+        IEnumerable<KeyValuePair<string, string>> values,
+        string language)
+    {
+        var allowed = AllowedNonAscii(language);
+        var invalid = new List<string>();
+        foreach (var (key, value) in values)
+        {
+            foreach (char c in value)
+            {
+                if (c <= 0x7F) continue;
+
+                bool forbiddenRange =
+                    (c >= 0x2500 && c <= 0x257F) || // box drawing
+                    (c >= 0x2580 && c <= 0x259F) || // block elements
+                    (c >= 0x0370 && c <= 0x03FF) || // Greek (CP437 mojibake signature)
+                    c == '\uFFFD' ||
+                    char.IsControl(c);
+
+                if (forbiddenRange || !allowed.Contains(c))
+                    invalid.Add($"{language}:{key}: U+{(int)c:X4} '{c}'");
+            }
+        }
+
+        return invalid;
+    }
+
+    [Theory]
+    [InlineData("Strings.resx", "sr")]
+    [InlineData("Strings.en.resx", "en")]
+    [InlineData("Strings.de.resx", "de")]
+    public void ResxValuesContainNoMojibakeOrUnexpectedCharacters(string fileName, string language)
+    {
+        var values = ReadResx(fileName);
+
+        FindUnexpectedCharacters(values, language).Should().BeEmpty(
+            $"resource values in {fileName} must not contain CP437/UTF-8 mojibake or unexpected non-ASCII characters");
+    }
+
+    [Theory]
+    [InlineData("sr")]
+    [InlineData("en")]
+    [InlineData("de")]
+    public void CompiledResourceValuesContainNoMojibakeOrUnexpectedCharacters(string language)
+    {
+        var (sr, en, de) = AllStrings();
+        var resources = new ResourceManager("Yamb.Presentation.Wpf.Strings", typeof(Localization).Assembly);
+        var culture = language switch
+        {
+            "sr" => CultureInfo.GetCultureInfo("sr-RS"),
+            "de" => CultureInfo.GetCultureInfo("de"),
+            _ => CultureInfo.GetCultureInfo("en")
+        };
+        var source = language switch { "sr" => sr, "de" => de, _ => en };
+        var compiled = source.Keys
+            .Select(key => new KeyValuePair<string, string>(key, resources.GetString(key, culture) ?? string.Empty))
+            .ToList();
+
+        FindUnexpectedCharacters(compiled, language).Should().BeEmpty(
+            $"compiled .resources values for {language} must not contain CP437/UTF-8 mojibake");
+    }
+
+    [Fact]
+    public void PreviouslyCorruptedStringsAreReadableAfterFix()
+    {
+        var (sr, en, de) = AllStrings();
+
+        sr["L.Game.KeyboardHint"].Should().Contain("drži").And.Contain("\u2013").And.Contain("\u00B7");
+        sr["L.Tutorial.Title"].Should().Contain("Naučite");
+        sr["L.Achievements.PlayersSummary"].Should().Contain("\u00B7");
+        en["L.Game.KeyboardHint"].Should().Contain("\u2013").And.Contain("\u00B7");
+        en["L.Achievements.PlayersSummary"].Should().Contain("\u00B7");
+        en["L.Update.Progress"].Should().Contain("\u00B7");
+        de["L.Achievements.PlayersSummary"].Should().Contain("\u00D8");
+    }
+
     [Fact]
     public void ResourceManagerReturnsGermanAndEnglishValuesWithoutNeutralFallback()
     {

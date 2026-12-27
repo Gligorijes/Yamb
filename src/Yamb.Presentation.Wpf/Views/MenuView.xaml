@@ -93,7 +93,8 @@
 
                 <Button x:Name="TutorialButton"
                         Grid.Column="0"
-                        Height="56"
+                        MinHeight="56"
+                        Padding="16,10"
                         Style="{StaticResource ActionCardStyle}"
                         AutomationProperties.AutomationId="MenuTutorial"
                         AutomationProperties.Name="{DynamicResource L.Menu.Tutorial}">
@@ -115,15 +116,16 @@
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
                         </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
                             <TextBlock Text="{DynamicResource L.Menu.Tutorial}"
                                        FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextBrush}" />
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextWrapping="Wrap" />
                             <TextBlock Text="{DynamicResource L.Menu.TutorialSubtitle}"
                                        FontSize="11.5"
                                        Foreground="{DynamicResource MutedTextBrush}"
-                                       TextTrimming="CharacterEllipsis"
+                                       TextWrapping="Wrap"
                                        Margin="0,1,0,0" />
                         </StackPanel>
                         <TextBlock Grid.Column="2"
@@ -137,7 +139,8 @@
 
                 <Button x:Name="AchievementsButton"
                         Grid.Column="2"
-                        Height="56"
+                        MinHeight="56"
+                        Padding="16,10"
                         Style="{StaticResource ActionCardStyle}"
                         AutomationProperties.AutomationId="MenuAchievements"
                         AutomationProperties.Name="{DynamicResource L.Menu.Achievements}">
@@ -159,15 +162,16 @@
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
                         </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
                             <TextBlock Text="{DynamicResource L.Menu.Achievements}"
                                        FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="{DynamicResource TextBrush}" />
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextWrapping="Wrap" />
                             <TextBlock Text="{DynamicResource L.Menu.AchievementsSubtitle}"
                                        FontSize="11.5"
                                        Foreground="{DynamicResource MutedTextBrush}"
-                                       TextTrimming="CharacterEllipsis"
+                                       TextWrapping="Wrap"
                                        Margin="0,1,0,0" />
                         </StackPanel>
                         <TextBlock Grid.Column="2"

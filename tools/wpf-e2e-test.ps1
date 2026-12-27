@@ -17,6 +17,7 @@ public static class Win32Enum {
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder sb, int max);
     public static List<IntPtr> WindowsOf(uint pid) {
@@ -77,6 +78,15 @@ function Find-ById($element, [string]$id) {
 function Get-Text($element, [string]$id) {
     $el = Find-ById $element $id
     if ($el) { return $el.Current.Name } else { return $null }
+}
+
+function Send-Key([IntPtr]$hwnd, [int]$virtualKey) {
+    # Post WM_KEYDOWN/WM_KEYUP directly to the WPF window so the test works
+    # even when SendInput is blocked by the desktop/UIPI session.
+    [void][Win32Enum]::PostMessage($hwnd, 0x0100, [IntPtr]$virtualKey, [IntPtr]1)
+    Start-Sleep -Milliseconds 40
+    [void][Win32Enum]::PostMessage($hwnd, 0x0101, [IntPtr]$virtualKey, [IntPtr]0)
+    Start-Sleep -Milliseconds 40
 }
 
 function Invoke-El($el) {
@@ -779,7 +789,7 @@ try {
     Invoke-ById $mainEl 'HelpPrev'
     Check 'help page goes back' (Wait-Text $mainEl 'HelpPage' '1/5')
     $versionEl = Wait-El { Find-ById $mainEl 'HelpVersion' }
-    Check 'help shows build version' ($versionEl -and $versionEl.Current.Name -match 'Release 1\.3\.0' -and $versionEl.Current.Name -match 'build 1')
+    Check 'help shows build version' ($versionEl -and $versionEl.Current.Name -match 'Release 1\.3\.1' -and $versionEl.Current.Name -match 'build 1')
     Check 'update check button present' ($null -ne (Wait-El { Find-ById $mainEl 'HelpCheckUpdates' }))
     for ($i = 0; $i -lt 4; $i++) {
         Invoke-ById $mainEl 'HelpNext'
@@ -815,17 +825,17 @@ try {
         Start-Sleep -Milliseconds 300
         $kbRoll.SetFocus()
         Start-Sleep -Milliseconds 200
-        [System.Windows.Forms.SendKeys]::SendWait(' ')
+        Send-Key ([IntPtr]$main.Hwnd) 0x20
         Check 'keyboard space rolls dice' (Wait-Text $mainEl 'RollsText' '1 bacanje' 4)
         Start-Sleep -Milliseconds 900
-        [System.Windows.Forms.SendKeys]::SendWait('1')
+        Send-Key ([IntPtr]$main.Hwnd) 0x31
         $kbHeld = Wait-El {
             $d = Find-ById $mainEl 'Die0_0'
             if ($d -and $d.Current.Name -like '*|True') { return $d }
             return $null
         }
         Check 'keyboard 1 holds die' ($null -ne $kbHeld)
-        [System.Windows.Forms.SendKeys]::SendWait('{F1}')
+        Send-Key ([IntPtr]$main.Hwnd) 0x70
         Check 'keyboard F1 opens help' ($null -ne (Wait-El { Find-ById $mainEl 'HelpPage' }))
         Invoke-ById $mainEl 'HelpBack'
         Check 'keyboard help returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))

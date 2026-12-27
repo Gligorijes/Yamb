@@ -40,7 +40,7 @@ foreach ($path in $paths.Values) {
     }
 }
 
-$wpfText = Get-Content -LiteralPath $paths.WpfProject -Raw
+$wpfText = Get-Content -LiteralPath $paths.WpfProject -Raw -Encoding UTF8
 if ($wpfText -notmatch '<Version>([^<]+)</Version>') {
     throw 'Ne mogu da pročitam trenutnu verziju iz WPF projekta.'
 }
@@ -71,7 +71,7 @@ function Set-VersionText {
         [System.Collections.IDictionary]$Replacements
     )
 
-    $text = Get-Content -LiteralPath $Path -Raw
+    $text = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
     $updated = $text
 
     foreach ($pattern in $Replacements.Keys) {
@@ -145,7 +145,7 @@ Set-VersionText $paths.ReleaseDocs 'docs/RELEASE.md' ([ordered]@{
 })
 
 if (-not $SkipChangelog) {
-    $changelog = Get-Content -LiteralPath $paths.Changelog -Raw
+    $changelog = Get-Content -LiteralPath $paths.Changelog -Raw -Encoding UTF8
     if ($changelog -match "(?m)^## \[$([regex]::Escape($Version))\]") {
         Write-Host "CHANGELOG.md već ima sekciju za $Version."
     }
