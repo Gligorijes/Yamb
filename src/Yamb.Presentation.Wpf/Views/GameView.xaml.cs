@@ -14,6 +14,7 @@ using Yamb.Application.Interfaces;
 using Yamb.Domain.Enums;
 using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
+using Yamb.Presentation.Wpf.Lan;
 using Yamb.Presentation.Wpf.ViewModels;
 
 namespace Yamb.Presentation.Wpf.Views;
@@ -64,7 +65,8 @@ public partial class GameView : UserControl
         public int PlayerIndex;
         public Border Card = null!;
         public TextBlock NameText = null!;
-        public StackPanel ActiveBadge = null!;
+        public TextBlock AvatarText = null!;
+        public FrameworkElement ActiveBadge = null!;
         public readonly Dictionary<(Column Column, Row Row), Button> Cells = new();
         public readonly Dictionary<BonusType, Dictionary<Column, TextBlock>> SectionTotals = new();
         public readonly Dictionary<Row, TextBlock> RowTotals = new();
@@ -72,11 +74,13 @@ public partial class GameView : UserControl
         public TextBlock TotalText = null!;
     }
 
-    private readonly IBotAdvisor _botAdvisor;
     private readonly GameViewModel _viewModel;
     private readonly Action _onExitToMenu;
     private readonly Action<int> _onGameOver;
+    private readonly Action<GameDto> _onRematch;
+    private readonly Action<Guid, Lan.LanSession>? _onLanSwitch;
     private readonly Action _onHelp;
+    private readonly Lan.LanSession? _lanSession;
 
     private readonly Brush _panelGradientBrush;
     private readonly Brush _borderBrush;
@@ -84,6 +88,8 @@ public partial class GameView : UserControl
     private readonly Brush _sheetFrameBrush;
     private readonly Brush _headerBandBrush;
     private readonly Brush _sumBandBrush;
+    private readonly Brush _labelBrush;
+    private readonly Brush _accentSoftBrush;
     private readonly Brush _textBrush;
     private readonly Brush _mutedBrush;
     private readonly Brush _accentBrush;
@@ -106,11 +112,20 @@ public partial class GameView : UserControl
 
     private TextBlock? _statusProgress;
     private TextBlock? _statusRolls;
+    private TextBlock? _statusHint;
+    private StackPanel? _standingsPanel;
+    private Viewbox? _multiSheetHost;
     private Button? _rollButton;
+    private (int PlayerIndex, Column Column, Row Row)? _selectedCell;
+    private Action? _popupEscapeAction;
     private bool _layoutBuilt;
-    private bool _botRunning;
+    private bool _preserveLanSession;
+    private bool _lanGuestDisconnected;
     private readonly CancellationTokenSource _botCts = new();
-    private readonly System.Windows.Threading.DispatcherTimer? _lanPollTimer;
+
+    private Guid _gameId => _viewModel.GameId;
+    private GameDto? _lastGame => _viewModel.Game;
+    private bool IsLan => _viewModel.IsLan;
 
     public GameView(
         IGameService gameService,
@@ -121,21 +136,69 @@ public partial class GameView : UserControl
         Lan.LanSession? lanSession,
         Action onExitToMenu,
         Action<int> onGameOver,
+        Action<GameDto> onRematch,
+        Action<Guid, Lan.LanSession>? onLanSwitch,
         Action onHelp)
     {
         InitializeComponent();
-        _botAdvisor = botAdvisor;
-        _botAdvisor.Difficulty = WpfSettings.BotDifficulty;
         _rules = rules;
-        _viewModel = new GameViewModel(gameService, botAdvisor, rules, gameId, localPlayerIndex, lanSession);
+        _lanSession = lanSession;
         _onExitToMenu = onExitToMenu;
         _onGameOver = onGameOver;
+        _onRematch = onRematch;
+        _onLanSwitch = onLanSwitch;
         _onHelp = onHelp;
 
-        if (_viewModel.IsLan)
+        _viewModel = new GameViewModel(
+            gameService,
+            botAdvisor,
+            rules,
+            gameId,
+            localPlayerIndex,
+            lanSession,
+            lanRefreshAsync: () => RefreshAsync());
+
+        _viewModel.ConfigureBotTurn(
+            dice => AnimateRollAsync(1, dice),
+            game => RefreshAsync(game),
+            (column, row) => PulseCell(1, column, row),
+            () => GameSounds.Play(GameSound.Score),
+            OnBotNoMove);
+
+        if (IsLan)
         {
-            _lanPollTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
-            _lanPollTimer.Tick += async (_, _) => await PollLanAsync();
+            _viewModel.LanRematchStarting += newGameId =>
+            {
+                HidePopup();
+                _preserveLanSession = true;
+                _onLanSwitch?.Invoke(newGameId, _lanSession!);
+            };
+            _viewModel.LanConnectionLost += () =>
+            {
+                MessageBox.Show(
+                    Window.GetWindow(this),
+                    Localization.Text("L.Game.LanDisconnected"),
+                    Localization.Text("L.New.LanErrorTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                _onExitToMenu();
+            };
+            _viewModel.LanRematchFailed += ex => ShowPopup(
+                Localization.Text("L.App.ErrorTitle"),
+                ErrorText.From(ex),
+                (L("L.Game.Ok"), HidePopup));
+            _viewModel.LanRematchWaiting += () =>
+            {
+                if (TurnText is not null) TurnText.Text = L("L.Game.LanRematchWaiting");
+                if (_statusRolls is not null) _statusRolls.Text = L("L.Game.LanRematchWaiting");
+            };
+            _viewModel.LanGuestConnectionChanged += () =>
+            {
+                _lanGuestDisconnected = _viewModel.IsLanGuestDisconnected;
+                if (_lastGame is not null && !_lastGame.IsGameOver)
+                    UpdateAll(_lastGame);
+            };
+            _lanGuestDisconnected = _viewModel.IsLanGuestDisconnected;
         }
 
         _panelGradientBrush = (Brush)FindResource("PanelGradientBrush");
@@ -144,6 +207,8 @@ public partial class GameView : UserControl
         _sheetFrameBrush = (Brush)FindResource("SheetFrameBrush");
         _headerBandBrush = (Brush)FindResource("HeaderBandBrush");
         _sumBandBrush = (Brush)FindResource("SumBandBrush");
+        _labelBrush = (Brush)FindResource("LabelBrush");
+        _accentSoftBrush = (Brush)FindResource("AccentSoftBrush");
         _textBrush = (Brush)FindResource("TextBrush");
         _mutedBrush = (Brush)FindResource("MutedTextBrush");
         _accentBrush = (Brush)FindResource("AccentBrush");
@@ -171,287 +236,71 @@ public partial class GameView : UserControl
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        await RefreshAsync();
+        try
+        {
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                ErrorText.From(ex),
+                Localization.Text("L.App.ErrorTitle"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            _onExitToMenu();
+            return;
+        }
+
         Keyboard.Focus(this);
-        _lanPollTimer?.Start();
+        _viewModel.StartLan();
     }
 
     private async void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        _viewModel.IsUnloaded = true;
         _botCts.Cancel();
-        _lanPollTimer?.Stop();
-        if (_viewModel.LanSession is { } lanSession)
+        _viewModel.DeactivateLan();
+        if (_lanSession is not null && !_preserveLanSession)
         {
-            try { await lanSession.DisposeAsync(); } catch { }
+            try { await _lanSession.DisposeAsync(); }
+            catch (Exception ex) { AppLog.Write("LAN session cleanup", ex); }
         }
         Loaded -= OnLoaded;
         Unloaded -= OnUnloaded;
         PreviewKeyDown -= OnPreviewKeyDown;
     }
 
-    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (PopupOverlay.Visibility == Visibility.Visible) return;
-
-        if (e.Key is Key.R or Key.Space)
-        {
-            if (_rollButton?.IsEnabled == true)
-            {
-                OnRollClick(this, new RoutedEventArgs());
-                e.Handled = true;
-            }
-
-            return;
-        }
-
-        int? dieIndex = e.Key switch
-        {
-            Key.D1 or Key.NumPad1 => 0,
-            Key.D2 or Key.NumPad2 => 1,
-            Key.D3 or Key.NumPad3 => 2,
-            Key.D4 or Key.NumPad4 => 3,
-            Key.D5 or Key.NumPad5 => 4,
-            Key.D6 or Key.NumPad6 => 5,
-            _ => null
-        };
-
-        if (dieIndex is int index)
-        {
-            var game = _viewModel.Game;
-            if (game is not null &&
-                game.RollNumber >= 1 &&
-                game.RollNumber < _rules.MaxRollsPerTurn &&
-                index < game.Dice.Dice.Count)
-            {
-                _ = OnDieClick(game.CurrentPlayerIndex, index);
-            }
-
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key == Key.Enter)
-        {
-            var game = _viewModel.Game;
-            if (game?.AnnouncedRow is { } row && game.RollNumber >= _rules.MaxRollsPerTurn)
-            {
-                _ = OnCellClick(game.CurrentPlayerIndex, Column.Announcement, row);
-                e.Handled = true;
-            }
-
-            return;
-        }
-
-        if (e.Key == Key.F1)
-        {
-            _onHelp();
-            e.Handled = true;
-        }
-    }
-
     private async void OnRollClick(object sender, RoutedEventArgs e)
     {
-        var game = _viewModel.Game;
-        if (game is null || !_viewModel.IsLocalTurn(game)) return;
+        var game = _lastGame;
+        if (game is null || !IsLocalTurn(game)) return;
         await ExecuteAsync(async () =>
         {
             int playerIndex = game.CurrentPlayerIndex;
-
             var fresh = await _viewModel.RollDiceAsync(playerIndex);
-
             await AnimateRollAsync(playerIndex, fresh.Dice);
             await RefreshAsync(fresh);
         });
     }
 
-    private async Task AnimateRollAsync(int playerIndex, DiceSetDto dice)
-    {
-        var row = _diceRows.ElementAtOrDefault(playerIndex);
-        if (row is null) return;
-
-        _diceViewSignatures.Remove(playerIndex);
-        row.Children.Clear();
-        GameSounds.Play(GameSound.Roll);
-
-        var easeOut = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var fallEase = new QuarticEase { EasingMode = EasingMode.EaseIn };
-        var bounceEase = new QuadraticEase { EasingMode = EasingMode.EaseOut };
-        var settleEase = new QuadraticEase { EasingMode = EasingMode.EaseIn };
-
-        for (int i = 0; i < dice.Dice.Count; i++)
-        {
-            var die = dice.Dice[i];
-            var container = BuildRollingDie(i, die.Value, die.IsHeld);
-            row.Children.Add(container);
-
-            if (die.IsHeld || WpfSettings.ReduceMotion) continue;
-
-            var transforms = (TransformGroup)container.RenderTransform;
-            var translate = (TranslateTransform)transforms.Children[0];
-            var scale = (ScaleTransform)transforms.Children[1];
-            var rotate = (RotateTransform)transforms.Children[2];
-
-            TimeSpan delay = UiAnimations.RollTime(i * UiAnimations.RollStaggerMilliseconds);
-            TimeSpan fall = UiAnimations.RollTime(130);
-            TimeSpan rebound = UiAnimations.RollTime(205);
-            TimeSpan settle = UiAnimations.RollTime(UiAnimations.RollBaseMilliseconds);
-
-            double startY = -15 - (i % 3) * 2;
-            double startX = (_random.NextDouble() * 2 - 1) * 8;
-            double startAngle = (_random.Next(2) == 0 ? -1 : 1) * (90 + _random.NextDouble() * 90);
-
-            var drop = UiAnimations.AtDisplayRate(new DoubleAnimationUsingKeyFrames
-            {
-                BeginTime = delay,
-                FillBehavior = FillBehavior.Stop
-            });
-            drop.KeyFrames.Add(new EasingDoubleKeyFrame(startY, TimeSpan.Zero));
-            drop.KeyFrames.Add(new EasingDoubleKeyFrame(0, fall) { EasingFunction = fallEase });
-            drop.KeyFrames.Add(new EasingDoubleKeyFrame(-4, rebound) { EasingFunction = bounceEase });
-            drop.KeyFrames.Add(new EasingDoubleKeyFrame(0, settle) { EasingFunction = settleEase });
-            translate.BeginAnimation(TranslateTransform.YProperty, drop);
-
-            var scatter = UiAnimations.AtDisplayRate(new DoubleAnimation(startX, 0, UiAnimations.RollTime(UiAnimations.RollBaseMilliseconds))
-            {
-                BeginTime = delay,
-                EasingFunction = easeOut,
-                FillBehavior = FillBehavior.Stop
-            });
-            translate.BeginAnimation(TranslateTransform.XProperty, scatter);
-
-            var spin = UiAnimations.AtDisplayRate(new DoubleAnimation(startAngle, 0, UiAnimations.RollTime(UiAnimations.RollBaseMilliseconds))
-            {
-                BeginTime = delay,
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
-                FillBehavior = FillBehavior.Stop
-            });
-            rotate.BeginAnimation(RotateTransform.AngleProperty, spin);
-
-            var squashX = UiAnimations.AtDisplayRate(new DoubleAnimationUsingKeyFrames
-            {
-                BeginTime = delay,
-                FillBehavior = FillBehavior.Stop
-            });
-            squashX.KeyFrames.Add(new EasingDoubleKeyFrame(1, TimeSpan.Zero));
-            squashX.KeyFrames.Add(new EasingDoubleKeyFrame(1.06, fall) { EasingFunction = bounceEase });
-            squashX.KeyFrames.Add(new EasingDoubleKeyFrame(0.985, rebound) { EasingFunction = easeOut });
-            squashX.KeyFrames.Add(new EasingDoubleKeyFrame(1, settle) { EasingFunction = easeOut });
-
-            var squashY = UiAnimations.AtDisplayRate(new DoubleAnimationUsingKeyFrames
-            {
-                BeginTime = delay,
-                FillBehavior = FillBehavior.Stop
-            });
-            squashY.KeyFrames.Add(new EasingDoubleKeyFrame(1, TimeSpan.Zero));
-            squashY.KeyFrames.Add(new EasingDoubleKeyFrame(0.94, fall) { EasingFunction = bounceEase });
-            squashY.KeyFrames.Add(new EasingDoubleKeyFrame(1.01, rebound) { EasingFunction = easeOut });
-            squashY.KeyFrames.Add(new EasingDoubleKeyFrame(1, settle) { EasingFunction = easeOut });
-
-            scale.BeginAnimation(ScaleTransform.ScaleXProperty, squashX);
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, squashY);
-
-            var opacity = UiAnimations.AtDisplayRate(new DoubleAnimation(0.45, 1, UiAnimations.RollTime(120))
-            {
-                BeginTime = delay,
-                EasingFunction = easeOut,
-                FillBehavior = FillBehavior.Stop
-            });
-            container.BeginAnimation(UIElement.OpacityProperty, opacity);
-        }
-
-        await Task.Delay(UiAnimations.RollDuration(dice.Dice.Count));
-    }
-
-    private FrameworkElement BuildRollingDie(int dieIndex, int value, bool held)
-    {
-        double size = WpfSettings.DieSize;
-        var face = new Border
-        {
-            Width = size,
-            Height = size,
-            Background = _dieSurfaces[dieIndex % _dieSurfaces.Length],
-            CornerRadius = new CornerRadius(size * 0.18),
-            Effect = _dieShadow,
-            Child = DiceVisuals.BuildFace(value, size, WpfSettings.FaceStyle)
-        };
-
-        var container = new Grid
-        {
-            Width = size,
-            Height = size,
-            Margin = new Thickness(4, 0, 4, 0),
-            RenderTransformOrigin = new Point(0.5, 0.5),
-            IsHitTestVisible = false
-        };
-        container.Children.Add(face);
-
-        if (held)
-        {
-            container.Children.Add(new Border
-            {
-                BorderBrush = _accentBrush,
-                BorderThickness = new Thickness(2.5),
-                CornerRadius = new CornerRadius(size * 0.18),
-                Background = _accentTintBrush
-            });
-        }
-
-        var transforms = new TransformGroup();
-        transforms.Children.Add(new TranslateTransform());
-        transforms.Children.Add(new ScaleTransform(1, 1));
-        transforms.Children.Add(new RotateTransform());
-        container.RenderTransform = transforms;
-        container.Opacity = held ? 0.55 : 1;
-        return container;
-    }
-
-    private static Brush MakeDieSurface(Brush baseBrush)
-    {
-        if (baseBrush is not SolidColorBrush solid) return baseBrush;
-
-        var gradient = new LinearGradientBrush
-        {
-            StartPoint = new Point(0.15, 0),
-            EndPoint = new Point(0.85, 1)
-        };
-        gradient.GradientStops.Add(new GradientStop(Lighten(solid.Color, 0.16), 0));
-        gradient.GradientStops.Add(new GradientStop(solid.Color, 0.52));
-        gradient.GradientStops.Add(new GradientStop(Darken(solid.Color, 0.12), 1));
-        gradient.Freeze();
-        return gradient;
-    }
-
-    private static Color Lighten(Color color, double amount) => Color.FromRgb(
-        (byte)Math.Round(color.R + (255 - color.R) * amount),
-        (byte)Math.Round(color.G + (255 - color.G) * amount),
-        (byte)Math.Round(color.B + (255 - color.B) * amount));
-
-    private static Color Darken(Color color, double amount) => Color.FromRgb(
-        (byte)Math.Round(color.R * (1 - amount)),
-        (byte)Math.Round(color.G * (1 - amount)),
-        (byte)Math.Round(color.B * (1 - amount)));
-
-    private void OnMenuClick(object sender, RoutedEventArgs e)
-    {
-        ShowPopup(
-            L("L.Game.PausedTitle"),
-            L("L.Game.PausedText"),
-            (L("L.Game.Yes"), () => { _botCts.Cancel(); HidePopup(); _onExitToMenu(); }
-        ),
-            (L("L.Game.No"), HidePopup));
-    }
-
     private async Task OnCellClick(int playerIndex, Column column, Row row)
     {
-        var game = _viewModel.Game;
-        if (game is null || playerIndex != game.CurrentPlayerIndex || !_viewModel.IsLocalTurn(game)) return;
+        var game = _lastGame;
+        if (game is null || playerIndex != game.CurrentPlayerIndex || !IsLocalTurn(game)) return;
 
+        var sheet = game.Players[playerIndex].Scoresheet;
+        if (sheet.Cells[column].TryGetValue(row, out var current) && current.HasValue) return;
+
+        bool isAnnounce = column == Column.Announcement && game.RollNumber == 1 && game.AnnouncedRow is null;
+        await CommitCellAsync(playerIndex, column, row, isAnnounce);
+    }
+
+    private async Task CommitCellAsync(int playerIndex, Column column, Row row, bool isAnnounce)
+    {
         await ExecuteAsync(async () =>
         {
-            var sheet = game.Players[playerIndex].Scoresheet;
-            if (sheet.Cells[column].TryGetValue(row, out var current) && current.HasValue) return;
-
-            if (column == Column.Announcement && game.RollNumber == 1 && game.AnnouncedRow is null)
+            if (isAnnounce)
             {
                 try
                 {
@@ -511,11 +360,11 @@ public partial class GameView : UserControl
 
     private void ShowPreview(int playerIndex, Column column, Row row, Button button)
     {
-        var game = _viewModel.Game;
+        var game = _lastGame;
         if (_viewModel.IsBusy || game is null || game.IsGameOver) return;
         if (game.CurrentPlayerIndex != playerIndex) return;
         if (button.Tag is "filled") return;
-        if (!_viewModel.AvailableMoves.TryGetValue((playerIndex, column, row), out int score)) return;
+        if (!_viewModel.TryGetPreview(playerIndex, column, row, out int score)) return;
 
         button.Content = score.ToString();
     }
@@ -536,8 +385,8 @@ public partial class GameView : UserControl
 
     private async Task OnDieClick(int playerIndex, int dieIndex)
     {
-        var game = _viewModel.Game;
-        if (game is null || playerIndex != game.CurrentPlayerIndex || !_viewModel.IsLocalTurn(game)) return;
+        var game = _lastGame;
+        if (game is null || playerIndex != game.CurrentPlayerIndex || !IsLocalTurn(game)) return;
         if (game.RollNumber < 1 || game.RollNumber >= _rules.MaxRollsPerTurn) return;
 
         await ExecuteAsync(async () =>
@@ -555,144 +404,29 @@ public partial class GameView : UserControl
         {
             await action();
         }
+        catch (LanRequestOutcomeUnknownException ex)
+        {
+            // The host may have applied the move before the connection dropped.
+            // Refresh authoritative state and report it inline instead of a popup.
+            if (IsLan && _lanSession?.Connection is not null &&
+                !_viewModel.GameOverHandled && await _viewModel.TryResyncAsync())
+            {
+                if (_statusHint is not null)
+                    _statusHint.Text = Localization.Text("L.Game.LanOutcomeUnknown");
+                return;
+            }
+            MessageBox.Show(ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
         catch (Exception ex)
         {
             MessageBox.Show(ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (IsLan && _lanSession?.Connection is not null && !_viewModel.GameOverHandled)
+                await _viewModel.TryResyncAsync();
         }
         finally
         {
             _viewModel.EndBusy();
         }
-    }
-
-    private async Task RunBotTurnAsync()
-    {
-        if (_botRunning || _botCts.IsCancellationRequested) return;
-        _botRunning = true;
-
-        try
-        {
-            await Task.Delay(420, _botCts.Token);
-
-            while (!_botCts.IsCancellationRequested)
-            {
-                var game = await _viewModel.GetGameAsync();
-                if (game.IsGameOver || !_viewModel.IsBotTurn(game)) break;
-
-                if (game.RollNumber == 0)
-                {
-                    var rolled = await _viewModel.RollDiceAsync(1);
-                    await AnimateBotRollAsync(rolled.Dice);
-                    await RefreshAsync(rolled);
-                    await TryBotAnnounceAsync(rolled);
-                    await Task.Delay(480, _botCts.Token);
-                    continue;
-                }
-
-                if (game.RollNumber < _rules.MaxRollsPerTurn)
-                {
-                    var moves = await _viewModel.GetAvailableMovesAsync(1);
-                    bool finishNow = await Task.Run(
-                        () => _botAdvisor.ShouldFinishTurn(game, moves),
-                        _botCts.Token);
-                    if (finishNow)
-                    {
-                        var early = await Task.Run(
-                            () => _botAdvisor.ChooseMove(game, moves),
-                            _botCts.Token);
-                        if (early is not null)
-                        {
-                            await _viewModel.WriteScoreAsync(1, early.Column, early.Row);
-                            GameSounds.Play(GameSound.Score);
-                            await RefreshAsync();
-                            PulseCell(1, early.Column, early.Row);
-                            await Task.Delay(320, _botCts.Token);
-                            continue;
-                        }
-                    }
-
-                    var diceToToggle = await Task.Run(
-                        () => _botAdvisor.ChooseDiceToHold(game, moves),
-                        _botCts.Token);
-                    foreach (int dieIndex in diceToToggle)
-                        await _viewModel.ToggleHoldAsync(1, dieIndex);
-
-                    var rolled = await _viewModel.RollDiceAsync(1);
-                    await AnimateBotRollAsync(rolled.Dice);
-                    await RefreshAsync(rolled);
-                    await Task.Delay(480, _botCts.Token);
-                    continue;
-                }
-
-                var finalMoves = await _viewModel.GetAvailableMovesAsync(1);
-                if (finalMoves.Count == 0 && game.Dice.Dice.Any(die => die.IsHeld))
-                {
-                    // A legacy save can reach the final roll with held dice and
-                    // only the Hand column open. Release holds to reopen it.
-                    for (int i = 0; i < game.Dice.Dice.Count; i++)
-                        if (game.Dice.Dice[i].IsHeld)
-                            await _viewModel.ToggleHoldAsync(1, i);
-
-                    game = await _viewModel.GetGameAsync();
-                    await RefreshAsync(game);
-                    finalMoves = await _viewModel.GetAvailableMovesAsync(1);
-                }
-
-                var best = await Task.Run(
-                    () => _botAdvisor.ChooseMove(game, finalMoves),
-                    _botCts.Token);
-                if (best is null)
-                {
-                    await Dispatcher.InvokeAsync(() =>
-                    {
-                        MessageBox.Show(
-                            Window.GetWindow(this),
-                            L("L.Game.BotNoMove"),
-                            Localization.Text("L.App.ErrorTitle"),
-                            MessageBoxButton.OK,
-                            MessageBoxImage.Warning);
-                    });
-                    break;
-                }
-
-                await _viewModel.WriteScoreAsync(1, best.Column, best.Row);
-                GameSounds.Play(GameSound.Score);
-                await RefreshAsync();
-                await Task.Delay(320, _botCts.Token);
-            }
-        }
-        catch (OperationCanceledException) when (_botCts.IsCancellationRequested)
-        {
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            if (_botCts.IsCancellationRequested) return;
-            MessageBox.Show(ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-        finally
-        {
-            _botRunning = false;
-        }
-    }
-
-    private async Task TryBotAnnounceAsync(GameDto game)
-    {
-        if (game.AnnouncedRow.HasValue || game.RollNumber == 0) return;
-
-        var moves = await _viewModel.GetAvailableMovesAsync(1);
-        var candidates = await _viewModel.GetAnnouncementCandidatesAsync(1);
-        var row = await Task.Run(
-            () => _botAdvisor.ChooseAnnouncement(game, moves, candidates),
-            _botCts.Token);
-        if (!row.HasValue) return;
-
-        await _viewModel.AnnounceAsync(1, row.Value);
-        await RefreshAsync();
-    }
-
-    private async Task AnimateBotRollAsync(DiceSetDto dice)
-    {
-        await AnimateRollAsync(1, dice);
     }
 
     private async Task RefreshAsync(GameDto? knownGame = null)
@@ -710,139 +444,50 @@ public partial class GameView : UserControl
 
         if (game.IsGameOver)
         {
-            _lanPollTimer?.Stop();
             await HandleGameOverAsync(game);
             return;
         }
 
-        if (_viewModel.IsBotTurn(game)) _ = RunBotTurnAsync();
+        if (GameSession.IsBotTurn(game)) _ = RunBotTurnAsync();
     }
 
-    private async Task PollLanAsync()
+    private bool IsLocalTurn(GameDto game) => _viewModel.IsLocalTurn(game);
+
+    private bool IsWaitingForRemote(GameDto game) => _viewModel.IsWaitingForRemote(game);
+
+    private async Task RunBotTurnAsync()
     {
-        if (!_viewModel.IsLan || _viewModel.IsBusy || _viewModel.GameOverHandled) return;
-
-        if (_viewModel.LanSession?.HostServer is { } hostServer)
-        {
-            if (!hostServer.IsGuestConnected)
-            {
-                _viewModel.HostDisconnectTicks++;
-                if (_viewModel.HostDisconnectTicks >= 10)
-                {
-                    _lanPollTimer?.Stop();
-                    MessageBox.Show(Window.GetWindow(this),
-                        Localization.Text("L.Game.LanDisconnected"),
-                        Localization.Text("L.New.LanErrorTitle"),
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
-                    _onExitToMenu();
-                }
-                return;
-            }
-            _viewModel.HostDisconnectTicks = 0;
-        }
-
-        if (_viewModel.Game is not null && _viewModel.IsLocalTurn(_viewModel.Game)) return; // no need to poll on our turn
+        if (_viewModel.IsBotTurnRunning || _botCts.IsCancellationRequested) return;
         try
         {
-            await RefreshAsync();
-            _viewModel.LanPollFailures = 0;
+            await _viewModel.RunBotTurnAsync(_botCts.Token);
         }
-        catch (Exception ex) when (ex is IOException or System.Net.Sockets.SocketException or OperationCanceledException or InvalidOperationException)
+        catch (OperationCanceledException) when (_botCts.IsCancellationRequested)
         {
-            if (_viewModel.GameOverHandled) return;
-            _viewModel.LanPollFailures++;
-            if (_viewModel.LanPollFailures < 2) return; // transient glitch tolerance
-            _lanPollTimer?.Stop();
-            MessageBox.Show(Window.GetWindow(this),
-                Localization.Text("L.Game.LanDisconnected"),
-                Localization.Text("L.New.LanErrorTitle"),
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            _onExitToMenu();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            // Unexpected error: show it but don't drop the session as "disconnected".
-            if (_viewModel.GameOverHandled) return;
-            _lanPollTimer?.Stop();
-            MessageBox.Show(Window.GetWindow(this),
-                ErrorText.From(ex),
+            if (_botCts.IsCancellationRequested) return;
+            MessageBox.Show(Window.GetWindow(this), ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void OnBotNoMove()
+    {
+        _ = Dispatcher.InvokeAsync(() =>
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                L("L.Game.BotNoMove"),
                 Localization.Text("L.App.ErrorTitle"),
-                MessageBoxButton.OK, MessageBoxImage.Warning);
-            _lanPollTimer?.Start();
-        }
-    }
-
-    private async Task HandleGameOverAsync(GameDto game)
-    {
-        if (_viewModel.GameOverHandled) return;
-        _viewModel.GameOverHandled = true;
-        _botCts.Cancel();
-
-        bool lost = game.Players.Count > 1 && game.Result == GameResult.PlayerTwoWins;
-        GameSounds.Play(lost ? GameSound.Lose : GameSound.Win);
-
-        var message = new StringBuilder();
-        foreach (var player in game.Players)
-        {
-            message.AppendLine(Localization.Format(
-                "L.Game.PlayerResult",
-                player.Name,
-                player.Scoresheet.FinalScore ?? 0));
-        }
-
-        message.AppendLine();
-        message.Append(game.Players.Count switch
-        {
-            2 => game.Result switch
-            {
-                GameResult.PlayerTwoWins => Localization.Format("L.Game.Winner", game.Players[1].Name),
-                GameResult.Draw => L("L.Game.Draw"),
-                _ => Localization.Format("L.Game.Winner", game.Players[0].Name)
-            },
-            _ => L("L.Game.SheetComplete")
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
         });
-
-        try { await _viewModel.DeleteGameAsync(); } catch { /* best effort */ }
-
-        ShowPopup(L("L.Game.GameOver"), message.ToString(), (L("L.Game.Ok"), () =>
-        {
-            HidePopup();
-            _onGameOver(game.Columns.Count);
-        }
-        ));
     }
 
-    private void ShowPopup(string title, string message, params (string Label, Action Handler)[] buttons)
+    private void BeginLanRematch()
     {
-        PopupTitle.Text = title;
-        PopupText.Text = message;
-        PopupButtons.Children.Clear();
-
-        foreach (var (label, handler) in buttons)
-        {
-            var button = new Button
-            {
-                Content = label,
-                Style = (Style)FindResource("SmallButtonStyle"),
-                Height = 36,
-                MinWidth = 92,
-                Margin = new Thickness(6, 0, 6, 0)
-            };
-            var action = handler;
-            button.Click += (_, _) => action();
-            PopupButtons.Children.Add(button);
-        }
-
-        AutomationProperties.SetAutomationId(PopupTitle, "PopupTitle");
-        PopupOverlay.Visibility = Visibility.Visible;
-        UiAnimations.FadeIn(PopupOverlay, 0.16);
-        UiAnimations.PopIn(PopupPanel);
+        if (_lanSession is null) return;
+        _ = _viewModel.RequestLanRematchAsync();
     }
-
-    private void HidePopup()
-    {
-        PopupOverlay.Visibility = Visibility.Collapsed;
-    }
-
 }

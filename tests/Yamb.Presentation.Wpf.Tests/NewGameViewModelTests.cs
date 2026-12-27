@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Xunit;
+using Yamb.Application.Models;
 using Yamb.Domain.Enums;
 using Yamb.Presentation.Wpf.ViewModels;
 
@@ -117,5 +118,90 @@ public class NewGameViewModelTests
         vm.LanAddressVisible.Should().BeTrue();
         vm.StartButtonResourceKey.Should().Be("L.New.LanJoinStart");
         vm.ShowCopyAddress.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(4, 4)]
+    public void LocalPlayerCount_IncludesThreeAndFourPlayerNames(int count, int expectedPlayers)
+    {
+        var vm = new NewGameViewModel { Mode = NewGameMode.TwoPlayer, LocalPlayerCount = count };
+        vm.Player1Name = "Ana";
+        vm.Player2Name = "Branko";
+        vm.Player3Name = "Ceca";
+        vm.Player4Name = "Dule";
+
+        var command = vm.BuildStartCommand()!;
+
+        command.Mode.Should().Be(GameMode.TwoPlayer);
+        command.PlayerNames.Should().HaveCount(expectedPlayers);
+        if (count >= 3) command.PlayerNames.Should().Contain("Ceca");
+        if (count >= 4) command.PlayerNames.Should().Contain("Dule");
+        vm.ShowsPlayer3.Should().Be(count >= 3);
+        vm.ShowsPlayer4.Should().Be(count >= 4);
+    }
+
+    [Theory]
+    [InlineData(BotDifficulty.Normal)]
+    [InlineData(BotDifficulty.Hard)]
+    [InlineData(BotDifficulty.Expert)]
+    [InlineData(BotDifficulty.Master)]
+    public void BotDifficulty_IsPassedIntoStartCommand(BotDifficulty difficulty)
+    {
+        using var sandbox = new SettingsSandbox();
+        WpfSettings.BotDifficulty = difficulty;
+        var vm = new NewGameViewModel { Mode = NewGameMode.VersusComputer };
+        vm.Player1Name = "Ana";
+        vm.Player2Name = "Bot";
+
+        vm.BotDifficulty.Should().Be(difficulty);
+        var command = vm.BuildStartCommand()!;
+        command.BotDifficulty.Should().Be(difficulty);
+    }
+
+    [Fact]
+    public void TryValidateNames_ReturnsLocalizedErrorsForLongControlAndDuplicateNames()
+    {
+        var previous = Localization.Language;
+        Localization.Apply(AppLanguage.Serbian);
+        try
+        {
+            var vm = new NewGameViewModel { Mode = NewGameMode.TwoPlayer };
+            vm.Player1Name = "Ana";
+            vm.Player2Name = "Branko";
+            vm.TryValidateNames(out string? validError).Should().BeTrue();
+            validError.Should().BeNull();
+
+            vm.Player2Name = new string('x', 33);
+            vm.TryValidateNames(out string? longError).Should().BeFalse();
+            longError.Should().Be(Localization.Format("L.Error.NameTooLong", Array.Empty<object>()));
+
+            vm.Player2Name = "Bad\nName";
+            vm.TryValidateNames(out string? controlError).Should().BeFalse();
+            controlError.Should().Be(Localization.Format("L.Error.NameInvalid", Array.Empty<object>()));
+
+            vm.Player2Name = "ana";
+            vm.TryValidateNames(out string? duplicateError).Should().BeFalse();
+            duplicateError.Should().Be(Localization.Text("L.Error.NameUnique"));
+        }
+        finally
+        {
+            Localization.Apply(previous);
+        }
+    }
+
+    [Fact]
+    public void TryValidateNames_AllowsBlankNamesToUseDefaults()
+    {
+        var vm = new NewGameViewModel { Mode = NewGameMode.TwoPlayer };
+        vm.Player1Name = "   ";
+        vm.Player2Name = "";
+
+        vm.TryValidateNames(out string? error).Should().BeTrue();
+        error.Should().BeNull();
+        vm.BuildStartCommand()!.PlayerNames.Should().Equal(
+            Localization.Text("L.New.DefaultPlayer1"),
+            Localization.Text("L.New.DefaultPlayer2"));
     }
 }

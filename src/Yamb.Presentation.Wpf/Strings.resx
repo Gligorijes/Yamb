@@ -434,27 +434,51 @@
   <data name="L.Help.AboutPage" xml:space="preserve">
     <value>O IGRI
 
-Jamb je igra sa kockicama za jednog ili dva igrača. Cilj je
-da popunite sve kolone svog lista i ostvarite što veći
-ukupan rezultat.
+Jamb je igra sa kockicama za jednog ili više igrača (lokalno
+do četiri). Cilj je da popunite sve kolone svog lista i ostvarite
+što veći ukupan rezultat.
 
 U potezu bacate kockice do tri puta. Između bacanja možete
 zadržati kockice koje vam odgovaraju. Posle bacanja upisujete
 rezultat u jedno dostupno polje. Kada su sve kolone popunjene,
 igra se završava i sabiraju se svi poeni i bonusi.
 
-List može imati 4, 6, 7, 8, 9 ili 10 kolona, u zavisnosti od
+List može imati 4, 5, 6, 7, 8, 9 ili 10 kolona, u zavisnosti od
 izabranog pravila. Podrazumevana verzija ima 7 kolona. Igra
 može koristiti 6 kockica, pri čemu se za Max, Min i
 kombinacije računa 5 kockica, ili 5 kockica kada sve ulaze u
 rezultat.
 
-Rezultati se čuvaju lokalno, a najbolji rezultati se prikazuju
-na rang listi. Podešavanja pamte temu, jezik, veličinu i broj
-kockica, izgled lica i način računanja.
+Rezultati i podešavanja se čuvaju lokalno. Na rang listi se
+prikazuju najbolji rezultati, a u Napretku dostignuća i rekordi
+po imenu igrača.
+
+STATISTIKA I REKORDI
+Najbolji i prosečan rezultat u ukupnoj statistici računaju se
+preko svih ljudskih igrača u partijama: u partijama protiv bota
+samo tvoj rezultat, a u lokalnim partijama svi ljudi za stolom.
+Rekordi po imenu (Napredak) prate partije u kojima se to ime
+pojavljuje; broj partija i pobeda protiv bota odnosi se na
+ljudskog igrača u partijama protiv računara. Dostignuća su
+zajednička za ceo profil na ovom računaru i ostaju sačuvana
+kada obrišeš istoriju partija.
+
+LAN MREŽA I PRIVATNOST
+LAN partija je namenjena pouzdanoj kućnoj mreži. Veza je
+šifrovana TLS-om, a PIN je vezan za sertifikat domaćina; bez
+PIN-a gost potvrđuje kratki verifikacioni kod. Token za nastavak
+omogućava ponovno povezivanje bez novog PIN-a. Podaci o partijama,
+dostignuća, podešavanja i lokalni logovi ostaju na ovom računaru.
+Ažuriranja se proveravaju na GitHub-u samo na zahtev u Pomoći,
+ili pri pokretanju ako uključiš opciju u Podešavanjima (šalje se
+samo verzija aplikacije, bez podataka o igri).
 
 TRENUTNA VERZIJA
-{0}</value>
+{0}
+
+LICENCA I IZVORNI KOD
+GNU GPL v3 ili novija (GPL-3.0-or-later)
+https://github.com/Gligorijes/Yamb</value>
   </data>
   <data name="L.Help.Back" xml:space="preserve">
     <value>Nazad</value>
@@ -578,7 +602,7 @@ Popunite sva polja na svom listu i ostvarite
 Ukupan rezultat (SVE UKUPNO) je zbir svih upisanih polja i
 svih ostvarenih bonusa.
 
-U igri za 2 igrača pobeđuje igrač sa većim ukupnim
+U partiji za više igrača pobeđuje igrač sa većim ukupnim
 rezultatom.</value>
   </data>
   <data name="L.Help.Next" xml:space="preserve">
@@ -1650,7 +1674,7 @@ Nastaviti povezivanje?</value>
     <value>Te┼íko</value>
   </data>
   <data name="L.New.BotHardHint" xml:space="preserve">
-    <value>Najja─ìi bot koji u─ìi iz partija.</value>
+    <value>Jak bot koji kombinuje pretragu i iskustvo iz partija.</value>
   </data>
   <data name="L.New.BotMedium" xml:space="preserve">
     <value>Srednje</value>
@@ -1873,5 +1897,23 @@ Nastaviti povezivanje?</value>
   </data>
   <data name="L.Update.WindowTitle" xml:space="preserve">
     <value>A┼╛uriranje Yamb-a</value>
+  </data>
+  <data name="L.New.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.New.BotNormalHint" xml:space="preserve">
+    <value>Uravnotežen bot — dobar za svakodnevnu igru.</value>
+  </data>
+  <data name="L.New.BotExpert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="L.New.BotExpertHint" xml:space="preserve">
+    <value>Snažan bot sa dubljom pretragom poteza.</value>
+  </data>
+  <data name="L.New.BotMaster" xml:space="preserve">
+    <value>Master</value>
+  </data>
+  <data name="L.New.BotMasterHint" xml:space="preserve">
+    <value>Najjači bot sa najvećim budžetom za pretragu.</value>
   </data>
 </root>

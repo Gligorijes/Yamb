@@ -1,0 +1,92 @@
+<UserControl x:Class="Yamb.Presentation.Wpf.Views.AchievementsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource AppFontFamily}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="{DynamicResource L.Achievements.Eyebrow}" Style="{StaticResource PageOverlineStyle}" />
+            <TextBlock Text="{DynamicResource L.Achievements.Title}" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="{DynamicResource L.Achievements.Subtitle}" Style="{StaticResource PageSubtitleStyle}" />
+            <Border Style="{StaticResource PageAccentBarStyle}" />
+        </StackPanel>
+
+        <ScrollViewer x:Name="ScrollHost"
+                      Grid.Row="1"
+                      Margin="0,16,0,0"
+                      Padding="0,0,4,0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel MaxWidth="1200" HorizontalAlignment="Center">
+                <Border Background="{DynamicResource PanelGradientBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="18,14"
+                        Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource L.Achievements.UnlockedLabel}"
+                                       FontSize="10.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+                            <TextBlock x:Name="UnlockedCountText"
+                                       FontSize="22"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       Margin="0,4,0,0"
+                                       AutomationProperties.AutomationId="AchievementsCount" />
+                        </StackPanel>
+                        <TextBlock x:Name="ProgressPercent"
+                                   Grid.Column="1"
+                                   FontSize="30"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center"
+                                   AutomationProperties.AutomationId="AchievementsPercent"
+                                   AutomationProperties.Name="{DynamicResource L.Achievements.UnlockedLabel}" />
+                    </Grid>
+                </Border>
+
+                <WrapPanel x:Name="AchievementsPanel" Margin="0,14,0,0" />
+
+                <Border Margin="0,12,0,0"
+                        Background="{DynamicResource PanelGradientBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="14"
+                        Padding="18,14"
+                        Effect="{StaticResource CardShadow}">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource L.Achievements.PlayersTitle}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="{DynamicResource L.Achievements.PlayersSubtitle}"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="0,4,0,0" />
+                        <StackPanel x:Name="PlayersPanel" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button Grid.Row="2"
+                Content="{DynamicResource L.Achievements.Back}"
+                HorizontalAlignment="Left"
+                Margin="0,16,0,0"
+                Style="{StaticResource DialogButtonStyle}"
+                Click="OnBackClick"
+                AutomationProperties.AutomationId="AchievementsBack" />
+    </Grid>
+</UserControl>

@@ -434,9 +434,9 @@
   <data name="L.Help.AboutPage" xml:space="preserve">
     <value>ABOUT
 
-Yamb is a dice game for one or two players. The goal is to
-fill every column on your sheet and achieve the highest
-possible total score.
+Yamb is a dice game for one or more players (up to four locally).
+The goal is to fill every column on your sheet and achieve the
+highest possible total score.
 
 On a turn you roll the dice up to three times. Between rolls
 you may hold the dice you want to keep. After rolling you
@@ -444,17 +444,40 @@ write the result into one available cell. When every column
 is filled, the game ends and all points and bonuses are
 added up.
 
-A sheet can have 4, 6, 7, 8, 9 or 10 columns depending on the
+A sheet can have 4, 5, 6, 7, 8, 9 or 10 columns depending on the
 selected rules. The default game uses 7 columns. The game can
 use 6 dice, where Max, Min and combinations count 5 dice, or
 5 dice where all dice count.
 
-Results are stored locally, and the best scores are shown on
-the leaderboard. Settings remember the theme, language, die
-size and count, face style and scoring method.
+Results and settings are stored locally. The leaderboard shows
+the best scores, while Progress shows achievements and records
+by player name.
+
+STATISTICS AND RECORDS
+Overall best and average scores are calculated across all human
+players in games: in bot games only your own score counts, and
+in local games every human at the table counts. Per-name records
+(Progress) follow games where that name appears; bot game and
+win counts refer to the human player in games against the
+computer. Achievements are shared by the whole profile on this
+device and remain saved when you clear game history.
+
+LAN NETWORK AND PRIVACY
+LAN play is intended for a trusted home network. The connection
+is encrypted with TLS, and the PIN is bound to the host
+certificate; without a PIN the guest confirms a short
+verification code. The reconnect token allows rejoining without
+entering the PIN again. Saved games, achievements, settings and
+local logs stay on this computer. Updates are checked on GitHub
+only when you ask in Help, or at startup if you enable the option
+in Settings (which sends only the app version, no game data).
 
 CURRENT VERSION
-{0}</value>
+{0}
+
+LICENSE AND SOURCE CODE
+GNU GPL v3 or later (GPL-3.0-or-later)
+https://github.com/Gligorijes/Yamb</value>
   </data>
   <data name="L.Help.Back" xml:space="preserve">
     <value>Back</value>
@@ -544,7 +567,7 @@ skip the missing ones.
 
 8. DIRECTED
    The row is determined by the latest announcement. In a
-   two-player game it is the row the opponent announced
+   game with multiple players it is the row an opponent announced
    last; in a single-player game it is your own last
    announced row. If that row is already filled, this
    column has no available cell that turn. Your announcement
@@ -584,7 +607,8 @@ possible.
 The total result (TOTAL) is the sum of all written cells and
 all earned bonuses.
 
-In a two-player game, the player with the higher total wins.</value>
+In a game with multiple players, the player with the highest
+total wins.</value>
   </data>
   <data name="L.Help.Next" xml:space="preserve">
     <value>Next &gt;</value>
@@ -1655,7 +1679,7 @@ Continue connecting?</value>
     <value>Hard</value>
   </data>
   <data name="L.New.BotHardHint" xml:space="preserve">
-    <value>Strongest bot that learns from games.</value>
+    <value>A strong bot combining search with experience from games.</value>
   </data>
   <data name="L.New.BotMedium" xml:space="preserve">
     <value>Medium</value>
@@ -1878,5 +1902,23 @@ Continue connecting?</value>
   </data>
   <data name="L.Update.WindowTitle" xml:space="preserve">
     <value>Yamb update</value>
+  </data>
+  <data name="L.New.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.New.BotNormalHint" xml:space="preserve">
+    <value>A balanced bot — good for everyday play.</value>
+  </data>
+  <data name="L.New.BotExpert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="L.New.BotExpertHint" xml:space="preserve">
+    <value>A strong bot with deeper move search.</value>
+  </data>
+  <data name="L.New.BotMaster" xml:space="preserve">
+    <value>Master</value>
+  </data>
+  <data name="L.New.BotMasterHint" xml:space="preserve">
+    <value>The strongest bot with the largest search budget.</value>
   </data>
 </root>

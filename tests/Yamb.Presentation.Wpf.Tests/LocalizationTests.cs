@@ -113,6 +113,39 @@ public class LocalizationTests
     }
 
     [Fact]
+    public void ThemeKeysExistForEverySupportedThemeIncludingHighContrast()
+    {
+        var (sr, en, de) = AllStrings();
+        ThemeManager.IsSupported(AppTheme.HighContrast).Should().BeTrue();
+        ThemeManager.Info(AppTheme.HighContrast).NameKey.Should().Be("L.Settings.ThemeHighContrast");
+
+        foreach (var theme in ThemeManager.Themes)
+        {
+            sr.Should().ContainKey(theme.NameKey);
+            sr.Should().ContainKey(theme.DescriptionKey);
+            en.Should().ContainKey(theme.NameKey);
+            en.Should().ContainKey(theme.DescriptionKey);
+            de.Should().ContainKey(theme.NameKey);
+            de.Should().ContainKey(theme.DescriptionKey);
+        }
+    }
+
+    [Fact]
+    public void HelpAboutPage_DocumentsStatsPrivacyTlsAndLicenseInEveryLanguage()
+    {
+        var (sr, en, de) = AllStrings();
+
+        foreach (var text in new[] { sr["L.Help.AboutPage"], en["L.Help.AboutPage"], de["L.Help.AboutPage"] })
+        {
+            text.Should().Contain("TLS");
+            text.Should().Contain("GPL-3.0-or-later");
+        }
+        sr["L.Help.AboutPage"].Should().Contain("STATISTIKA");
+        en["L.Help.AboutPage"].Should().Contain("STATISTICS");
+        de["L.Help.AboutPage"].Should().Contain("STATISTIK");
+    }
+
+    [Fact]
     public void ResourceManagerReturnsGermanAndEnglishValuesWithoutNeutralFallback()
     {
         var (sr, en, de) = AllStrings();

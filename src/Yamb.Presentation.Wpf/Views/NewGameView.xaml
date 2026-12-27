@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Yamb.Presentation.Wpf.Views.NewGameView"
+<UserControl x:Class="Yamb.Presentation.Wpf.Views.NewGameView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FontFamily="{StaticResource AppFontFamily}">
@@ -16,7 +16,11 @@
             <Border Style="{StaticResource PageAccentBarStyle}" />
         </StackPanel>
 
-        <Grid Grid.Row="1" Margin="0,22,0,0" VerticalAlignment="Top">
+        <ScrollViewer Grid.Row="1"
+                      Margin="0,22,0,0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid VerticalAlignment="Top">
             <Border x:Name="StepOnePanel"
                     Background="{DynamicResource PanelGradientBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
@@ -427,6 +431,34 @@
                              Height="42"
                              AutomationProperties.AutomationId="Player1Name" />
 
+                    <StackPanel x:Name="LocalCountPanel" Visibility="Collapsed" Margin="0,16,0,0">
+                        <TextBlock Text="{DynamicResource L.New.LocalPlayers}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="Players2Radio"
+                                         Content="{DynamicResource L.New.Players2}"
+                                         IsChecked="True"
+                                         GroupName="LocalPlayerCount"
+                                         Margin="0,0,18,0"
+                                         Checked="OnPlayerCountChanged"
+                                         AutomationProperties.AutomationId="Players2" />
+                            <RadioButton x:Name="Players3Radio"
+                                         Content="{DynamicResource L.New.Players3}"
+                                         GroupName="LocalPlayerCount"
+                                         Margin="0,0,18,0"
+                                         Checked="OnPlayerCountChanged"
+                                         AutomationProperties.AutomationId="Players3" />
+                            <RadioButton x:Name="Players4Radio"
+                                         Content="{DynamicResource L.New.Players4}"
+                                         GroupName="LocalPlayerCount"
+                                         Checked="OnPlayerCountChanged"
+                                         AutomationProperties.AutomationId="Players4" />
+                        </StackPanel>
+                    </StackPanel>
+
                     <StackPanel x:Name="Player2Group" Visibility="Collapsed">
                         <TextBlock x:Name="Player2Label"
                                    Text="{DynamicResource L.New.Player2}"
@@ -437,6 +469,64 @@
                                  Height="42"
                                  IsEnabled="False"
                                  AutomationProperties.AutomationId="Player2Name" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="Player3Group" Visibility="Collapsed">
+                        <TextBlock Text="{DynamicResource L.New.Player3}"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="0,14,0,6" />
+                        <TextBox x:Name="Player3Box"
+                                 Height="42"
+                                 AutomationProperties.AutomationId="Player3Name" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="Player4Group" Visibility="Collapsed">
+                        <TextBlock Text="{DynamicResource L.New.Player4}"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="0,14,0,6" />
+                        <TextBox x:Name="Player4Box"
+                                 Height="42"
+                                 AutomationProperties.AutomationId="Player4Name" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="BotDifficultyPanel" Visibility="Collapsed" Margin="0,16,0,0">
+                        <TextBlock Text="{DynamicResource L.New.BotDifficulty}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="BotNormalRadio"
+                                         Content="{DynamicResource L.New.BotNormal}"
+                                         GroupName="BotDifficulty"
+                                         Margin="0,0,14,0"
+                                         Checked="OnBotDifficultyChanged"
+                                         AutomationProperties.AutomationId="BotDifficultyNormal" />
+                            <RadioButton x:Name="BotHardRadio"
+                                         Content="{DynamicResource L.New.BotHard}"
+                                         GroupName="BotDifficulty"
+                                         Margin="0,0,14,0"
+                                         Checked="OnBotDifficultyChanged"
+                                         AutomationProperties.AutomationId="BotDifficultyHard" />
+                            <RadioButton x:Name="BotExpertRadio"
+                                         Content="{DynamicResource L.New.BotExpert}"
+                                         GroupName="BotDifficulty"
+                                         Margin="0,0,14,0"
+                                         Checked="OnBotDifficultyChanged"
+                                         AutomationProperties.AutomationId="BotDifficultyExpert" />
+                            <RadioButton x:Name="BotMasterRadio"
+                                         Content="{DynamicResource L.New.BotMaster}"
+                                         GroupName="BotDifficulty"
+                                         Checked="OnBotDifficultyChanged"
+                                         AutomationProperties.AutomationId="BotDifficultyMaster" />
+                        </StackPanel>
+                        <TextBlock x:Name="BotDifficultyHint"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,6,0,0" />
                     </StackPanel>
 
                     <StackPanel x:Name="LanGroup" Visibility="Collapsed" Margin="0,16,0,0">
@@ -471,9 +561,26 @@
                                    Visibility="Collapsed" />
                         <TextBox x:Name="LanAddressBox"
                                  Height="42"
-                                 Text="192.168.1.2:7777"
+                                 ToolTip="192.168.1.2:7777"
                                  Visibility="Collapsed"
-                                 AutomationProperties.AutomationId="LanAddress" />
+                                 AutomationProperties.AutomationId="LanAddress"
+                                 AutomationProperties.Name="{DynamicResource L.New.LanAddress}" />
+                        <Button x:Name="LanDiscoverButton"
+                                Content="{DynamicResource L.New.LanFind}"
+                                Style="{StaticResource DialogButtonStyle}"
+                                Margin="0,8,0,0"
+                                HorizontalAlignment="Left"
+                                Visibility="Collapsed"
+                                Click="OnLanDiscoverClick"
+                                AutomationProperties.AutomationId="LanDiscover"
+                                AutomationProperties.Name="{DynamicResource L.New.LanFind}" />
+                        <ComboBox x:Name="LanHostsCombo"
+                                  MinHeight="36"
+                                  Margin="0,8,0,0"
+                                  Visibility="Collapsed"
+                                  SelectionChanged="OnLanHostSelected"
+                                  AutomationProperties.AutomationId="LanHosts"
+                                  AutomationProperties.Name="{DynamicResource L.New.LanPickHost}" />
                         <TextBlock Text="{DynamicResource L.New.LanPin}"
                                    FontSize="12.5"
                                    Foreground="{DynamicResource MutedTextBrush}"
@@ -481,7 +588,8 @@
                         <TextBox x:Name="LanPinBox"
                                  Height="42"
                                  MaxLength="12"
-                                 AutomationProperties.AutomationId="LanPin" />
+                                 AutomationProperties.AutomationId="LanPin"
+                                 AutomationProperties.Name="{DynamicResource L.New.LanPin}" />
                         <TextBlock Text="{DynamicResource L.New.LanPinHint}"
                                    FontSize="11.5"
                                    Foreground="{DynamicResource MutedTextBrush}"
@@ -493,18 +601,22 @@
                                    TextWrapping="Wrap"
                                    Margin="0,10,0,0"
                                    Visibility="Collapsed"
-                                   AutomationProperties.AutomationId="LanStatus" />
+                                   AutomationProperties.AutomationId="LanStatus"
+                                   AutomationProperties.LiveSetting="Polite" />
                         <Button x:Name="CopyLanAddressButton"
                                 Content="{DynamicResource L.New.LanCopyAddress}"
-                                Style="{StaticResource OutlineBtn}"
+                                Style="{StaticResource DialogButtonStyle}"
                                 Margin="0,10,0,0"
                                 HorizontalAlignment="Left"
                                 Visibility="Collapsed"
-                                Click="OnCopyLanAddressClick" />
+                                Click="OnCopyLanAddressClick"
+                                AutomationProperties.AutomationId="LanCopy"
+                                AutomationProperties.Name="{DynamicResource L.New.LanCopyAddress}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
-        </Grid>
+            </Grid>
+        </ScrollViewer>
 
         <Grid Grid.Row="2" Margin="0,20,0,0">
             <TextBlock x:Name="StepText"

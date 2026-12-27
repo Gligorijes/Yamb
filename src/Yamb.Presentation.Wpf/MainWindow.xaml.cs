@@ -21,6 +21,8 @@ public partial class MainWindow : Window
 
     private readonly IGameService _gameService;
     private readonly ILeaderboardService _leaderboardService;
+    private readonly IStatsService _statsService;
+    private readonly IAchievementsService _achievementsService;
     private readonly IBotAdvisor _botAdvisor;
     private readonly GameRuleset _rules;
     private readonly MainWindowViewModel _viewModel = new();
@@ -30,12 +32,21 @@ public partial class MainWindow : Window
     public MainWindow(
         IGameService gameService,
         ILeaderboardService leaderboardService,
+        IStatsService statsService,
+        IAchievementsService achievementsService,
         IBotAdvisor botAdvisor,
         GameRuleset rules)
     {
         InitializeComponent();
+        if (SystemParameters.WorkArea.Width >= 1500 && SystemParameters.WorkArea.Height >= 860)
+        {
+            Width = 1320;
+            Height = 800;
+        }
         _gameService = gameService;
         _leaderboardService = leaderboardService;
+        _statsService = statsService;
+        _achievementsService = achievementsService;
         _botAdvisor = botAdvisor;
         _rules = rules;
         Localization.LanguageChanged += OnLanguageChanged;
@@ -113,6 +124,8 @@ public partial class MainWindow : Window
             OnSettingsRequested,
             OnLeaderboardRequested,
             OnHelpRequested,
+            OnTutorialRequested,
+            OnAchievementsRequested,
             Close);
         Navigate(view, "L.Nav.Menu");
     }
@@ -134,12 +147,13 @@ public partial class MainWindow : Window
             "L.Nav.NewGame" => NavNewGame,
             "L.Nav.SavedGames" => NavSaved,
             "L.Nav.Leaderboard" => NavLeaderboard,
+            "L.Nav.Achievements" => NavAchievements,
             "L.Nav.Settings" => NavSettings,
             "L.Nav.Help" => NavHelp,
             _ => null
         };
 
-        foreach (var button in new[] { NavHome, NavNewGame, NavSaved, NavLeaderboard, NavSettings, NavHelp })
+        foreach (var button in new[] { NavHome, NavNewGame, NavSaved, NavLeaderboard, NavAchievements, NavSettings, NavHelp })
             button.Tag = ReferenceEquals(button, active) ? "active" : null;
     }
 
@@ -150,6 +164,8 @@ public partial class MainWindow : Window
     private void OnNavSavedClick(object sender, RoutedEventArgs e) => OnResumeRequested();
 
     private void OnNavLeaderboardClick(object sender, RoutedEventArgs e) => OnLeaderboardRequested();
+
+    private void OnNavAchievementsClick(object sender, RoutedEventArgs e) => OnAchievementsRequested();
 
     private void OnNavSettingsClick(object sender, RoutedEventArgs e) => OnSettingsRequested();
 
@@ -280,13 +296,61 @@ public partial class MainWindow : Window
     private void ShowGame(IGameService service, Guid gameId, int localPlayerIndex, Lan.LanSession? lanSession)
     {
         Navigate(
-            new GameView(service, _botAdvisor, _rules, gameId, localPlayerIndex, lanSession, GoMenu, OnGameCompleted, () => ShowHelp(1)),
+            new GameView(
+                service,
+                _botAdvisor,
+                _rules,
+                gameId,
+                localPlayerIndex,
+                lanSession,
+                GoMenu,
+                OnGameCompleted,
+                OnRematchRequested,
+                OnLanGameChanged,
+                () => ShowHelp(1)),
             "L.Nav.Game");
+    }
+
+    private void OnLanGameChanged(Guid gameId, Lan.LanSession session)
+    {
+        ShowGame(session.Service, gameId, session.LocalPlayerIndex, session);
+    }
+
+    private async void OnRematchRequested(GameDto game)
+    {
+        try
+        {
+            var variant = Enum.IsDefined(typeof(Yamb.Domain.Enums.SheetVariant), game.Columns.Count)
+                ? (Yamb.Domain.Enums.SheetVariant)game.Columns.Count
+                : Yamb.Domain.Enums.SheetVariant.Seven;
+            var command = new StartGameCommand(
+                game.Mode,
+                game.Players.Select(player => player.Name).ToList(),
+                variant,
+                game.Dice.Dice.Count,
+                BotDifficulty: game.BotDifficulty);
+            var fresh = await _gameService.StartGameAsync(command);
+            ShowGame(_gameService, fresh.Id, localPlayerIndex: -1, lanSession: null);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ErrorText.From(ex), Localization.Text("L.App.ErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void OnTutorialRequested()
+    {
+        Navigate(new TutorialView(GoMenu), "L.Nav.Tutorial");
+    }
+
+    private void OnAchievementsRequested()
+    {
+        Navigate(new AchievementsView(_achievementsService, _statsService, GoMenu), "L.Nav.Achievements");
     }
 
     private void OnGameCompleted(int columnCount)
     {
-        Navigate(new LeaderboardView(_leaderboardService, GoMenu, columnCount), "L.Nav.Leaderboard");
+        Navigate(new LeaderboardView(_leaderboardService, _statsService, GoMenu, columnCount), "L.Nav.Leaderboard");
     }
 
     private void OnSettingsRequested()
@@ -296,7 +360,7 @@ public partial class MainWindow : Window
 
     private void OnLeaderboardRequested()
     {
-        Navigate(new LeaderboardView(_leaderboardService, GoMenu, 7), "L.Nav.Leaderboard");
+        Navigate(new LeaderboardView(_leaderboardService, _statsService, GoMenu, 7), "L.Nav.Leaderboard");
     }
 
     private void OnHelpRequested()

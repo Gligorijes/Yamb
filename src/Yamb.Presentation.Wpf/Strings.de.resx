@@ -432,29 +432,28 @@
     <value>Um</value>
   </data>
   <data name="L.Help.AboutPage" xml:space="preserve">
-    <value>UM
+    <value>ÜBER
 
-Yamb ist ein Würfelspiel für einen oder zwei Spieler. Das Ziel ist es
-Füllen Sie jede Spalte auf Ihrem Blatt aus und erreichen Sie das Höchste
-mögliche Gesamtpunktzahl.
+Yamb ist ein Würfelspiel für einen oder mehrere Spieler (lokal bis zu vier). Ziel ist es, alle Spalten auf deinem Blatt zu füllen und die höchstmögliche Gesamtpunktzahl zu erreichen.
 
-In einer Runde würfelt man bis zu dreimal. Zwischen Rollen
-Du darfst die Würfel halten, die du behalten möchtest. Nachdem du dich gerollt hast
-Schreiben Sie das Ergebnis in eine verfügbare Zelle. Wenn jede Spalte
-ist gefüllt, das Spiel endet und alle Punkte und Boni sind gelöscht
-summiert.
+In einem Zug würfelst du bis zu dreimal. Zwischen den Würfen kannst du Würfel halten, die du behalten möchtest. Nach dem Würfeln trägst du das Ergebnis in ein freies Feld ein. Wenn alle Spalten gefüllt sind, endet das Spiel und alle Punkte und Boni werden zusammengerechnet.
 
-Ein Blatt kann je nach 4, 6, 7, 8, 9 oder 10 Spalten haben
-ausgewählte Regeln. Das Standardspiel verwendet 7 Spalten. Das Spiel kann
-Verwenden Sie 6 Würfel, wobei Max, Min und Kombinationen 5 Würfel zählen, oder
-5 Würfel, wobei alle Würfel zählen.
+Ein Blatt kann je nach gewählter Variante 4, 5, 6, 7, 8, 9 oder 10 Spalten haben. Das Standardspiel verwendet 7 Spalten. Das Spiel kann mit 6 Würfeln gespielt werden, wobei für Max, Min und Kombinationen 5 Würfel zählen, oder mit 5 Würfeln, bei denen alle Würfel zählen.
 
-Die Ergebnisse werden lokal gespeichert und die besten Ergebnisse werden angezeigt
-die Bestenliste. Die Einstellungen erinnern sich an das Thema, die Sprache und die Sprache
-Größe und Anzahl, Gesichtsstil und Bewertungsmethode.
+Ergebnisse und Einstellungen werden lokal gespeichert. Die Bestenliste zeigt die besten Ergebnisse, und im Fortschritt findest du Erfolge und Rekorde nach Spielernamen.
+
+STATISTIK UND REKORDE
+Der beste und der durchschnittliche Wert in der Gesamtstatistik werden über alle menschlichen Spieler in den Spielen berechnet: In Bot-Spielen zählt nur dein eigenes Ergebnis, in lokalen Spielen zählen alle Menschen am Tisch. Die Rekorde pro Name (Fortschritt) beziehen sich auf Spiele, in denen dieser Name vorkommt; die Bot-Spiel- und Siegzahlen betreffen den menschlichen Spieler in Spielen gegen den Computer. Erfolge gelten für das gesamte Profil auf diesem Gerät und bleiben erhalten, wenn du die Spielhistorie löschst.
+
+LAN-NETZWERK UND DATENSCHUTZ
+LAN-Spiele sind für ein vertrauenswürdiges Heimnetzwerk gedacht. Die Verbindung ist mit TLS verschlüsselt und die PIN ist an das Host-Zertifikat gebunden; ohne PIN bestätigt der Gast einen kurzen Prüfcode. Das Wiederverbindungs-Token erlaubt den erneuten Beitritt ohne neue PIN-Eingabe. Gespeicherte Spiele, Erfolge, Einstellungen und lokale Protokolle bleiben auf diesem Computer. Aktualisierungen werden nur auf deine Anfrage in der Hilfe oder beim Start geprüft, wenn du die Option in den Einstellungen aktivierst (dabei wird nur die App-Version gesendet, keine Spieldaten).
 
 AKTUELLE VERSION
-{0}</value>
+{0}
+
+LIZENZ UND QUELLCODE
+GNU GPL v3 oder später (GPL-3.0-or-later)
+https://github.com/Gligorijes/Yamb</value>
   </data>
   <data name="L.Help.Back" xml:space="preserve">
     <value>Zurück</value>
@@ -544,8 +543,8 @@ sie im Voraus.
 
 8. GERICHTET
 Die Zeile wird durch die letzte Ankündigung bestimmt. In einem
-Bei einem Spiel zu zweit ist es die Reihe, die der Gegner angesagt hat
-zuletzt; In einem Einzelspielerspiel ist es Ihr eigener Leisten
+In einem Spiel mit mehreren Spielern ist es die Reihe, die ein Gegner zuletzt
+angesagt hat; In einem Einzelspielerspiel ist es Ihr eigener Leisten
 angekündigte Reihe. Wenn diese Zeile bereits gefüllt ist, dies
 Die Spalte hat in dieser Runde keine verfügbare Zelle. Ihre Ankündigung
 wirkt sich also auch auf den Gegner aus.
@@ -578,13 +577,11 @@ Wenn der Wurf nicht maximal ist, kann die Zelle nicht beschrieben werden.</value
   <data name="L.Help.GoalPage" xml:space="preserve">
     <value>ZIEL
 
-Füllen Sie jede Zelle auf Ihrem Blatt aus und erzielen Sie so viele Punkte wie möglich
-möglich.
+Fülle jedes Feld auf deinem Blatt aus und erziele so viele Punkte wie möglich.
 
-Das Gesamtergebnis (TOTAL) ist die Summe aller geschriebenen Zellen und
-alle verdienten Boni.
+Das Gesamtergebnis (GESAMT) ist die Summe aller eingetragenen Felder und aller verdienten Boni.
 
-Bei einem Spiel mit zwei Spielern gewinnt der Spieler mit der höheren Gesamtsumme.</value>
+In einem Spiel mit mehreren Spielern gewinnt der Spieler mit der höchsten Gesamtsumme.</value>
   </data>
   <data name="L.Help.Next" xml:space="preserve">
     <value>Weiter &gt;</value>
@@ -1655,7 +1652,7 @@ Verbindung fortsetzen?</value>
     <value>Schwer</value>
   </data>
   <data name="L.New.BotHardHint" xml:space="preserve">
-    <value>Stärkster Bot, der aus Spielen lernt.</value>
+    <value>Ein starker Bot, der Suche mit Erfahrung aus Spielen verbindet.</value>
   </data>
   <data name="L.New.BotMedium" xml:space="preserve">
     <value>Mittel</value>
@@ -1878,5 +1875,23 @@ Verbindung fortsetzen?</value>
   </data>
   <data name="L.Update.WindowTitle" xml:space="preserve">
     <value>Yamb-Aktualisierung</value>
+  </data>
+  <data name="L.New.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.New.BotNormalHint" xml:space="preserve">
+    <value>Ein ausgewogener Bot — gut für das tägliche Spiel.</value>
+  </data>
+  <data name="L.New.BotExpert" xml:space="preserve">
+    <value>Experte</value>
+  </data>
+  <data name="L.New.BotExpertHint" xml:space="preserve">
+    <value>Ein starker Bot mit tieferer Zugsuche.</value>
+  </data>
+  <data name="L.New.BotMaster" xml:space="preserve">
+    <value>Meister</value>
+  </data>
+  <data name="L.New.BotMasterHint" xml:space="preserve">
+    <value>Der stärkste Bot mit dem größten Suchbudget.</value>
   </data>
 </root>

@@ -10,6 +10,7 @@ public enum AppTheme
     Emerald,
     Sunset,
     Rose,
+    HighContrast,
     Custom
 }
 
@@ -36,6 +37,7 @@ public static class ThemeManager
         new(AppTheme.Emerald, "L.Settings.ThemeEmerald", "L.Settings.ThemeEmeraldSubtitle", "#0E2118", "#6EE7B7", true),
         new(AppTheme.Sunset, "L.Settings.ThemeSunset", "L.Settings.ThemeSunsetSubtitle", "#2A1424", "#FF9F6E", true),
         new(AppTheme.Rose, "L.Settings.ThemeRose", "L.Settings.ThemeRoseSubtitle", "#FFF1F4", "#D6336C", false),
+        new(AppTheme.HighContrast, "L.Settings.ThemeHighContrast", "L.Settings.ThemeHighContrastSubtitle", "#000000", "#FFD400", true),
         BuildCustomInfo()
     ];
 
