@@ -37,5 +37,5 @@ Saved games, history, achievements, settings and logs live under `%LOCALAPPDATA%
 
 - Central package management pins NuGet versions in `Directory.Packages.props`; `Microsoft.Extensions.*` is at 11.0.1 and NuGet audit warnings are build errors.
 - CI runs `tools/check-vulnerable-packages.ps1` over the full transitive graph and `dotnet format --verify-no-changes`.
-- GitHub Actions are pinned to full commit SHAs. CI uses `contents: read`; the release job elevates permissions only for publishing, SBOM generation, SHA-256 release notes and build provenance attestations.
+- GitHub Actions are pinned to full commit SHAs. CI uses `contents: read`; the release job elevates permissions only for publishing, SBOM generation, SHA-256 release notes and build provenance attestations for `YambSetup.exe`, `Yamb.exe` and `sbom.cdx.json`. CI enforces an 85% line coverage gate and checks EF migrations against the model snapshot.
 - CodeQL scans C# on pushes and pull requests; Dependabot keeps packages and GitHub Actions updated.

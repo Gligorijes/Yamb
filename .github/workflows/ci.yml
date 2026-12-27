@@ -55,9 +55,9 @@ jobs:
       - name: Test with coverage
         run: dotnet test YambGame.sln -c Release --no-build --collect:"XPlat Code Coverage;Format=cobertura" --results-directory coverage --logger "console;verbosity=normal"
 
-      - name: Coverage gate (80% lines)
+      - name: Coverage gate (85% lines)
         shell: pwsh
-        run: .\tools\check-coverage.ps1 -MinimumLineCoverage 80
+        run: .\tools\check-coverage.ps1 -MinimumLineCoverage 85
 
       - name: Upload coverage reports
         if: always()

@@ -14,13 +14,14 @@ Copy-Item "$env:LOCALAPPDATA\Yamb" "$env:LOCALAPPDATA\Yamb-backup" -Recurse
 ```
 
 1. Download `YambSetup.exe` from the previous release (for example
-   <https://github.com/Gligorijes/Yamb/releases/tag/v1.1.0>) and install it.
+   <https://github.com/Gligorijes/Yamb/releases/tag/v1.2.6>) and install it.
 2. Open the game and create state that must survive:
    - save one finished or in-progress game;
    - leave a second game in progress;
-   - change the theme (for example Rose), FPS and language;
+   - change the theme (for example Rose) and language;
    - play one bot game and add a leaderboard entry;
-   - toggle at least one settings option (for example hide totals).
+   - toggle at least one settings option (for example hide totals);
+   - leave a `settings.json.bak` next to `settings.json` and confirm a custom setting is inside.
 3. Record the install directory and the uninstall entry:
 
    ```powershell
@@ -32,12 +33,14 @@ Copy-Item "$env:LOCALAPPDATA\Yamb" "$env:LOCALAPPDATA\Yamb-backup" -Recurse
 5. Verify:
    - [ ] saved games are listed and still load;
    - [ ] the in-progress game can be continued;
-   - [ ] theme, FPS, language and other settings are kept;
+   - [ ] theme, language, bot difficulty and other settings are kept (the removed animation FPS field is ignored safely);
    - [ ] leaderboard and bot experience are kept;
+   - [ ] game history and achievements load, and a corrupt `settings.json` recovers from `.bak` with a startup notice;
+   - [ ] the new leaderboard/mode filters and Progress screen work;
    - [ ] Start Menu shortcut still works and points at the install directory;
    - [ ] `DisplayVersion` shows the new version;
    - [ ] there is only one `Yamb` entry in **Settings > Apps**;
-   - [ ] the database opens without migration errors (check `%LOCALAPPDATA%\Yamb\logs`).
+   - [ ] the database opens without migration errors and `__EFMigrationsHistory` contains `20261227152126_AddLeaderboardMetadataAndGameHistory` (check `%LOCALAPPDATA%\Yamb\logs`).
 6. Uninstall the new version and verify:
    - [ ] saved games, settings and leaderboard are still in `%LOCALAPPDATA%\Yamb`;
    - [ ] the install directory, Start Menu shortcut and uninstall entry are gone;

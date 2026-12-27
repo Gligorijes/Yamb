@@ -13,7 +13,7 @@ public static class BuildInfo
     public static string Stage =>
         Version.Contains("alpha", StringComparison.OrdinalIgnoreCase) ? "Alpha" : "Release";
 
-    public static string Display => $"{Stage} {Version} Â· build {BuildNumber}";
+    public static string Display => $"{Stage} {Version} · build {BuildNumber}";
 
     private static string ReadVersion()
     {

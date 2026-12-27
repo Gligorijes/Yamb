@@ -116,7 +116,7 @@ public partial class SavedGamesView : UserControl
 
         var meta = new TextBlock
         {
-            Text = $"{Localization.Format("L.SavedGames.Meta", game.ColumnCount, game.DiceCount)}  Â·  " +
+            Text = $"{Localization.Format("L.SavedGames.Meta", game.ColumnCount, game.DiceCount)}  ·  " +
                    (current is null ? "" : Localization.Format("L.SavedGames.Turn", current.Name)),
             FontSize = 11.5,
             FontWeight = FontWeights.SemiBold,

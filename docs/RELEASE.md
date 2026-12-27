@@ -1,9 +1,11 @@
 # Release process
 
 Releases are driven by tags. Pushing a tag that matches `v<major>.<minor>.<patch>` runs
-`.github/workflows/release.yml`, which builds `YambSetup.exe` and attaches it to the GitHub
+`.github/workflows/release.yml`, which builds `YambSetup.exe` and `Yamb.exe`, generates the
+CycloneDX SBOM `sbom.cdx.json`, attests all three artifacts and attaches them to the GitHub
 release for that tag. The workflow creates the release with notes taken from the matching
-`CHANGELOG.md` section when the release does not exist yet.
+`CHANGELOG.md` section when the release does not exist yet and appends SHA-256 hashes for all
+three assets.
 
 Versioning: use a **patch** bump (`1.2.1`) for fixes and small changes, and a **minor** bump
 (`1.3.0`) only for a larger feature set. The `build` number shown in the app comes from the
@@ -127,7 +129,8 @@ a Trusted Signing account and a certificate profile. To use it:
    upload steps instead of the PFX decode step.
 
 The build script can stay unchanged in that setup if signing happens as a separate CI step
-before the release upload. Keep the release upload limited to `YambSetup.exe`.
+before the release upload. Keep the release upload limited to `YambSetup.exe`, `Yamb.exe` and
+`sbom.cdx.json`.
 
 ## Verify a published installer
 
