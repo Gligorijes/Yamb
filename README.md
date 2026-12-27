@@ -10,7 +10,7 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 
 ## Features
 
-- Single-player, local two-player and play-against-bot games with expected-value dice holding, stop/roll comparison, announcement decisions, maximum-column targeting, upper-section bonus planning and Max–Min optimization.
+- Single-player, local two-player and play-against-bot games with expected-value dice holding, stop/roll comparison, announcement decisions, maximum-column targeting, upper-section bonus planning and Maxâ€“Min optimization.
 - Bot opponent with four difficulty levels (Normal, Hard, Expert, Master). Expert and Master use exact dice outcomes, a full-game rollout simulator and all legal announcement candidates; Master allows a larger rollout budget (1500 ms) and more candidates. Normal and Hard use progressively cheaper turn search.
 - Persistent local bot experience is coarsely generalized across similar positions and capped so learned bias cannot override a clearly better move.
 - Smooth high-refresh-rate animations with an optional reduced-motion mode, reduced roll dead time and fewer redundant UI rebuilds.
@@ -69,7 +69,7 @@ The same option is available in the app inside **Settings**, in the support card
 | --- | --- |
 | ![Bot mode](docs/screenshots/12-bot-mode.png) | ![Bot game](docs/screenshots/13-bot-game.png) |
 
-| Settings — support card |
+| Settings â€” support card |
 | --- |
 | ![Support card](docs/screenshots/14-settings-support.png) |
 
@@ -128,7 +128,7 @@ dotnet test YambGame.sln -c Release --collect:"XPlat Code Coverage;Format=cobert
 powershell -ExecutionPolicy Bypass -File tools/check-coverage.ps1
 ```
 
-CI runs the same build, NuGet vulnerability audit, test and coverage gate on `windows-latest`. The line gate covers the domain, application and infrastructure layers; the WPF and console front ends are excluded because the WPF UI is validated by the UI Automation E2E suite. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold. Dependabot keeps NuGet and GitHub Actions current, and CodeQL scans the C# code on every push to `main`.
+CI runs the same build, NuGet vulnerability audit, formatting check, test and coverage gate on `windows-latest`. The line gate covers the domain, application and infrastructure layers; the WPF and console front ends are excluded because the WPF UI is validated by the UI Automation E2E suite. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold. Dependabot keeps NuGet and GitHub Actions current, and CodeQL scans the C# code on every push to `main`.
 
 ## Development tools
 
@@ -174,18 +174,18 @@ Telemetry stays on the machine and never leaves it. It is not anonymous: the ana
 
 The build script produces two self-contained Windows x64 artifacts locally:
 
-- `Yamb.exe` — a portable file; no .NET runtime and no extra files are required.
-- `YambSetup.exe` — the published installer. It embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
+- `Yamb.exe` â€” a portable file; no .NET runtime and no extra files are required.
+- `YambSetup.exe` â€” the published installer. It embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
 
 Build both with:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.2.6
+powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.3.0
 ```
 
 Artifacts and their SHA-256 hashes are printed at the end and written to `artifacts/release`. Use `-SkipTests` only when re-publishing an already verified build.
 
-The release workflow is tag-driven: pushing a tag such as `v1.2.6` builds and attaches both `YambSetup.exe` and the portable single-file `Yamb.exe`. The frozen `v1.0.0` release stays exactly as it was. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
+The release workflow is tag-driven: pushing a tag such as `v1.3.0` builds and attaches both `YambSetup.exe` and the portable single-file `Yamb.exe`. The frozen `v1.0.0` release stays exactly as it was. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
 
 Code signing is optional: set `YAMB_SIGNING_PFX` and `YAMB_SIGNING_PASSWORD`, or `YAMB_SIGNING_THUMBPRINT` for a certificate already installed in the Windows store (plus optional `YAMB_TIMESTAMP_URL` / `SIGNTOOL_PATH`). In CI, use the `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` secrets.
 
@@ -204,6 +204,15 @@ powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
 
 `build-release.ps1` uses `signtool.exe` when available and otherwise falls back to PowerShell `Set-AuthenticodeSignature`. A self-signed certificate is trusted only on machines where its public `.cer` is imported into Trusted Root / Trusted Publishers (the script's `-Trust` switch does this for the current user), so other users will still see an untrusted publisher / SmartScreen warning. Use `tools/check-signing.ps1` to list available certificates and verify the produced executables.
 
+## License
+
+This project is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.
+
+- Source code: <https://github.com/Gligorijes/Yamb>
+- Third-party components and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- Security notes and update/LAN trust model: [SECURITY.md](SECURITY.md)
+- Versions published before the license change remain available under the MIT License.
+
 ## Versioning
 
-The version shown under **Help > About** comes from assembly metadata and is `1.2.6` for this release. Patch releases (`1.2.1`, `1.2.2`) are used for fixes and small changes; minor releases (`1.3.0`) are reserved for larger feature sets. Bump every reference with `tools/bump-version.ps1`, then follow [docs/RELEASE.md](docs/RELEASE.md). Build history is documented in [CHANGELOG.md](CHANGELOG.md).
+The version shown under **Help > About** comes from assembly metadata and is `1.3.0` for this release. Patch releases (`1.2.1`, `1.2.2`) are used for fixes and small changes; minor releases (`1.3.0`) are reserved for larger feature sets. Bump every reference with `tools/bump-version.ps1`, then follow [docs/RELEASE.md](docs/RELEASE.md). Build history is documented in [CHANGELOG.md](CHANGELOG.md).

@@ -38,8 +38,8 @@ GitHub Actions run number for published installers.
 5. Create and push the tag:
 
    ```powershell
-   git tag v1.2.6
-   git push origin v1.2.6
+   git tag v1.3.0
+   git push origin v1.3.0
    ```
 
 The workflow fails when the tag does not match the WPF project, installer project,
@@ -140,3 +140,16 @@ Get-AuthenticodeSignature $path | Select-Object Status, StatusMessage, SignerCer
 
 For a signed build, `Status` must be `Valid`. Compare the SHA-256 with the digest shown on
 the release page.
+
+## Supply-chain verification (1.3.0+)
+
+The release workflow pins every GitHub Action to a commit SHA, keeps the default token at
+`contents: read`, and elevates permissions only in the release job. It attaches `YambSetup.exe`
+and `Yamb.exe`, generates `sbom.cdx.json` (CycloneDX), attests both executables with GitHub
+artifact provenance and appends SHA-256 hashes to the release notes. Verify after publishing:
+
+```powershell
+Get-FileHash artifacts\release\YambSetup.exe -Algorithm SHA256
+gh attestation verify artifacts\release\YambSetup.exe --repo Gligorijes/Yamb
+gh attestation verify artifacts\release\Yamb.exe --repo Gligorijes/Yamb
+```

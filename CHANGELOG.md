@@ -1,5 +1,14 @@
 # Istorija verzija / Build history
 
+## [1.3.0] - 2026-12-27
+- Integracija je zapoceta na `origin/main` (1.2.6) umesto slepog merge-a stare grane; zadrzana je upstream TLS LAN v3 osnova, .resx lokalizacija, bot v2, MVVM i release/signing infrastruktura.
+- Portovano iz nase grane: pravila imena igraca (max 32, bez kontrolnih znakova, unikatna), ojacan `FromSnapshot` + fuzz testovi, 3-4 igraca u domenu i GameResult, achievements model/servis + JSON store, istorija partija (GameHistory), SQL agregati statistike i fallback, retryable completion hook uz per-game lock.
+- Persistence: spojen model (DiceCount/Mode na leaderboard, GameHistory, filtrirani unique index `(GameId, PlayerName)` + dedupe) kroz novu migraciju `20261227152126_AddLeaderboardMetadataAndGameHistory`; fixture testovi pokrivaju svezu bazu, 1.0.0 legacy, 1.2.3 i 1.2.6; `StampLegacyDatabaseAsync` azuriran.
+- Leaderboard servis/repozitorijum prosireni filterima po broju kockica i rezimu, uz ocuvanje upstream API-ja po broju kolona; `SubmitGate` vise nije static.
+- CI: NuGet audit upozorenja su greske, `dotnet format --verify-no-changes` kapija, SHA pinning akcija, least-privilege permissions, CycloneDX SBOM, build provenance attestation i SHA-256 u release notes; jedna audit skripta (`tools/check-vulnerable-packages.ps1`).
+- Infrastruktura: `InfrastructureFileLoggerProvider` i ILogger u repozitorijumima; SQL/fallback paritet za ostecene history redove i testovi migracija/loggera/in-memory repozitorijuma.
+- Licenca: projekat je pod GNU GPL v3.0 ili novijom (`GPL-3.0-or-later`); verzije objavljene pre ove promene ostaju pod MIT licencom.
+- Nije portovano u ovom koraku (ostaje za sledece slice-ove): nase LAN prosirenja (discovery, rematch, preview, lockout, bounded handshake, error kodovi, protokol v4), update/settings/recovery + nasi .resx kljucevi, WPF MVVM ekrani (Achievements, Tutorial, HighContrast, game-over 3 dugmeta, stats strip, 3-4 igraca UI, a11y). Upstream 1.2.4-1.2.6 unosi su sacuvani.
 ## [1.2.6] - 2026-12-15
 - `MainWindow` je prebačen na `MainWindowViewModel` (navigacija/breadcrumb, fullscreen stanje i update dugme/proces).
 - Dodat je nemački jezik (`Strings.de.resx`, `AppLanguage.German`) i izbor jezika u podešavanjima.

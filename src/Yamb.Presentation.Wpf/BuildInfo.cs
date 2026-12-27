@@ -13,7 +13,7 @@ public static class BuildInfo
     public static string Stage =>
         Version.Contains("alpha", StringComparison.OrdinalIgnoreCase) ? "Alpha" : "Release";
 
-    public static string Display => $"{Stage} {Version} · build {BuildNumber}";
+    public static string Display => $"{Stage} {Version} Â· build {BuildNumber}";
 
     private static string ReadVersion()
     {
@@ -22,7 +22,7 @@ public static class BuildInfo
             .InformationalVersion;
 
         if (string.IsNullOrWhiteSpace(informational))
-            return Assembly.GetName().Version?.ToString() ?? "1.2.6";
+            return Assembly.GetName().Version?.ToString() ?? "1.3.0";
 
         int metadataIndex = informational.IndexOf('+');
         return metadataIndex >= 0 ? informational[..metadataIndex] : informational;
