@@ -1,8 +1,8 @@
 # German translation review (1.3.0)
 
-New and changed German strings introduced in 1.3.0 for native-speaker proofreading. Existing upstream translations were kept unchanged except for the semantic updates listed below. Serbian neutral, English and German resources all contain the same 582 keys.
+New and changed German strings introduced in 1.3.0 for native-speaker proofreading. Existing upstream translations were kept unchanged except for the semantic updates listed below. Serbian neutral, English and German resources all contain the same 578 keys.
 
-## New keys (180)
+## New keys (176)
 
 | Key | German |
 | --- | --- |
@@ -139,12 +139,8 @@ New and changed German strings introduced in 1.3.0 for native-speaker proofreadi
 | `L.Settings.AutoUpdateOption` | Prüfe GitHub-Veröffentlichungen beim Start (es wird nur die App-Version gesendet, keine Spieldaten). |
 | `L.Settings.BackupRecovered` | Die Einstellungsdatei war beschädigt, daher wurden die Einstellungen aus der Sicherungskopie wiederhergestellt. Details: {0} |
 | `L.Settings.BackupRecoveredTitle` | Einstellungen wiederhergestellt |
-| `L.Settings.ConfirmMoves` | FEHLEINGABEN-SCHUTZ |
-| `L.Settings.ConfirmMovesOption` | Vor dem Eintragen eines Ergebnisses nachfragen. |
 | `L.Settings.ThemeHighContrast` | Hoher Kontrast |
 | `L.Settings.ThemeHighContrastSubtitle` | Schwarze Flächen und gelbe Akzente |
-| `L.Settings.Volume` | LAUTSTÄRKE |
-| `L.Settings.VolumeOption` | Lautstärke |
 | `L.Stats.Average` | DURCHSCHNITT |
 | `L.Stats.Best` | BESTER WERT |
 | `L.Stats.BotRecord` | GEGEN BOT (S–N–U) |

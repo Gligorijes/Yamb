@@ -1762,23 +1762,11 @@ Continue connecting?</value>
   <data name="L.Settings.BackupRecoveredTitle" xml:space="preserve">
     <value>Settings were recovered</value>
   </data>
-  <data name="L.Settings.ConfirmMoves" xml:space="preserve">
-    <value>MISCLICK PROTECTION</value>
-  </data>
-  <data name="L.Settings.ConfirmMovesOption" xml:space="preserve">
-    <value>Ask for confirmation before writing a score.</value>
-  </data>
   <data name="L.Settings.ThemeHighContrast" xml:space="preserve">
     <value>High contrast</value>
   </data>
   <data name="L.Settings.ThemeHighContrastSubtitle" xml:space="preserve">
     <value>Black surfaces and yellow accent</value>
-  </data>
-  <data name="L.Settings.Volume" xml:space="preserve">
-    <value>VOLUME</value>
-  </data>
-  <data name="L.Settings.VolumeOption" xml:space="preserve">
-    <value>Sound volume</value>
   </data>
   <data name="L.Stats.Average" xml:space="preserve">
     <value>AVERAGE SCORE</value>

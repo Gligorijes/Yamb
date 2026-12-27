@@ -1735,23 +1735,11 @@ Verbindung fortsetzen?</value>
   <data name="L.Settings.BackupRecoveredTitle" xml:space="preserve">
     <value>Einstellungen wiederhergestellt</value>
   </data>
-  <data name="L.Settings.ConfirmMoves" xml:space="preserve">
-    <value>FEHLEINGABEN-SCHUTZ</value>
-  </data>
-  <data name="L.Settings.ConfirmMovesOption" xml:space="preserve">
-    <value>Vor dem Eintragen eines Ergebnisses nachfragen.</value>
-  </data>
   <data name="L.Settings.ThemeHighContrast" xml:space="preserve">
     <value>Hoher Kontrast</value>
   </data>
   <data name="L.Settings.ThemeHighContrastSubtitle" xml:space="preserve">
     <value>Schwarze Flächen und gelbe Akzente</value>
-  </data>
-  <data name="L.Settings.Volume" xml:space="preserve">
-    <value>LAUTSTÄRKE</value>
-  </data>
-  <data name="L.Settings.VolumeOption" xml:space="preserve">
-    <value>Lautstärke</value>
   </data>
   <data name="L.Stats.Average" xml:space="preserve">
     <value>DURCHSCHNITT</value>

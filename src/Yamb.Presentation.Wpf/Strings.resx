@@ -1757,23 +1757,11 @@ Nastaviti povezivanje?</value>
   <data name="L.Settings.BackupRecoveredTitle" xml:space="preserve">
     <value>Pode┼íavanja su oporavljena</value>
   </data>
-  <data name="L.Settings.ConfirmMoves" xml:space="preserve">
-    <value>ZA┼áTITA OD GRE┼áKE</value>
-  </data>
-  <data name="L.Settings.ConfirmMovesOption" xml:space="preserve">
-    <value>Tra┼╛i potvrdu pre upisa rezultata.</value>
-  </data>
   <data name="L.Settings.ThemeHighContrast" xml:space="preserve">
     <value>Visoki kontrast</value>
   </data>
   <data name="L.Settings.ThemeHighContrastSubtitle" xml:space="preserve">
     <value>Crna podloga i ┼╛uti akcenat</value>
-  </data>
-  <data name="L.Settings.Volume" xml:space="preserve">
-    <value>JA─îINA ZVUKA</value>
-  </data>
-  <data name="L.Settings.VolumeOption" xml:space="preserve">
-    <value>Ja─ìina zvuka</value>
   </data>
   <data name="L.Stats.Average" xml:space="preserve">
     <value>PROSE─îAN REZULTAT</value>
