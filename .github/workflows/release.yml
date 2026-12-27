@@ -136,7 +136,10 @@ jobs:
       - name: Attest release artifacts
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
-          subject-path: 'artifacts/release/*.exe'
+          subject-path: |
+            artifacts/release/YambSetup.exe
+            artifacts/release/Yamb.exe
+            artifacts/release/sbom.cdx.json
 
       - name: Publish release installer
         shell: pwsh
@@ -145,7 +148,11 @@ jobs:
         run: |
           $tag = '${{ steps.version.outputs.tag }}'
           $version = '${{ steps.version.outputs.version }}'
-          $assets = @('artifacts\release\YambSetup.exe', 'artifacts\release\Yamb.exe')
+          $assets = @(
+              'artifacts\release\YambSetup.exe',
+              'artifacts\release\Yamb.exe',
+              'artifacts\release\sbom.cdx.json'
+          )
           $hashes = foreach ($asset in $assets) {
               $name = Split-Path -Path $asset -Leaf
               $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()

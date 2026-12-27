@@ -38,6 +38,20 @@ jobs:
       - name: Build
         run: dotnet build YambGame.sln -c Release --no-restore
 
+      - name: Check EF migrations are in sync with the model
+        shell: pwsh
+        run: |
+          $toolDir = Join-Path $env:RUNNER_TEMP 'dotnet-ef'
+          dotnet tool install --tool-path $toolDir dotnet-ef --version 10.0.15
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to install dotnet-ef.' }
+          & (Join-Path $toolDir 'dotnet-ef.exe') migrations has-pending-model-changes `
+            --project src/Yamb.Infrastructure `
+            --startup-project src/Yamb.Infrastructure `
+            --context YambDbContext `
+            --configuration Release `
+            --no-build
+          if ($LASTEXITCODE -ne 0) { throw 'EF model and migration snapshot are out of sync.' }
+
       - name: Test with coverage
         run: dotnet test YambGame.sln -c Release --no-build --collect:"XPlat Code Coverage;Format=cobertura" --results-directory coverage --logger "console;verbosity=normal"
 

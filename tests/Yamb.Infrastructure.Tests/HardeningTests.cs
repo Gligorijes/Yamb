@@ -628,7 +628,10 @@ public class MigrationHardeningTests
 
             var options = new DbContextOptionsBuilder<YambDbContext>().UseSqlite($"Data Source={path}").Options;
             await using (var db = new YambDbContext(options))
+            {
                 (await db.Database.GetPendingMigrationsAsync()).Should().BeEmpty();
+                db.Database.HasPendingModelChanges().Should().BeFalse();
+            }
 
             await using var connection = new SqliteConnection($"Data Source={path}");
             await connection.OpenAsync();
@@ -729,7 +732,10 @@ public class MigrationHardeningTests
             });
 
             await using (var db = new YambDbContext(options))
+            {
                 (await db.Database.GetPendingMigrationsAsync()).Should().BeEmpty();
+                db.Database.HasPendingModelChanges().Should().BeFalse();
+            }
         }
         finally
         {
@@ -774,7 +780,10 @@ public class MigrationHardeningTests
             });
 
             await using (var db = new YambDbContext(options))
+            {
                 (await db.Database.GetPendingMigrationsAsync()).Should().BeEmpty();
+                db.Database.HasPendingModelChanges().Should().BeFalse();
+            }
         }
         finally
         {

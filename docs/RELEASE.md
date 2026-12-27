@@ -144,12 +144,14 @@ the release page.
 ## Supply-chain verification (1.3.0+)
 
 The release workflow pins every GitHub Action to a commit SHA, keeps the default token at
-`contents: read`, and elevates permissions only in the release job. It attaches `YambSetup.exe`
-and `Yamb.exe`, generates `sbom.cdx.json` (CycloneDX), attests both executables with GitHub
-artifact provenance and appends SHA-256 hashes to the release notes. Verify after publishing:
+`contents: read`, and elevates permissions only in the release job. It attaches `YambSetup.exe`,
+`Yamb.exe` and the CycloneDX SBOM `sbom.cdx.json`, attests all three artifacts with GitHub build
+provenance and appends SHA-256 hashes for all three to the release notes. Verify after publishing:
 
 ```powershell
 Get-FileHash artifacts\release\YambSetup.exe -Algorithm SHA256
+Get-FileHash artifacts\release\sbom.cdx.json -Algorithm SHA256
 gh attestation verify artifacts\release\YambSetup.exe --repo Gligorijes/Yamb
 gh attestation verify artifacts\release\Yamb.exe --repo Gligorijes/Yamb
+gh attestation verify artifacts\release\sbom.cdx.json --repo Gligorijes/Yamb
 ```

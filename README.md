@@ -10,7 +10,7 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 
 ## Features
 
-- Single-player, local two-player and play-against-bot games with expected-value dice holding, stop/roll comparison, announcement decisions, maximum-column targeting, upper-section bonus planning and Maxâ€“Min optimization.
+- Single-player, local two-player and play-against-bot games with expected-value dice holding, stop/roll comparison, announcement decisions, maximum-column targeting, upper-section bonus planning and Max–Min optimization.
 - Bot opponent with four difficulty levels (Normal, Hard, Expert, Master). Expert and Master use exact dice outcomes, a full-game rollout simulator and all legal announcement candidates; Master allows a larger rollout budget (1500 ms) and more candidates. Normal and Hard use progressively cheaper turn search.
 - Persistent local bot experience is coarsely generalized across similar positions and capped so learned bias cannot override a clearly better move.
 - Smooth high-refresh-rate animations with an optional reduced-motion mode, reduced roll dead time and fewer redundant UI rebuilds.
@@ -69,7 +69,7 @@ The same option is available in the app inside **Settings**, in the support card
 | --- | --- |
 | ![Bot mode](docs/screenshots/12-bot-mode.png) | ![Bot game](docs/screenshots/13-bot-game.png) |
 
-| Settings â€” support card |
+| Settings – support card |
 | --- |
 | ![Support card](docs/screenshots/14-settings-support.png) |
 
@@ -174,8 +174,8 @@ Telemetry stays on the machine and never leaves it. It is not anonymous: the ana
 
 The build script produces two self-contained Windows x64 artifacts locally:
 
-- `Yamb.exe` â€” a portable file; no .NET runtime and no extra files are required.
-- `YambSetup.exe` â€” the published installer. It embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
+- `Yamb.exe` – a portable file; no .NET runtime and no extra files are required.
+- `YambSetup.exe` – the published installer. It embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
 
 Build both with:
 
