@@ -5,7 +5,15 @@ using Yamb.Domain.Enums;
 
 namespace Yamb.Presentation.Wpf.Lan;
 
-public sealed class RemoteGameService : IGameService
+public interface ILanRemoteService : IGameService
+{
+    Task<Guid> GetCurrentGameIdAsync();
+    Task<GameDto> GetCurrentGameAsync();
+    Task PingAsync();
+    Task RequestRematchAsync(Guid gameId);
+}
+
+public sealed class RemoteGameService : ILanRemoteService
 {
     private readonly LanClientConnection _connection;
 
@@ -43,35 +51,92 @@ public sealed class RemoteGameService : IGameService
     public async Task<IReadOnlyList<AvailableMoveDto>> GetAnnouncementCandidatesAsync(Guid gameId, int playerIndex) =>
         await RequestMovesAsync(new LanRequest { Method = LanMethod.GetAnnouncementCandidates, GameId = gameId, PlayerIndex = playerIndex });
 
+    public async Task<int> PreviewScoreAsync(Guid gameId, int playerIndex, Row row)
+    {
+        var response = await _connection.SendAsync(new LanRequest
+        {
+            Method = LanMethod.PreviewScore,
+            GameId = gameId,
+            PlayerIndex = playerIndex,
+            Row = row
+        });
+        EnsureSuccess(response);
+        return response.PreviewScore ?? throw new LanException(LanErrorCode.ServerError, "Host did not return a preview score.");
+    }
+
+    public async Task<Guid> GetCurrentGameIdAsync()
+    {
+        var response = await _connection.SendAsync(new LanRequest { Method = LanMethod.GetSession });
+        EnsureSuccess(response);
+        if (response.CurrentGameId is not { } gameId || gameId == Guid.Empty)
+            throw new LanException(LanErrorCode.NoGame);
+        return gameId;
+    }
+
+    public async Task<GameDto> GetCurrentGameAsync()
+    {
+        Guid gameId = await GetCurrentGameIdAsync();
+        return await GetGameAsync(gameId);
+    }
+
+    public async Task PingAsync()
+    {
+        var response = await _connection.SendAsync(new LanRequest { Method = LanMethod.Ping });
+        EnsureSuccess(response);
+    }
+
+    public async Task RequestRematchAsync(Guid gameId)
+    {
+        var response = await _connection.SendAsync(new LanRequest
+        {
+            Method = LanMethod.RequestRematch,
+            GameId = gameId
+        });
+        EnsureSuccess(response);
+    }
+
     public Task<string> ExportSavedGamesAsync() =>
         throw new NotSupportedException("Remote client cannot export saved games.");
 
     public Task<int> ImportSavedGamesAsync(string json) =>
         throw new NotSupportedException("Remote client cannot import saved games.");
 
-    public async Task<int> PreviewScoreAsync(Guid gameId, int playerIndex, Row row)
-    {
-        var moves = await GetAnnouncementCandidatesAsync(gameId, playerIndex);
-        var match = moves.FirstOrDefault(m => m.Row == row);
-        if (match is not null) return match.PreviewScore;
-        var game = await GetGameAsync(gameId);
-        // fallback: not used by UI
-        return 0;
-    }
-
     private async Task<GameDto> RequestGameAsync(LanRequest request)
     {
         var response = await _connection.SendAsync(request);
-        if (!response.Ok || response.Game is null)
-            throw new GameException(response.Error ?? "LAN request failed.");
-        return response.Game;
+        EnsureSuccess(response);
+        return response.Game ?? throw new LanException(
+            response.ErrorCode == LanErrorCode.None ? LanErrorCode.ServerError : response.ErrorCode);
     }
 
     private async Task<IReadOnlyList<AvailableMoveDto>> RequestMovesAsync(LanRequest request)
     {
         var response = await _connection.SendAsync(request);
-        if (!response.Ok)
-            throw new GameException(response.Error ?? "LAN request failed.");
+        EnsureSuccess(response);
         return response.Moves ?? new List<AvailableMoveDto>();
+    }
+
+    private static void EnsureSuccess(LanResponse response)
+    {
+        if (response.Ok) return;
+
+        LanErrorCode code = response.ErrorCode != LanErrorCode.None
+            ? response.ErrorCode
+            : LanException.FromLegacyMessage(response.Error);
+        if (code == LanErrorCode.None) code = LanErrorCode.ServerError;
+
+        switch (code)
+        {
+            case LanErrorCode.InvalidRequest:
+                throw new GameException(response.Error ?? LanException.DefaultMessage(code), GameErrorCode.InvalidRequest);
+            case LanErrorCode.GameNotFound:
+                throw new GameException(response.Error ?? LanException.DefaultMessage(code), GameErrorCode.GameNotFound);
+            case LanErrorCode.InvalidMove:
+            case LanErrorCode.GameOver:
+            case LanErrorCode.InvalidState:
+                throw new GameException(response.Error ?? LanException.DefaultMessage(code), GameErrorCode.InvalidState);
+            default:
+                throw new LanException(code, response.Error);
+        }
     }
 }

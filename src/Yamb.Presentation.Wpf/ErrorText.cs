@@ -1,5 +1,6 @@
 using Yamb.Application.Exceptions;
 using Yamb.Domain.Exceptions;
+using Yamb.Presentation.Wpf.Lan;
 
 namespace Yamb.Presentation.Wpf;
 
@@ -13,14 +14,42 @@ public static class ErrorText
         if (exception is GameException gameEx)
             return FromGame(gameEx);
 
-        if (Localization.Language != AppLanguage.Serbian) return exception.Message;
+        if (exception is LanException lan)
+            return FromLan(lan);
+
+        if (Localization.Language == AppLanguage.English) return exception.Message;
 
         return TranslateDynamic(exception.Message);
     }
 
+    private static string FromLan(LanException ex)
+    {
+        if (Localization.Language == AppLanguage.English) return ex.Message;
+
+        return ex.Code switch
+        {
+            LanErrorCode.BadPin => Localization.Text("L.New.LanBadPin"),
+            LanErrorCode.HostRejected => Localization.Text("L.New.LanRejected"),
+            LanErrorCode.HostBusy => Localization.Text("L.New.LanHostBusy"),
+            LanErrorCode.IncompatibleClient => Localization.Text("L.New.LanIncompatible"),
+            LanErrorCode.TooManyAttempts => Localization.Text("L.New.LanTooManyAttempts"),
+            LanErrorCode.InvalidName => Localization.Text("L.New.LanInvalidName"),
+            LanErrorCode.NameTaken => Localization.Text("L.New.LanNameTaken"),
+            LanErrorCode.ServerError => Localization.Text("L.New.LanServerError"),
+            LanErrorCode.NoGame => Localization.Text("L.New.LanNoGame"),
+            LanErrorCode.NoResponse => Localization.Text("L.New.LanNoResponse"),
+            LanErrorCode.InvalidMessage => Localization.Text("L.New.LanRequestFailed"),
+            LanErrorCode.InvalidGame => Localization.Text("L.New.LanRequestFailed"),
+            LanErrorCode.UnknownRequest => Localization.Text("L.New.LanRequestFailed"),
+            LanErrorCode.ConnectionClosed => Localization.Text("L.Game.LanDisconnected"),
+            LanErrorCode.MoveOutcomeUnknown => Localization.Text("L.Game.LanOutcomeUnknown"),
+            _ => TranslateDynamic(ex.Message)
+        };
+    }
+
     private static string FromGame(GameException ex)
     {
-        if (Localization.Language != AppLanguage.Serbian) return ex.Message;
+        if (Localization.Language == AppLanguage.English) return ex.Message;
 
         return ex.Code switch
         {
@@ -33,7 +62,7 @@ public static class ErrorText
 
     private static string FromDomain(DomainException ex)
     {
-        if (Localization.Language != AppLanguage.Serbian) return ex.Message;
+        if (Localization.Language == AppLanguage.English) return ex.Message;
 
         return ex.Code switch
         {
@@ -51,6 +80,7 @@ public static class ErrorText
             DomainErrorCode.GameOver => Localization.Text("L.Error.GameOver"),
             DomainErrorCode.NotYourTurn => TranslateDynamic(ex.Message),
             DomainErrorCode.InvalidPlayerIndex => Localization.Text("L.Error.InvalidPlayer"),
+            DomainErrorCode.InvalidPlayerName => TranslateDynamic(ex.Message),
             _ => TranslateDynamic(ex.Message)
         };
     }
@@ -77,6 +107,12 @@ public static class ErrorText
         if (message.StartsWith("Cannot write to [", StringComparison.Ordinal))
             return Localization.Text("L.Error.NotAvailable");
 
+        if (message.StartsWith("Cell [", StringComparison.Ordinal) &&
+            message.EndsWith(" is already filled.", StringComparison.Ordinal))
+        {
+            return Localization.Text("L.Error.CellFilled");
+        }
+
         if (message.StartsWith("Maximum column requires ", StringComparison.Ordinal))
             return Localization.Text("L.Error.MaximumColumn");
 
@@ -85,7 +121,9 @@ public static class ErrorText
 
         if (message.StartsWith("Maximum ", StringComparison.Ordinal) &&
             message.Contains("rolls per turn", StringComparison.Ordinal))
+        {
             return Localization.Text("L.Error.MaxRolls");
+        }
 
         if (message.StartsWith("Row ", StringComparison.Ordinal) &&
             message.Contains("Announcement column", StringComparison.Ordinal))
@@ -106,13 +144,27 @@ public static class ErrorText
         return message switch
         {
             "At least one player name is required." => Localization.Text("L.Error.NameRequired"),
+            "Player name cannot be empty." => Localization.Text("L.Error.NameEmpty"),
             "Player names cannot be empty." => Localization.Text("L.Error.NameEmpty"),
+            "Player name can be at most 32 characters." => Localization.Text("L.Error.NameTooLong"),
+            "Player name contains invalid characters." => Localization.Text("L.Error.NameInvalid"),
+            "Player names must be unique." => Localization.Text("L.Error.NameUnique"),
             "At least one player is required." => Localization.Text("L.Error.PlayerRequired"),
+            "Yamb supports at most 4 players." => Localization.Text("L.Error.TooManyPlayers"),
             "Yamb supports at most 2 players." => Localization.Text("L.Error.TooManyPlayers"),
             "This saved game is damaged and cannot be loaded." => Localization.Text("L.Error.GameDamaged"),
             "The game is already over." => Localization.Text("L.Error.GameOver"),
             "Single player mode requires exactly one player." => Localization.Text("L.Error.SinglePlayerCount"),
             "Two player mode requires exactly two players." => Localization.Text("L.Error.TwoPlayerCount"),
+            "Local multiplayer requires between two and four players." => Localization.Text("L.Error.TwoPlayerCount"),
+            "Invalid PIN." => Localization.Text("L.New.LanBadPin"),
+            "Host rejected the connection." => Localization.Text("L.New.LanRejected"),
+            "Host already has a guest." => Localization.Text("L.New.LanHostBusy"),
+            "Incompatible client." => Localization.Text("L.New.LanIncompatible"),
+            "Host did not respond." => Localization.Text("L.New.LanNoResponse"),
+            "No response from host." => Localization.Text("L.New.LanNoResponse"),
+            "LAN request failed." => Localization.Text("L.New.LanRequestFailed"),
+            "LAN connection closed." => Localization.Text("L.Game.LanDisconnected"),
             "Roll the dice first." => Localization.Text("L.Error.RollFirst"),
             "Cannot change holds after the final roll." => Localization.Text("L.Error.HoldsAfterFinal"),
             "Announcement can only be made after the first roll." => Localization.Text("L.Error.AnnouncePhase"),

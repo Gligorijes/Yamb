@@ -1,9 +1,11 @@
 # Release process
 
 Releases are driven by tags. Pushing a tag that matches `v<major>.<minor>.<patch>` runs
-`.github/workflows/release.yml`, which builds `YambSetup.exe` and attaches it to the GitHub
+`.github/workflows/release.yml`, which builds `YambSetup.exe` and `Yamb.exe`, generates the
+CycloneDX SBOM `sbom.cdx.json`, attests all three artifacts and attaches them to the GitHub
 release for that tag. The workflow creates the release with notes taken from the matching
-`CHANGELOG.md` section when the release does not exist yet.
+`CHANGELOG.md` section when the release does not exist yet and appends SHA-256 hashes for all
+three assets.
 
 Versioning: use a **patch** bump (`1.2.1`) for fixes and small changes, and a **minor** bump
 (`1.3.0`) only for a larger feature set. The `build` number shown in the app comes from the
@@ -38,8 +40,8 @@ GitHub Actions run number for published installers.
 5. Create and push the tag:
 
    ```powershell
-   git tag v1.2.6
-   git push origin v1.2.6
+   git tag v1.3.0
+   git push origin v1.3.0
    ```
 
 The workflow fails when the tag does not match the WPF project, installer project,
@@ -127,7 +129,8 @@ a Trusted Signing account and a certificate profile. To use it:
    upload steps instead of the PFX decode step.
 
 The build script can stay unchanged in that setup if signing happens as a separate CI step
-before the release upload. Keep the release upload limited to `YambSetup.exe`.
+before the release upload. Keep the release upload limited to `YambSetup.exe`, `Yamb.exe` and
+`sbom.cdx.json`.
 
 ## Verify a published installer
 
@@ -140,3 +143,18 @@ Get-AuthenticodeSignature $path | Select-Object Status, StatusMessage, SignerCer
 
 For a signed build, `Status` must be `Valid`. Compare the SHA-256 with the digest shown on
 the release page.
+
+## Supply-chain verification (1.3.0+)
+
+The release workflow pins every GitHub Action to a commit SHA, keeps the default token at
+`contents: read`, and elevates permissions only in the release job. It attaches `YambSetup.exe`,
+`Yamb.exe` and the CycloneDX SBOM `sbom.cdx.json`, attests all three artifacts with GitHub build
+provenance and appends SHA-256 hashes for all three to the release notes. Verify after publishing:
+
+```powershell
+Get-FileHash artifacts\release\YambSetup.exe -Algorithm SHA256
+Get-FileHash artifacts\release\sbom.cdx.json -Algorithm SHA256
+gh attestation verify artifacts\release\YambSetup.exe --repo Gligorijes/Yamb
+gh attestation verify artifacts\release\Yamb.exe --repo Gligorijes/Yamb
+gh attestation verify artifacts\release\sbom.cdx.json --repo Gligorijes/Yamb
+```

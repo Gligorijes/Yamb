@@ -106,10 +106,10 @@
     <value>Partija za jednog igrača zahteva tačno jednog igrača.</value>
   </data>
   <data name="L.Error.TooManyPlayers" xml:space="preserve">
-    <value>Partija podržava najviše dva igrača.</value>
+    <value>Partija podržava najviše četiri igrača.</value>
   </data>
   <data name="L.Error.TwoPlayerCount" xml:space="preserve">
-    <value>Partija za dva igrača zahteva tačno dva igrača.</value>
+    <value>Lokalna partija zahteva između dva i četiri igrača.</value>
   </data>
   <data name="L.Error.WriteAnnouncement" xml:space="preserve">
     <value>Najavili ste polje; ovog poteza možete upisati samo to polje u koloni Najava.</value>
@@ -434,27 +434,51 @@
   <data name="L.Help.AboutPage" xml:space="preserve">
     <value>O IGRI
 
-Jamb je igra sa kockicama za jednog ili dva igrača. Cilj je
-da popunite sve kolone svog lista i ostvarite što veći
-ukupan rezultat.
+Jamb je igra sa kockicama za jednog ili više igrača (lokalno
+do četiri). Cilj je da popunite sve kolone svog lista i ostvarite
+što veći ukupan rezultat.
 
 U potezu bacate kockice do tri puta. Između bacanja možete
 zadržati kockice koje vam odgovaraju. Posle bacanja upisujete
 rezultat u jedno dostupno polje. Kada su sve kolone popunjene,
 igra se završava i sabiraju se svi poeni i bonusi.
 
-List može imati 4, 6, 7, 8, 9 ili 10 kolona, u zavisnosti od
+List može imati 4, 5, 6, 7, 8, 9 ili 10 kolona, u zavisnosti od
 izabranog pravila. Podrazumevana verzija ima 7 kolona. Igra
 može koristiti 6 kockica, pri čemu se za Max, Min i
 kombinacije računa 5 kockica, ili 5 kockica kada sve ulaze u
 rezultat.
 
-Rezultati se čuvaju lokalno, a najbolji rezultati se prikazuju
-na rang listi. Podešavanja pamte temu, jezik, veličinu i broj
-kockica, izgled lica i način računanja.
+Rezultati i podešavanja se čuvaju lokalno. Na rang listi se
+prikazuju najbolji rezultati, a u Napretku dostignuća i rekordi
+po imenu igrača.
+
+STATISTIKA I REKORDI
+Najbolji i prosečan rezultat u ukupnoj statistici računaju se
+preko svih ljudskih igrača u partijama: u partijama protiv bota
+samo tvoj rezultat, a u lokalnim partijama svi ljudi za stolom.
+Rekordi po imenu (Napredak) prate partije u kojima se to ime
+pojavljuje; broj partija i pobeda protiv bota odnosi se na
+ljudskog igrača u partijama protiv računara. Dostignuća su
+zajednička za ceo profil na ovom računaru i ostaju sačuvana
+kada obrišeš istoriju partija.
+
+LAN MREŽA I PRIVATNOST
+LAN partija je namenjena pouzdanoj kućnoj mreži. Veza je
+šifrovana TLS-om, a PIN je vezan za sertifikat domaćina; bez
+PIN-a gost potvrđuje kratki verifikacioni kod. Token za nastavak
+omogućava ponovno povezivanje bez novog PIN-a. Podaci o partijama,
+dostignuća, podešavanja i lokalni logovi ostaju na ovom računaru.
+Ažuriranja se proveravaju na GitHub-u samo na zahtev u Pomoći,
+ili pri pokretanju ako uključiš opciju u Podešavanjima (šalje se
+samo verzija aplikacije, bez podataka o igri).
 
 TRENUTNA VERZIJA
-{0}</value>
+{0}
+
+LICENCA I IZVORNI KOD
+GNU GPL v3 ili novija (GPL-3.0-or-later)
+https://github.com/Gligorijes/Yamb</value>
   </data>
   <data name="L.Help.Back" xml:space="preserve">
     <value>Nazad</value>
@@ -578,7 +602,7 @@ Popunite sva polja na svom listu i ostvarite
 Ukupan rezultat (SVE UKUPNO) je zbir svih upisanih polja i
 svih ostvarenih bonusa.
 
-U igri za 2 igrača pobeđuje igrač sa većim ukupnim
+U partiji za više igrača pobeđuje igrač sa većim ukupnim
 rezultatom.</value>
   </data>
   <data name="L.Help.Next" xml:space="preserve">
@@ -703,7 +727,7 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
     <value>SKOR</value>
   </data>
   <data name="L.Leaderboard.Subtitle" xml:space="preserve">
-    <value>Pedeset najboljih rezultata po broju kolona na ovom računaru</value>
+    <value>Najbolji rezultati po varijanti i režimu</value>
   </data>
   <data name="L.Leaderboard.Title" xml:space="preserve">
     <value>Najbolji rezultati</value>
@@ -757,7 +781,7 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
     <value>Nova partija</value>
   </data>
   <data name="L.Menu.NewGameSubtitle" xml:space="preserve">
-    <value>Započnite igru za jednog ili dva igrača</value>
+    <value>Započnite igru za jednog ili više igrača</value>
   </data>
   <data name="L.Menu.NoSaved" xml:space="preserve">
     <value>Nema sačuvane partije</value>
@@ -907,7 +931,7 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
     <value>PIN (opciono)</value>
   </data>
   <data name="L.New.LanPinHint" xml:space="preserve">
-    <value>Ako postavite PIN, gost mora da unese isti PIN. PIN se ne šifruje (LAN MVP).</value>
+    <value>Ako postavite PIN, gost mora da unese isti PIN. Veza je šifrovana TLS-om, a PIN je vezan za sertifikat domaćina.</value>
   </data>
   <data name="L.New.LanRejected" xml:space="preserve">
     <value>Domaćin je odbio povezivanje.</value>
@@ -958,7 +982,7 @@ Igra se sa 6 ili 5 kockica, zavisno od izabrane varijante; uvek se računa 5 koc
     <value>KORAK 2 · BROJ IGRAČA</value>
   </data>
   <data name="L.New.Step2Subtitle" xml:space="preserve">
-    <value>U igri za dva igrača listovi se pune naizmenično, a pobednik je igrač sa većim ukupnim rezultatom.</value>
+    <value>U lokalnoj igri za dva do četiri igrača listovi se pune naizmenično, a pobednik je igrač sa najvećim ukupnim rezultatom. Možete igrati i protiv bota.</value>
   </data>
   <data name="L.New.Step2Title" xml:space="preserve">
     <value>Koliko igrača igra?</value>
@@ -1351,5 +1375,533 @@ Nastaviti povezivanje?</value>
   </data>
   <data name="L.Settings.LanguageGerman" xml:space="preserve">
     <value>Nema?ki</value>
+  </data>
+  <data name="L.Achievements.Back" xml:space="preserve">
+    <value>Nazad</value>
+  </data>
+  <data name="L.Achievements.BotExpert.Desc" xml:space="preserve">
+    <value>Pobedite Expert bota.</value>
+  </data>
+  <data name="L.Achievements.BotExpert.Name" xml:space="preserve">
+    <value>Ekspert</value>
+  </data>
+  <data name="L.Achievements.BotHard.Desc" xml:space="preserve">
+    <value>Pobedite te┼íkog bota.</value>
+  </data>
+  <data name="L.Achievements.BotHard.Name" xml:space="preserve">
+    <value>Velemajstor</value>
+  </data>
+  <data name="L.Achievements.BotMaster.Desc" xml:space="preserve">
+    <value>Pobedite Master bota.</value>
+  </data>
+  <data name="L.Achievements.BotMaster.Name" xml:space="preserve">
+    <value>Gospodar Jamba</value>
+  </data>
+  <data name="L.Achievements.BotNormal.Desc" xml:space="preserve">
+    <value>Pobedite Normal bota.</value>
+  </data>
+  <data name="L.Achievements.BotNormal.Name" xml:space="preserve">
+    <value>Prvi koraci</value>
+  </data>
+  <data name="L.Achievements.Eyebrow" xml:space="preserve">
+    <value>NAPREDAK</value>
+  </data>
+  <data name="L.Achievements.FirstGame.Desc" xml:space="preserve">
+    <value>Zavr┼íite prvu partiju.</value>
+  </data>
+  <data name="L.Achievements.FirstGame.Name" xml:space="preserve">
+    <value>Prva partija</value>
+  </data>
+  <data name="L.Achievements.FirstJamb.Desc" xml:space="preserve">
+    <value>Upi┼íite Jamb u bilo koju kolonu.</value>
+  </data>
+  <data name="L.Achievements.FirstJamb.Name" xml:space="preserve">
+    <value>Jamb!</value>
+  </data>
+  <data name="L.Achievements.FiveDice.Desc" xml:space="preserve">
+    <value>Zavr┼íite partiju sa 5 kockica.</value>
+  </data>
+  <data name="L.Achievements.FiveDice.Name" xml:space="preserve">
+    <value>Pet kockica</value>
+  </data>
+  <data name="L.Achievements.FullBoard.Desc" xml:space="preserve">
+    <value>Zavr┼íite partiju sa 10 kolona.</value>
+  </data>
+  <data name="L.Achievements.FullBoard.Name" xml:space="preserve">
+    <value>Puna tabla</value>
+  </data>
+  <data name="L.Achievements.FullTable.Desc" xml:space="preserve">
+    <value>Zavr┼íite lokalnu partiju za ─ìetiri igra─ìa.</value>
+  </data>
+  <data name="L.Achievements.FullTable.Name" xml:space="preserve">
+    <value>Pun sto</value>
+  </data>
+  <data name="L.Achievements.HandJamb.Desc" xml:space="preserve">
+    <value>Upi┼íite Jamb u kolonu Ru─ìno.</value>
+  </data>
+  <data name="L.Achievements.HandJamb.Name" xml:space="preserve">
+    <value>Ruka sudbine</value>
+  </data>
+  <data name="L.Achievements.HundredGames.Desc" xml:space="preserve">
+    <value>Zavr┼íite 100 partija.</value>
+  </data>
+  <data name="L.Achievements.HundredGames.Name" xml:space="preserve">
+    <value>Jamb veteran</value>
+  </data>
+  <data name="L.Achievements.LanGame.Desc" xml:space="preserve">
+    <value>Zavr┼íite LAN partiju.</value>
+  </data>
+  <data name="L.Achievements.LanGame.Name" xml:space="preserve">
+    <value>Preko mre┼╛e</value>
+  </data>
+  <data name="L.Achievements.Locked" xml:space="preserve">
+    <value>Jo┼í nije otklju─ìano</value>
+  </data>
+  <data name="L.Achievements.NoPlayers" xml:space="preserve">
+    <value>Jo┼í nema zavr┼íenih partija. Odigrajte prvu partiju da biste videli rekorde.</value>
+  </data>
+  <data name="L.Achievements.PerfectBalance.Desc" xml:space="preserve">
+    <value>Ostvarite MaxΓÇôMin bonus.</value>
+  </data>
+  <data name="L.Achievements.PerfectBalance.Name" xml:space="preserve">
+    <value>Savr┼íen balans</value>
+  </data>
+  <data name="L.Achievements.PlayersBotSummary" xml:space="preserve">
+    <value>Protiv bota: {0} partija, {1} pobeda</value>
+  </data>
+  <data name="L.Achievements.PlayersLastPlayed" xml:space="preserve">
+    <value>Poslednja partija: {0}</value>
+  </data>
+  <data name="L.Achievements.PlayersSubtitle" xml:space="preserve">
+    <value>Zasnovano na zavr┼íenim partijama u lokalnoj istoriji.</value>
+  </data>
+  <data name="L.Achievements.PlayersSummary" xml:space="preserve">
+    <value>{0} partija ┬╖ {1} pobeda ┬╖ {2} nere┼íeno ┬╖ prosek {3} ┬╖ najbolje {4}</value>
+  </data>
+  <data name="L.Achievements.PlayersTitle" xml:space="preserve">
+    <value>REKORDI IGRA─îA</value>
+  </data>
+  <data name="L.Achievements.Progress" xml:space="preserve">
+    <value>{0} od {1} otklju─ìano</value>
+  </data>
+  <data name="L.Achievements.SixtyClub.Desc" xml:space="preserve">
+    <value>Ostvarite bonus od 60+ poena u gornjem delu kolone.</value>
+  </data>
+  <data name="L.Achievements.SixtyClub.Name" xml:space="preserve">
+    <value>Klub 60</value>
+  </data>
+  <data name="L.Achievements.StraightShooter.Desc" xml:space="preserve">
+    <value>Upi┼íite Kentu u bilo koju kolonu.</value>
+  </data>
+  <data name="L.Achievements.StraightShooter.Name" xml:space="preserve">
+    <value>Prava linija</value>
+  </data>
+  <data name="L.Achievements.Subtitle" xml:space="preserve">
+    <value>Obele┼╛ja koja ste otklju─ìali i najbolji rezultati igra─ìa sa ovog ra─ìunara.</value>
+  </data>
+  <data name="L.Achievements.TenGames.Desc" xml:space="preserve">
+    <value>Zavr┼íite 10 partija.</value>
+  </data>
+  <data name="L.Achievements.TenGames.Name" xml:space="preserve">
+    <value>Redovan igra─ì</value>
+  </data>
+  <data name="L.Achievements.Title" xml:space="preserve">
+    <value>Dostignu─ça i rekordi</value>
+  </data>
+  <data name="L.Achievements.UnlockedLabel" xml:space="preserve">
+    <value>OTKLJU─îANA DOSTIGNU─åA</value>
+  </data>
+  <data name="L.Achievements.UnlockedOn" xml:space="preserve">
+    <value>Otklju─ìano {0}</value>
+  </data>
+  <data name="L.Error.CellFilled" xml:space="preserve">
+    <value>To polje je ve─ç popunjeno.</value>
+  </data>
+  <data name="L.Error.NameInvalid" xml:space="preserve">
+    <value>Ime igra─ìa sadr┼╛i nedozvoljene znake.</value>
+  </data>
+  <data name="L.Error.NameTooLong" xml:space="preserve">
+    <value>Ime igra─ìa mo┼╛e imati najvi┼íe 32 znaka.</value>
+  </data>
+  <data name="L.Error.NameUnique" xml:space="preserve">
+    <value>Imena igra─ìa u partiji moraju biti razli─ìita.</value>
+  </data>
+  <data name="L.Game.Announce" xml:space="preserve">
+    <value>Najavi</value>
+  </data>
+  <data name="L.Game.BackToLeaderboard" xml:space="preserve">
+    <value>Rang lista</value>
+  </data>
+  <data name="L.Game.BackToMenu" xml:space="preserve">
+    <value>Meni</value>
+  </data>
+  <data name="L.Game.Cancel" xml:space="preserve">
+    <value>Otka┼╛i</value>
+  </data>
+  <data name="L.Game.ConfirmAnnounceText" xml:space="preserve">
+    <value>{0}: najaviti {1} u koloni Najava? Ovo je obavezuju─çe za ovaj potez.</value>
+  </data>
+  <data name="L.Game.ConfirmAnnounceTitle" xml:space="preserve">
+    <value>Najava reda</value>
+  </data>
+  <data name="L.Game.ConfirmWriteText" xml:space="preserve">
+    <value>{0}: upisati {1} = {2} u kolonu {3}?</value>
+  </data>
+  <data name="L.Game.ConfirmWriteTitle" xml:space="preserve">
+    <value>Upis rezultata</value>
+  </data>
+  <data name="L.Game.Difficulty" xml:space="preserve">
+    <value>Te┼╛ina: {0}</value>
+  </data>
+  <data name="L.Game.HintAnnounce" xml:space="preserve">
+    <value>Najavi red u koloni Najava ili upi┼íi rezultat.</value>
+  </data>
+  <data name="L.Game.HintHold" xml:space="preserve">
+    <value>Zadr┼╛i kockice (1ΓÇô6), pa baci ponovo ili upi┼íi rezultat u polje.</value>
+  </data>
+  <data name="L.Game.HintRoll" xml:space="preserve">
+    <value>Baci kockice (R ili Space).</value>
+  </data>
+  <data name="L.Game.HintWrite" xml:space="preserve">
+    <value>Izaberi polje strelicama i pritisni Enter za upis.</value>
+  </data>
+  <data name="L.Game.KeyboardHint" xml:space="preserve">
+    <value>Tastatura: R/Space baca ┬╖ 1ΓÇô6 dr┼╛i kockice ┬╖ strelice biraju polje ┬╖ Enter upisuje ┬╖ F1 pravila</value>
+  </data>
+  <data name="L.Game.LanGuestReconnecting" xml:space="preserve">
+    <value>Gost se ponovo povezuje...</value>
+  </data>
+  <data name="L.Game.LanOutcomeUnknown" xml:space="preserve">
+    <value>Veza je prekinuta ΓÇö potez je mo┼╛da primenjen, stanje je osve┼╛eno.</value>
+  </data>
+  <data name="L.Game.LanRematchWaiting" xml:space="preserve">
+    <value>─îeka se doma─çin da zapo─ìne novu partiju...</value>
+  </data>
+  <data name="L.Game.LiveTurn" xml:space="preserve">
+    <value>Na potezu je {0}. {1}</value>
+  </data>
+  <data name="L.Game.LocalPlayersN" xml:space="preserve">
+    <value>{0} igra─ìa ┬╖ lokalna partija</value>
+  </data>
+  <data name="L.Game.NewAchievements" xml:space="preserve">
+    <value>Nova dostignu─ça:</value>
+  </data>
+  <data name="L.Game.Rematch" xml:space="preserve">
+    <value>Ponovo igraj</value>
+  </data>
+  <data name="L.Game.StandingLine" xml:space="preserve">
+    <value>{0}/{1} polja ┬╖ {2}</value>
+  </data>
+  <data name="L.Game.Standings" xml:space="preserve">
+    <value>IGRA─îI</value>
+  </data>
+  <data name="L.Game.Write" xml:space="preserve">
+    <value>Upi┼íi</value>
+  </data>
+  <data name="L.Leaderboard.AllColumns" xml:space="preserve">
+    <value>Sve kolone</value>
+  </data>
+  <data name="L.Leaderboard.AllDice" xml:space="preserve">
+    <value>Sve kockice</value>
+  </data>
+  <data name="L.Leaderboard.AllModes" xml:space="preserve">
+    <value>Svi re┼╛imi</value>
+  </data>
+  <data name="L.Leaderboard.ClearHistory" xml:space="preserve">
+    <value>Obri┼íi istoriju</value>
+  </data>
+  <data name="L.Leaderboard.ClearHistoryText" xml:space="preserve">
+    <value>Ovo bri┼íe samo lokalnu istoriju i statistiku, ne i rang listu.</value>
+  </data>
+  <data name="L.Leaderboard.ClearHistoryTitle" xml:space="preserve">
+    <value>Obri┼íi istoriju partija?</value>
+  </data>
+  <data name="L.Leaderboard.ColumnsN" xml:space="preserve">
+    <value>{0} kolona</value>
+  </data>
+  <data name="L.Leaderboard.DiceN" xml:space="preserve">
+    <value>{0} kockica</value>
+  </data>
+  <data name="L.Leaderboard.Filters" xml:space="preserve">
+    <value>FILTERI</value>
+  </data>
+  <data name="L.Leaderboard.ModeBot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="L.Leaderboard.ModeLan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="L.Leaderboard.ModeLocal" xml:space="preserve">
+    <value>Lokalno</value>
+  </data>
+  <data name="L.Leaderboard.ModeSolo" xml:space="preserve">
+    <value>Sam</value>
+  </data>
+  <data name="L.Leaderboard.Reset" xml:space="preserve">
+    <value>Prika┼╛i sve</value>
+  </data>
+  <data name="L.Leaderboard.VariantLine" xml:space="preserve">
+    <value>{0} kolona ┬╖ {1} kockica ┬╖ {2}</value>
+  </data>
+  <data name="L.Menu.Achievements" xml:space="preserve">
+    <value>Napredak</value>
+  </data>
+  <data name="L.Menu.AchievementsSubtitle" xml:space="preserve">
+    <value>Dostignu─ça i rekordi igra─ìa</value>
+  </data>
+  <data name="L.Menu.Tutorial" xml:space="preserve">
+    <value>Vodi─ì kroz igru</value>
+  </data>
+  <data name="L.Menu.TutorialSubtitle" xml:space="preserve">
+    <value>Kratko uputstvo u ┼íest koraka</value>
+  </data>
+  <data name="L.Nav.Achievements" xml:space="preserve">
+    <value>Napredak</value>
+  </data>
+  <data name="L.Nav.Tutorial" xml:space="preserve">
+    <value>Vodi─ì</value>
+  </data>
+  <data name="L.New.BotDifficulty" xml:space="preserve">
+    <value>TE┼╜INA BOTA</value>
+  </data>
+  <data name="L.New.BotEasy" xml:space="preserve">
+    <value>Lako</value>
+  </data>
+  <data name="L.New.BotEasyHint" xml:space="preserve">
+    <value>Gre┼íi ─ìe┼í─çe ΓÇö dobro za u─ìenje.</value>
+  </data>
+  <data name="L.New.BotHard" xml:space="preserve">
+    <value>Te┼íko</value>
+  </data>
+  <data name="L.New.BotHardHint" xml:space="preserve">
+    <value>Jak bot koji kombinuje pretragu i iskustvo iz partija.</value>
+  </data>
+  <data name="L.New.BotMedium" xml:space="preserve">
+    <value>Srednje</value>
+  </data>
+  <data name="L.New.BotMediumHint" xml:space="preserve">
+    <value>Solidan protivnik.</value>
+  </data>
+  <data name="L.New.DefaultPlayer3" xml:space="preserve">
+    <value>Igra─ì 3</value>
+  </data>
+  <data name="L.New.DefaultPlayer4" xml:space="preserve">
+    <value>Igra─ì 4</value>
+  </data>
+  <data name="L.New.LanFind" xml:space="preserve">
+    <value>Prona─æi doma─çina</value>
+  </data>
+  <data name="L.New.LanHostBusy" xml:space="preserve">
+    <value>Doma─çin ve─ç ima povezanog gosta.</value>
+  </data>
+  <data name="L.New.LanIncompatible" xml:space="preserve">
+    <value>Neusagla┼íena verzija igre.</value>
+  </data>
+  <data name="L.New.LanInvalidName" xml:space="preserve">
+    <value>Ime igra─ìa nije ispravno (najvi┼íe 32 znaka, bez kontrolnih znakova).</value>
+  </data>
+  <data name="L.New.LanNameTaken" xml:space="preserve">
+    <value>To ime je ve─ç zauzeto u ovoj partiji.</value>
+  </data>
+  <data name="L.New.LanNoGame" xml:space="preserve">
+    <value>Doma─çin jo┼í nema aktivnu partiju.</value>
+  </data>
+  <data name="L.New.LanNoHosts" xml:space="preserve">
+    <value>Nema prona─æenih doma─çina. Proverite da ste na istoj mre┼╛i.</value>
+  </data>
+  <data name="L.New.LanNoResponse" xml:space="preserve">
+    <value>Doma─çin ne odgovara.</value>
+  </data>
+  <data name="L.New.LanPickHost" xml:space="preserve">
+    <value>Izaberite doma─çina</value>
+  </data>
+  <data name="L.New.LanRequestFailed" xml:space="preserve">
+    <value>LAN zahtev nije uspeo.</value>
+  </data>
+  <data name="L.New.LanSearching" xml:space="preserve">
+    <value>Tra┼╛im doma─çine na mre┼╛i...</value>
+  </data>
+  <data name="L.New.LanServerError" xml:space="preserve">
+    <value>Doma─çin nije mogao da obradi zahtev.</value>
+  </data>
+  <data name="L.New.LanTooManyAttempts" xml:space="preserve">
+    <value>Previ┼íe pogre┼ínih PIN poku┼íaja. Poku┼íajte ponovo kasnije.</value>
+  </data>
+  <data name="L.New.LocalPlayers" xml:space="preserve">
+    <value>BROJ IGRA─îA</value>
+  </data>
+  <data name="L.New.Player3" xml:space="preserve">
+    <value>Ime igra─ìa 3</value>
+  </data>
+  <data name="L.New.Player4" xml:space="preserve">
+    <value>Ime igra─ìa 4</value>
+  </data>
+  <data name="L.New.Players2" xml:space="preserve">
+    <value>2 igra─ìa</value>
+  </data>
+  <data name="L.New.Players3" xml:space="preserve">
+    <value>3 igra─ìa</value>
+  </data>
+  <data name="L.New.Players4" xml:space="preserve">
+    <value>4 igra─ìa</value>
+  </data>
+  <data name="L.Settings.AutoUpdate" xml:space="preserve">
+    <value>A┼╜URIRANJA</value>
+  </data>
+  <data name="L.Settings.AutoUpdateOption" xml:space="preserve">
+    <value>Proveri GitHub izdanja pri pokretanju (┼íalje se samo verzija aplikacije, bez podataka o igri).</value>
+  </data>
+  <data name="L.Settings.BackupRecovered" xml:space="preserve">
+    <value>Fajl pode┼íavanja je bio o┼íte─çen, pa su vra─çena pode┼íavanja iz rezervne kopije. Detalji: {0}</value>
+  </data>
+  <data name="L.Settings.BackupRecoveredTitle" xml:space="preserve">
+    <value>Pode┼íavanja su oporavljena</value>
+  </data>
+  <data name="L.Settings.ThemeHighContrast" xml:space="preserve">
+    <value>Visoki kontrast</value>
+  </data>
+  <data name="L.Settings.ThemeHighContrastSubtitle" xml:space="preserve">
+    <value>Crna podloga i ┼╛uti akcenat</value>
+  </data>
+  <data name="L.Stats.Average" xml:space="preserve">
+    <value>PROSE─îAN REZULTAT</value>
+  </data>
+  <data name="L.Stats.Best" xml:space="preserve">
+    <value>NAJBOLJI REZULTAT</value>
+  </data>
+  <data name="L.Stats.BotRecord" xml:space="preserve">
+    <value>PROTIV BOTA (PΓÇôIΓÇôN)</value>
+  </data>
+  <data name="L.Stats.Total" xml:space="preserve">
+    <value>UKUPNO PARTIJA</value>
+  </data>
+  <data name="L.Tutorial.Back" xml:space="preserve">
+    <value>Nazad</value>
+  </data>
+  <data name="L.Tutorial.Eyebrow" xml:space="preserve">
+    <value>VODI─î KROZ IGRU</value>
+  </data>
+  <data name="L.Tutorial.Finish" xml:space="preserve">
+    <value>Zavr┼íi</value>
+  </data>
+  <data name="L.Tutorial.Next" xml:space="preserve">
+    <value>Dalje</value>
+  </data>
+  <data name="L.Tutorial.Page1Text" xml:space="preserve">
+    <value>Jamb je igra kockicama za jednog ili vi┼íe igra─ìa. Cilj je da tokom partije popunite sva polja svoje tabele i ostvarite ┼íto ve─çi ukupan rezultat. Svaki potez ima najvi┼íe tri bacanja.</value>
+  </data>
+  <data name="L.Tutorial.Page1Title" xml:space="preserve">
+    <value>Cilj igre</value>
+  </data>
+  <data name="L.Tutorial.Page2Text" xml:space="preserve">
+    <value>Kliknite ΓÇ₧BacajΓÇ¥ ili pritisnite R/Space. Posle prvog bacanja kliknite kockicu (ili pritisnite 1ΓÇô6) da je zadr┼╛ite izme─æu bacanja. Zadr┼╛ane kockice se ne bacaju ponovo.</value>
+  </data>
+  <data name="L.Tutorial.Page2Title" xml:space="preserve">
+    <value>Bacanje i zadr┼╛avanje</value>
+  </data>
+  <data name="L.Tutorial.Page3Text" xml:space="preserve">
+    <value>Posle bacanja kliknite prazno polje u tabeli da u njega upi┼íete rezultat (ili ga izaberite strelicama i pritisnite Enter). Igra automatski ra─ìuna vrednosti. Polje se popunjava samo jednom ΓÇö dobro razmislite gde upisati svaki rezultat.</value>
+  </data>
+  <data name="L.Tutorial.Page3Title" xml:space="preserve">
+    <value>Upis rezultata</value>
+  </data>
+  <data name="L.Tutorial.Page4Text" xml:space="preserve">
+    <value>Kolone se razlikuju po pravilima: neke se pune odozgo nadole, neke odozdo nagore, a Najava tra┼╛i da posle prvog bacanja unapred najavite red koji ─çete upisati. Pre─æite mi┼íem preko zaglavlja tabele za podsetnik pravila.</value>
+  </data>
+  <data name="L.Tutorial.Page4Title" xml:space="preserve">
+    <value>Kolone i najava</value>
+  </data>
+  <data name="L.Tutorial.Page5Text" xml:space="preserve">
+    <value>Brojevi 1ΓÇô6 donose bonus ako je zbir u koloni dovoljno veliki; Max i Min daju poseban bonus povezan sa jedinicama; kombinacije (Kenta, Triling, Ful, Poker, Jamb) nose velike poene. Savr┼íen Jamb u koloni Ru─ìno vredi najvi┼íe.</value>
+  </data>
+  <data name="L.Tutorial.Page5Title" xml:space="preserve">
+    <value>Bonusi i Jamb</value>
+  </data>
+  <data name="L.Tutorial.Page6Text" xml:space="preserve">
+    <value>Isprobajte partiju protiv lakog bota i koristite tastaturu: strelice biraju polje, Enter upisuje, 1ΓÇô6 zadr┼╛ava kockice, F1 otvara pravila. Sre─çno!</value>
+  </data>
+  <data name="L.Tutorial.Page6Title" xml:space="preserve">
+    <value>Saveti za prvu partiju</value>
+  </data>
+  <data name="L.Tutorial.Skip" xml:space="preserve">
+    <value>Presko─ìi</value>
+  </data>
+  <data name="L.Tutorial.StepOf" xml:space="preserve">
+    <value>Korak {0} od {1}</value>
+  </data>
+  <data name="L.Tutorial.Subtitle" xml:space="preserve">
+    <value>┼áest kratkih koraka do prve partije.</value>
+  </data>
+  <data name="L.Tutorial.Title" xml:space="preserve">
+    <value>Nau─ìite Jamb za dva minuta</value>
+  </data>
+  <data name="L.Update.DownloadProgressLabel" xml:space="preserve">
+    <value>Napredak preuzimanja</value>
+  </data>
+  <data name="L.Update.DownloadStatusLabel" xml:space="preserve">
+    <value>Status preuzimanja</value>
+  </data>
+  <data name="L.Update.Downloaded" xml:space="preserve">
+    <value>Preuzeto i provereno ({0} MB).</value>
+  </data>
+  <data name="L.Update.Downloading" xml:space="preserve">
+    <value>Preuzimam a┼╛uriranje {0}...</value>
+  </data>
+  <data name="L.Update.Failed" xml:space="preserve">
+    <value>A┼╛uriranje nije uspelo: {0}</value>
+  </data>
+  <data name="L.Update.Install" xml:space="preserve">
+    <value>Instaliraj i restartuj</value>
+  </data>
+  <data name="L.Update.InstallerStarted" xml:space="preserve">
+    <value>Instalater je pokrenut. Aplikacija ─çe se zatvoriti.</value>
+  </data>
+  <data name="L.Update.IntegrityFailed" xml:space="preserve">
+    <value>Preuzeti fajl nije pro┼íao proveru integriteta.</value>
+  </data>
+  <data name="L.Update.InvalidDigest" xml:space="preserve">
+    <value>Provera integriteta nije u ispravnom SHA-256 formatu, pa je preuzimanje otkazano.</value>
+  </data>
+  <data name="L.Update.Later" xml:space="preserve">
+    <value>Kasnije</value>
+  </data>
+  <data name="L.Update.NoDigest" xml:space="preserve">
+    <value>Server nije poslao proveru integriteta, pa je preuzimanje otkazano iz bezbednosnih razloga.</value>
+  </data>
+  <data name="L.Update.OpenRelease" xml:space="preserve">
+    <value>Otvori stranicu izdanja</value>
+  </data>
+  <data name="L.Update.Progress" xml:space="preserve">
+    <value>{0}% ┬╖ {1} / {2} MB</value>
+  </data>
+  <data name="L.Update.TooLarge" xml:space="preserve">
+    <value>Fajl za preuzimanje je veci od dozvoljenog limita.</value>
+  </data>
+  <data name="L.Update.TooManyRedirects" xml:space="preserve">
+    <value>Previse preusmeravanja pri preuzimanju.</value>
+  </data>
+  <data name="L.Update.UntrustedUrl" xml:space="preserve">
+    <value>Adresa za preuzimanje nije sa pouzdanog GitHub domena preko HTTPS-a.</value>
+  </data>
+  <data name="L.Update.WindowTitle" xml:space="preserve">
+    <value>A┼╛uriranje Yamb-a</value>
+  </data>
+  <data name="L.New.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.New.BotNormalHint" xml:space="preserve">
+    <value>Uravnotežen bot — dobar za svakodnevnu igru.</value>
+  </data>
+  <data name="L.New.BotExpert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="L.New.BotExpertHint" xml:space="preserve">
+    <value>Snažan bot sa dubljom pretragom poteza.</value>
+  </data>
+  <data name="L.New.BotMaster" xml:space="preserve">
+    <value>Master</value>
+  </data>
+  <data name="L.New.BotMasterHint" xml:space="preserve">
+    <value>Najjači bot sa najvećim budžetom za pretragu.</value>
   </data>
 </root>

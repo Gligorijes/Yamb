@@ -66,9 +66,13 @@ public class UpdateInstallerTests
     [Theory]
     [InlineData("https://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe", true)]
     [InlineData("https://objects.githubusercontent.com/asset.exe", true)]
+    [InlineData("https://release-assets.githubusercontent.com/asset.exe", true)]
+    [InlineData("https://api.github.com/repos/Gligorijes/Yamb/releases/latest", false)]
+    [InlineData("https://github.com.evil.example/YambSetup.exe", false)]
+    [InlineData("https://github.com@evil.example/YambSetup.exe", false)]
     [InlineData("http://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe", false)]
     [InlineData("https://evil.example/YambSetup.exe", false)]
-    [InlineData("https://github.com.evil.example/YambSetup.exe", false)]
+    [InlineData("https://evil.githubusercontent.com/asset.exe", false)]
     [InlineData("not a url", false)]
     public void IsTrustedDownloadUrl_OnlyAcceptsHttpsGitHubHosts(string url, bool expected)
     {
@@ -89,29 +93,33 @@ public class UpdateInstallerTests
     [InlineData("md5:abc")]
     [InlineData("sha256:1234")]
     [InlineData("sha256:zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz")]
+    [InlineData("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")]
     public void ParseSha256Digest_RejectsInvalidValues(string? digest)
     {
         UpdateInstaller.ParseSha256Digest(digest).Should().BeNull();
     }
 
     [Fact]
-    public void CanAutoInstall_RequiresAvailableStatusAndExeFromGitHub()
+    public void CanAutoInstall_RequiresAvailableStatusExeFromGitHubAndDigest()
     {
         var available = new UpdateCheckResult(
             UpdateCheckStatus.Available,
             "1.2.6",
             "https://github.com/Gligorijes/Yamb/releases/tag/v1.2.4",
             "https://github.com/Gligorijes/Yamb/releases/download/v1.2.4/YambSetup.exe",
-            null);
+            null,
+            "sha256:" + new string('a', 64));
         var pageOnly = available with
         {
             DownloadUrl = "https://github.com/Gligorijes/Yamb/releases/tag/v1.2.4"
         };
         var upToDate = available with { Status = UpdateCheckStatus.UpToDate };
 
+        var missingDigest = available with { Digest = null };
         UpdateInstaller.CanAutoInstall(available).Should().BeTrue();
         UpdateInstaller.CanAutoInstall(pageOnly).Should().BeFalse();
         UpdateInstaller.CanAutoInstall(upToDate).Should().BeFalse();
+        UpdateInstaller.CanAutoInstall(missingDigest).Should().BeFalse();
     }
 }
 
@@ -120,13 +128,13 @@ public class BuildInfoTests
     [Fact]
     public void Version_ComesFromAssemblyMetadata()
     {
-        BuildInfo.Version.Should().Be("1.2.6");
+        BuildInfo.Version.Should().Be("1.3.0");
     }
 
     [Fact]
     public void Display_ShowsStageAndBuildNumber()
     {
-        BuildInfo.Display.Should().StartWith("Release 1.2.6");
+        BuildInfo.Display.Should().StartWith("Release 1.3.0");
         BuildInfo.Display.Should().Contain("build");
         BuildInfo.BuildNumber.Should().BeGreaterThanOrEqualTo(0);
     }

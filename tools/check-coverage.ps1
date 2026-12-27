@@ -1,5 +1,5 @@
 param(
-    [int]$MinimumLineCoverage = 80,
+    [int]$MinimumLineCoverage = 85,
     [string]$CoverageDirectory = 'coverage'
 )
 

@@ -127,6 +127,7 @@ public class LanHostServerTests
             });
 
             badDie.Ok.Should().BeFalse();
+            badDie.ErrorCode.Should().Be(LanErrorCode.InvalidRequest);
             badDie.Error.Should().Contain("Invalid die index");
             service.ToggleCalls.Should().BeEmpty();
 
@@ -138,6 +139,7 @@ public class LanHostServerTests
             });
 
             invalidId.Ok.Should().BeFalse();
+            invalidId.ErrorCode.Should().Be(LanErrorCode.InvalidRequest);
             invalidId.Error.Should().Contain("Invalid request id");
 
             var wrongGame = await connection.SendAsync(new LanRequest
@@ -147,6 +149,7 @@ public class LanHostServerTests
             });
 
             wrongGame.Ok.Should().BeFalse();
+            wrongGame.ErrorCode.Should().Be(LanErrorCode.InvalidGame);
             wrongGame.Error.Should().Contain("Invalid game");
 
             var ping = await connection.SendAsync(new LanRequest
@@ -232,8 +235,8 @@ public class LanHostServerTests
             var rejectTask = LanClientConnection.ConnectAsync(
                 "127.0.0.1", server.Port, "Intruder", pin: null, CancellationToken.None);
             Func<Task> reject = () => rejectTask.WaitAsync(TimeSpan.FromSeconds(5));
-            await reject.Should().ThrowAsync<InvalidOperationException>()
-                .WithMessage("*already in progress*");
+            var rejected = await reject.Should().ThrowAsync<LanException>();
+            rejected.Which.Code.Should().Be(LanErrorCode.HostBusy);
 
             await first.DisposeAsync();
 

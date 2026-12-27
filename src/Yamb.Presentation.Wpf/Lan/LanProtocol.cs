@@ -3,10 +3,15 @@ namespace Yamb.Presentation.Wpf.Lan;
 internal static class LanProtocol
 {
     public const string Kind = "yamb-lan";
-    public const int Version = 3;
-    public const int MaxMessageBytes = 1024 * 1024;
+    public const int Version = 4;
+
+    /// <summary>
+    /// Single framing limit for every LAN message. 256 KiB leaves ample room for
+    /// the largest game DTO (4 players / 10 columns) while bounding memory per frame.
+    /// </summary>
+    public const int MaxMessageBytes = 256 * 1024;
+
     public const int MaxRequestIdLength = 64;
-    public const int MaxGuestNameLength = 32;
     public const int MaxRequestsPerSecond = 40;
     public const int RateLimitWindowMs = 1000;
 

@@ -5,7 +5,7 @@ namespace Yamb.Presentation.Wpf.ViewModels;
 
 public sealed class MainWindowViewModel : ObservableObject
 {
-    private readonly Func<Task<UpdateCheckResult>> _checkUpdates;
+    private readonly UpdateService _updateService;
     private readonly Func<UpdateCheckResult, IProgress<double>?, Task<string>> _downloadUpdate;
     private string _breadcrumbKey = "L.Nav.Menu";
     private bool _isFullscreen;
@@ -17,10 +17,10 @@ public sealed class MainWindowViewModel : ObservableObject
     private bool _isUpdateBusy;
 
     public MainWindowViewModel(
-        Func<Task<UpdateCheckResult>>? checkUpdates = null,
+        UpdateService? updateService = null,
         Func<UpdateCheckResult, IProgress<double>?, Task<string>>? downloadUpdate = null)
     {
-        _checkUpdates = checkUpdates ?? (() => UpdateChecker.CheckAsync());
+        _updateService = updateService ?? UpdateService.Shared;
         _downloadUpdate = downloadUpdate ?? ((result, progress) =>
             UpdateInstaller.DownloadUpdateAsync(result, progress));
     }
@@ -69,11 +69,9 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public void ApplyCachedUpdate()
     {
-        if (!string.IsNullOrWhiteSpace(WpfSettings.LatestAvailableVersion) &&
-            UpdateChecker.IsNewer(WpfSettings.LatestAvailableVersion, BuildInfo.Version))
-        {
-            ShowUpdateAvailable(WpfSettings.LatestAvailableVersion, WpfSettings.LatestReleaseUrl, null);
-        }
+        var cached = _updateService.GetCachedUpdate();
+        if (cached?.LatestVersion is not { Length: > 0 } version) return;
+        ShowUpdateAvailable(version, cached.ReleaseUrl ?? cached.DownloadUrl, cached);
     }
 
     public void ShowUpdateAvailable(string latestVersion, string? releaseUrl = null, UpdateCheckResult? pending = null)
@@ -95,35 +93,30 @@ public sealed class MainWindowViewModel : ObservableObject
         NotifyUpdateState();
     }
 
-    public async Task CheckForUpdatesAsync()
+    /// <summary>
+    /// Startup background check. It only contacts GitHub when the opt-in
+    /// AutoCheckForUpdates setting is enabled; manual checks live in Help.
+    /// </summary>
+    public async Task CheckForUpdatesAsync(CancellationToken cancellationToken = default)
     {
+        if (!WpfSettings.AutoCheckForUpdates) return;
+
         try
         {
             // Show a cached result immediately so the button appears even offline.
             ApplyCachedUpdate();
 
-            var lastCheck = WpfSettings.LastUpdateCheckUtc;
-            if (lastCheck.HasValue && DateTime.UtcNow - lastCheck.Value < TimeSpan.FromHours(6))
-                return;
+            var result = await _updateService.RunBackgroundCheckAsync(cancellationToken);
+            if (result is null) return;
 
-            var result = await _checkUpdates();
-            WpfSettings.LastUpdateCheckUtc = DateTime.UtcNow;
-
-            if (result.Status == UpdateCheckStatus.Available && !string.IsNullOrWhiteSpace(result.LatestVersion))
+            if (result.Status == UpdateCheckStatus.Available &&
+                !string.IsNullOrWhiteSpace(result.LatestVersion) &&
+                (result.ReleaseUrl is not null || result.DownloadUrl is not null))
             {
-                string? bestUrl = result.ReleaseUrl ?? result.DownloadUrl;
-                WpfSettings.LatestAvailableVersion = result.LatestVersion;
-                WpfSettings.LatestReleaseUrl = bestUrl;
-                WpfSettings.Save();
-                ShowUpdateAvailable(result.LatestVersion, bestUrl, result);
-                return;
+                ShowUpdateAvailable(result.LatestVersion, result.ReleaseUrl ?? result.DownloadUrl, result);
             }
-
-            if (result.Status == UpdateCheckStatus.UpToDate)
+            else if (result.Status == UpdateCheckStatus.UpToDate)
             {
-                WpfSettings.LatestAvailableVersion = null;
-                WpfSettings.LatestReleaseUrl = null;
-                WpfSettings.Save();
                 HideUpdateButton();
             }
             // On failure keep cached state (might just be offline).
@@ -141,18 +134,32 @@ public sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsUpdateBusy));
         try
         {
-            var result = _pendingUpdate;
+            var result = _pendingUpdate ?? _updateService.GetCachedUpdate();
             if (result is null ||
                 !string.Equals(result.LatestVersion, WpfSettings.LatestAvailableVersion, StringComparison.Ordinal))
             {
                 _updateButtonText = Localization.Text("L.Help.CheckingUpdates");
                 OnPropertyChanged(nameof(UpdateButtonText));
-                result = await _checkUpdates();
+                try
+                {
+                    result = await _updateService.CheckNowAsync();
+                }
+                catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or InvalidOperationException)
+                {
+                    NotifyUpdateState();
+                    return new UpdateDownloadOutcome(false, null, ex.Message);
+                }
+            }
+
+            if (result.Status == UpdateCheckStatus.Failed)
+            {
+                NotifyUpdateState();
+                return new UpdateDownloadOutcome(false, null, result.Error);
             }
 
             if (!UpdateInstaller.CanAutoInstall(result))
             {
-                _releaseUrl = result.DownloadUrl ?? result.ReleaseUrl ?? _releaseUrl;
+                _releaseUrl = result.ReleaseUrl ?? result.DownloadUrl ?? _releaseUrl;
                 return new UpdateDownloadOutcome(false, null, null);
             }
 

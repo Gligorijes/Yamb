@@ -22,6 +22,8 @@ public sealed class GameService : IGameService
     private readonly GameRuleset _ruleset;
     private readonly ILogger<GameService> _logger;
     private readonly IDomainEventPublisher _publisher;
+    private readonly IGameHistoryRepository _history;
+    private readonly IAchievementsService _achievements;
     private readonly Random? _random;
     private readonly KeyedAsyncLock _gameLocks = new();
 
@@ -33,7 +35,9 @@ public sealed class GameService : IGameService
         IBotExperienceStore? experience = null,
         ILogger<GameService>? logger = null,
         IDomainEventPublisher? publisher = null,
-        Random? random = null)
+        Random? random = null,
+        IGameHistoryRepository? history = null,
+        IAchievementsService? achievements = null)
     {
         _gameRepository = gameRepository;
         _leaderboardService = leaderboardService;
@@ -43,6 +47,8 @@ public sealed class GameService : IGameService
         _logger = logger ?? NullLogger<GameService>.Instance;
         _publisher = publisher ?? NoOpDomainEventPublisher.Instance;
         _random = random;
+        _history = history ?? new NullGameHistoryRepository();
+        _achievements = achievements ?? NullAchievementsService.Instance;
     }
 
     public async Task<GameDto> StartGameAsync(StartGameCommand command)
@@ -52,6 +58,12 @@ public sealed class GameService : IGameService
         if (command.PlayerNames.Any(string.IsNullOrWhiteSpace))
             throw new GameException("Player names cannot be empty.", GameErrorCode.InvalidRequest);
 
+        var normalizedNames = command.PlayerNames
+            .Select(name => Player.NormalizeName(name))
+            .ToList();
+        if (normalizedNames.Distinct(StringComparer.OrdinalIgnoreCase).Count() != normalizedNames.Count)
+            throw new GameException("Player names must be unique.", GameErrorCode.InvalidRequest);
+
         var columns = SheetDefinitions.GetColumns(command.Variant);
         var diceCount = Math.Clamp(command.DiceCount, 5, 6);
         var ruleset = _ruleset with
@@ -59,10 +71,16 @@ public sealed class GameService : IGameService
             DiceCount = diceCount,
             ScoringDiceCount = Math.Min(_ruleset.ScoringDiceCount, diceCount)
         };
-        var players = command.PlayerNames
+        var players = normalizedNames
             .Select(name => new Player(name, ruleset, columns))
             .ToList();
-        var game = new YambGame(command.Mode, players, ruleset, _random, columns: columns);
+        var game = new YambGame(
+            command.Mode,
+            players,
+            ruleset,
+            _random,
+            columns: columns,
+            botDifficulty: (int)command.BotDifficulty);
 
         await _gameRepository.SaveAsync(game);
         try
@@ -77,7 +95,20 @@ public sealed class GameService : IGameService
         return ToDto(game);
     }
 
-    public async Task<GameDto> GetGameAsync(Guid gameId) => ToDto(await LoadGameAsync(gameId));
+    public async Task<GameDto> GetGameAsync(Guid gameId)
+    {
+        var game = await LoadGameAsync(gameId);
+        IReadOnlyList<AchievementDto> unlocked = Array.Empty<AchievementDto>();
+        if (game.IsGameOver && !game.CompletionRecorded)
+        {
+            using var lease = await _gameLocks.AcquireAsync(gameId);
+            game = await LoadGameAsync(gameId);
+            if (game.IsGameOver && !game.CompletionRecorded)
+                unlocked = await HandleCompletedGameAsync(game);
+        }
+
+        return ToDto(game, unlocked);
+    }
 
     public Task<IReadOnlyList<GameSummaryDto>> ListGamesAsync() => _gameRepository.ListSummariesAsync();
 
@@ -144,9 +175,8 @@ public sealed class GameService : IGameService
             _logger.LogWarning(ex, "Could not track column usage for game {GameId}.", game.Id);
         }
         await PublishEventsAsync(game);
-        await HandleCompletedGameAsync(game);
-
-        return ToDto(game);
+        var unlocked = await HandleCompletedGameAsync(game);
+        return ToDto(game, unlocked);
     }
 
     private async Task PublishEventsAsync(YambGame game)
@@ -169,12 +199,13 @@ public sealed class GameService : IGameService
         }
     }
 
-    private async Task HandleCompletedGameAsync(YambGame game)
+    private async Task<IReadOnlyList<AchievementDto>> HandleCompletedGameAsync(YambGame game)
     {
-        if (!game.IsGameOver || game.CompletionRecorded) return;
+        IReadOnlyList<AchievementDto> newlyUnlocked = Array.Empty<AchievementDto>();
+        if (!game.IsGameOver || game.CompletionRecorded) return newlyUnlocked;
 
-        // Submit leaderboard first (idempotent service). Mark completion recorded only
-        // after successful submission so a transient failure can be retried safely.
+        // Completion is retried on later loads until both the leaderboard and the
+        // local history are durable. Both writes are idempotent per game id.
         try
         {
             var finalScores = game.Players
@@ -186,11 +217,65 @@ public sealed class GameService : IGameService
                 : finalScores;
 
             int columnCount = game.Columns.Count;
+            bool leaderboardComplete = true;
             bool highScore = false;
             foreach (var player in leaderboardScores)
             {
-                if (await _leaderboardService.SubmitScoreAsync(columnCount, game.Id, player.Name, player.Score))
-                    highScore = true;
+                try
+                {
+                    if (await _leaderboardService.SubmitScoreAsync(
+                            game.Id,
+                            player.Name,
+                            player.Score,
+                            columnCount,
+                            game.Rules.DiceCount,
+                            game.Mode))
+                        highScore = true;
+                }
+                catch (Exception ex)
+                {
+                    leaderboardComplete = false;
+                    _logger.LogWarning(ex, "Could not submit leaderboard score for game {GameId}.", game.Id);
+                }
+            }
+
+            bool historyRecorded = true;
+            try
+            {
+                await _history.RecordAsync(new GameHistoryEntry(
+                    game.Id,
+                    game.Mode,
+                    columnCount,
+                    game.Rules.DiceCount,
+                    DateTime.UtcNow,
+                    finalScores));
+            }
+            catch (Exception ex)
+            {
+                historyRecorded = false;
+                _logger.LogWarning(ex, "Could not record game history for {GameId}.", game.Id);
+            }
+
+            if (!leaderboardComplete || !historyRecorded) return newlyUnlocked;
+
+            try
+            {
+                newlyUnlocked = await _achievements.EvaluateGameCompletedAsync(
+                    BuildAchievementContext(game, finalScores));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not evaluate achievements for game {GameId}.", game.Id);
+            }
+
+            game.MarkCompletionRecorded();
+            try
+            {
+                await _gameRepository.SaveAsync(game);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not save completion state for game {GameId}.", game.Id);
             }
 
             try { await _analytics.TrackGameCompletedAsync(game.Mode, finalScores); }
@@ -219,16 +304,71 @@ public sealed class GameService : IGameService
                 }
                 catch (Exception ex) { _logger.LogWarning(ex, "Could not complete bot experience for game {GameId}.", game.Id); }
             }
-
-            game.MarkCompletionRecorded();
-            await _gameRepository.SaveAsync(game);
         }
         catch (Exception ex)
         {
+            Console.Error.WriteLine("COMPLETION FAIL: " + ex);
             _logger.LogWarning(ex, "Could not finalize completed game {GameId}.", game.Id);
         }
+
+        return newlyUnlocked;
     }
 
+    private static GameAchievementContext BuildAchievementContext(
+        YambGame game,
+        IReadOnlyList<PlayerScoreDto> finalScores)
+    {
+        bool anyYamb = false;
+        bool handYamb = false;
+        bool upperBonus = false;
+        bool maxMinBonus = false;
+        bool anyStraight = false;
+
+        foreach (var player in game.Players)
+        {
+            var sheet = player.Scoresheet;
+            foreach (var column in game.Columns)
+            {
+                if (sheet.GetCell(column, Row.Yamb) is > 0)
+                {
+                    anyYamb = true;
+                    if (column == Column.Hand) handYamb = true;
+                }
+
+                if (sheet.GetCell(column, Row.Straight) is > 0)
+                    anyStraight = true;
+
+                if ((sheet.GetBonus(column, BonusType.NumbersBonus) ?? 0) >=
+                    game.Rules.NumbersBonusThreshold + game.Rules.NumbersBonusAmount)
+                    upperBonus = true;
+
+                if ((sheet.GetBonus(column, BonusType.MaxMinBonus) ?? 0) > 0)
+                    maxMinBonus = true;
+            }
+        }
+
+        bool humanWonVersusBot = false;
+        if (game.Mode == GameMode.VersusComputer && finalScores.Count >= 2)
+            humanWonVersusBot = finalScores[0].Score > finalScores[1].Score;
+
+        var difficulty = Enum.IsDefined(typeof(BotDifficulty), game.BotDifficulty)
+            ? (BotDifficulty)game.BotDifficulty
+            : BotDifficulty.Hard;
+
+        return new GameAchievementContext(
+            game.Id,
+            game.Mode,
+            game.Columns.Count,
+            game.Rules.DiceCount,
+            difficulty,
+            game.Players.Count,
+            humanWonVersusBot,
+            anyYamb,
+            handYamb,
+            upperBonus,
+            maxMinBonus,
+            anyStraight);
+    }
     public async Task<IReadOnlyList<AvailableMoveDto>> GetAvailableMovesAsync(Guid gameId, int playerIndex)
     {
         var game = await LoadGameAsync(gameId);
@@ -369,7 +509,7 @@ public sealed class GameService : IGameService
             throw new GameException($"It is {game.CurrentPlayer.Name}'s turn.", GameErrorCode.InvalidState);
     }
 
-    private static GameDto ToDto(YambGame game) => new(
+    private static GameDto ToDto(YambGame game, IReadOnlyList<AchievementDto>? unlocked = null) => new(
         game.Id,
         game.Mode,
         game.Columns,
@@ -388,7 +528,12 @@ public sealed class GameService : IGameService
         DirectedRow = game.DirectedRow,
         ObligatoryUnlocked = game.ObligatoryUnlocked,
         LastAnnouncementRow = game.LastAnnouncementRow,
-        LastAnnouncementPlayerIndex = game.LastAnnouncementPlayerIndex
+        LastAnnouncementPlayerIndex = game.LastAnnouncementPlayerIndex,
+        BotDifficulty = Enum.IsDefined(typeof(BotDifficulty), game.BotDifficulty)
+            ? (BotDifficulty)game.BotDifficulty
+            : BotDifficulty.Hard,
+        CompletionRecorded = game.CompletionRecorded,
+        UnlockedAchievements = unlocked ?? Array.Empty<AchievementDto>()
     };
 
     private static ScoresheetDto ToSheetDto(Scoresheet sheet)

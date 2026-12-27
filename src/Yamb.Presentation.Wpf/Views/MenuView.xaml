@@ -84,9 +84,105 @@
                 </Grid>
             </Button>
 
+            <Grid Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="TutorialButton"
+                        Grid.Column="0"
+                        Height="56"
+                        Style="{StaticResource ActionCardStyle}"
+                        AutomationProperties.AutomationId="MenuTutorial"
+                        AutomationProperties.Name="{DynamicResource L.Menu.Tutorial}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="34"
+                                Height="34"
+                                CornerRadius="10"
+                                Background="{DynamicResource SettingsIconBrush}"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="&#x25B6;"
+                                       FontFamily="Segoe UI Symbol"
+                                       FontSize="13"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <TextBlock Text="{DynamicResource L.Menu.Tutorial}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Text="{DynamicResource L.Menu.TutorialSubtitle}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,1,0,0" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2"
+                                   Text="&#x276F;"
+                                   FontFamily="Segoe UI Symbol"
+                                   FontSize="14"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+
+                <Button x:Name="AchievementsButton"
+                        Grid.Column="2"
+                        Height="56"
+                        Style="{StaticResource ActionCardStyle}"
+                        AutomationProperties.AutomationId="MenuAchievements"
+                        AutomationProperties.Name="{DynamicResource L.Menu.Achievements}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="34"
+                                Height="34"
+                                CornerRadius="10"
+                                Background="{DynamicResource SurfaceAltBrush}"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="&#x265B;"
+                                       FontFamily="Segoe UI Symbol"
+                                       FontSize="16"
+                                       Foreground="{DynamicResource WarningBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <TextBlock Text="{DynamicResource L.Menu.Achievements}"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock Text="{DynamicResource L.Menu.AchievementsSubtitle}"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,1,0,0" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2"
+                                   Text="&#x276F;"
+                                   FontFamily="Segoe UI Symbol"
+                                   FontSize="14"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+            </Grid>
+
             <Button x:Name="ResumeButton"
                     Height="86"
-                    Margin="0,16,0,0"
+                    Margin="0,12,0,0"
                     Style="{StaticResource ActionCardStyle}"
                     AutomationProperties.AutomationId="MenuResume"
                     AutomationProperties.Name="{DynamicResource L.Menu.Resume}">

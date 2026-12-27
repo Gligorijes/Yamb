@@ -25,6 +25,10 @@ Thanks for helping improve Yamb.
 - Never run the E2E script against real user data; it uses `YAMB_DATA_DIR` automatically.
 - Preserve Serbian as the default language and keep English translations in sync.
 
+## License
+
+By contributing, you agree that your contributions are licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`), the same license as the project. No separate contributor license agreement is required.
+
 ## Commit messages
 
 Use short imperative messages, for example:

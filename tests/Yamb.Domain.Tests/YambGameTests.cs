@@ -67,10 +67,19 @@ public class YambGameTests
     {
         var high = new Dictionary<Row, int>
         {
-            [Row.Ones] = 5, [Row.Twos] = 10, [Row.Threes] = 15, [Row.Fours] = 20,
-            [Row.Fives] = 25, [Row.Sixes] = 30, [Row.Max] = 30, [Row.Min] = 30,
-            [Row.Straight] = 0, [Row.ThreeOfAKind] = 0, [Row.FullHouse] = 0,
-            [Row.FourOfAKind] = 0, [Row.Yamb] = 0
+            [Row.Ones] = 5,
+            [Row.Twos] = 10,
+            [Row.Threes] = 15,
+            [Row.Fours] = 20,
+            [Row.Fives] = 25,
+            [Row.Sixes] = 30,
+            [Row.Max] = 30,
+            [Row.Min] = 30,
+            [Row.Straight] = 0,
+            [Row.ThreeOfAKind] = 0,
+            [Row.FullHouse] = 0,
+            [Row.FourOfAKind] = 0,
+            [Row.Yamb] = 0
         };
 
         return SheetDefinitions.DefaultColumns
@@ -461,7 +470,11 @@ public class YambGameTests
         act2.Should().Throw<DomainException>();
 
         var three = new[] { new Player("P1"), new Player("P2"), new Player("P3") };
-        var act3 = () => new YambGame(GameMode.TwoPlayer, three);
+        var validThree = () => new YambGame(GameMode.TwoPlayer, three);
+        validThree.Should().NotThrow();
+
+        var five = Enumerable.Range(1, 5).Select(i => new Player($"P{i}")).ToArray();
+        var act3 = () => new YambGame(GameMode.TwoPlayer, five);
         act3.Should().Throw<DomainException>();
     }
 
@@ -473,6 +486,18 @@ public class YambGameTests
 
         var act = () => new YambGame(GameMode.VersusComputer, new[] { new Player("P1") });
         act.Should().Throw<DomainException>();
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Constructor_LanModeAcceptsOnlyTwoPlayers(int playerCount)
+    {
+        var players = Enumerable.Range(1, playerCount).Select(i => new Player($"P{i}")).ToArray();
+
+        var act = () => new YambGame(GameMode.Lan, players);
+
+        act.Should().Throw<DomainException>().WithMessage("*exactly two players*");
     }
 
     private static IReadOnlyList<CellSnapshot> OnlyHandOpenCells() =>

@@ -106,10 +106,10 @@
     <value>Single player mode requires exactly one player.</value>
   </data>
   <data name="L.Error.TooManyPlayers" xml:space="preserve">
-    <value>The game supports at most two players.</value>
+    <value>The game supports at most four players.</value>
   </data>
   <data name="L.Error.TwoPlayerCount" xml:space="preserve">
-    <value>Two player mode requires exactly two players.</value>
+    <value>Local multiplayer requires between two and four players.</value>
   </data>
   <data name="L.Error.WriteAnnouncement" xml:space="preserve">
     <value>You announced a cell; this turn you can only write that cell in the Announcement column.</value>
@@ -434,9 +434,9 @@
   <data name="L.Help.AboutPage" xml:space="preserve">
     <value>ABOUT
 
-Yamb is a dice game for one or two players. The goal is to
-fill every column on your sheet and achieve the highest
-possible total score.
+Yamb is a dice game for one or more players (up to four locally).
+The goal is to fill every column on your sheet and achieve the
+highest possible total score.
 
 On a turn you roll the dice up to three times. Between rolls
 you may hold the dice you want to keep. After rolling you
@@ -444,17 +444,40 @@ write the result into one available cell. When every column
 is filled, the game ends and all points and bonuses are
 added up.
 
-A sheet can have 4, 6, 7, 8, 9 or 10 columns depending on the
+A sheet can have 4, 5, 6, 7, 8, 9 or 10 columns depending on the
 selected rules. The default game uses 7 columns. The game can
 use 6 dice, where Max, Min and combinations count 5 dice, or
 5 dice where all dice count.
 
-Results are stored locally, and the best scores are shown on
-the leaderboard. Settings remember the theme, language, die
-size and count, face style and scoring method.
+Results and settings are stored locally. The leaderboard shows
+the best scores, while Progress shows achievements and records
+by player name.
+
+STATISTICS AND RECORDS
+Overall best and average scores are calculated across all human
+players in games: in bot games only your own score counts, and
+in local games every human at the table counts. Per-name records
+(Progress) follow games where that name appears; bot game and
+win counts refer to the human player in games against the
+computer. Achievements are shared by the whole profile on this
+device and remain saved when you clear game history.
+
+LAN NETWORK AND PRIVACY
+LAN play is intended for a trusted home network. The connection
+is encrypted with TLS, and the PIN is bound to the host
+certificate; without a PIN the guest confirms a short
+verification code. The reconnect token allows rejoining without
+entering the PIN again. Saved games, achievements, settings and
+local logs stay on this computer. Updates are checked on GitHub
+only when you ask in Help, or at startup if you enable the option
+in Settings (which sends only the app version, no game data).
 
 CURRENT VERSION
-{0}</value>
+{0}
+
+LICENSE AND SOURCE CODE
+GNU GPL v3 or later (GPL-3.0-or-later)
+https://github.com/Gligorijes/Yamb</value>
   </data>
   <data name="L.Help.Back" xml:space="preserve">
     <value>Back</value>
@@ -544,7 +567,7 @@ skip the missing ones.
 
 8. DIRECTED
    The row is determined by the latest announcement. In a
-   two-player game it is the row the opponent announced
+   game with multiple players it is the row an opponent announced
    last; in a single-player game it is your own last
    announced row. If that row is already filled, this
    column has no available cell that turn. Your announcement
@@ -584,7 +607,8 @@ possible.
 The total result (TOTAL) is the sum of all written cells and
 all earned bonuses.
 
-In a two-player game, the player with the higher total wins.</value>
+In a game with multiple players, the player with the highest
+total wins.</value>
   </data>
   <data name="L.Help.Next" xml:space="preserve">
     <value>Next &gt;</value>
@@ -708,7 +732,7 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
     <value>SCORE</value>
   </data>
   <data name="L.Leaderboard.Subtitle" xml:space="preserve">
-    <value>Top fifty scores per column count on this computer</value>
+    <value>Best scores by variant and mode</value>
   </data>
   <data name="L.Leaderboard.Title" xml:space="preserve">
     <value>High scores</value>
@@ -762,7 +786,7 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
     <value>New game</value>
   </data>
   <data name="L.Menu.NewGameSubtitle" xml:space="preserve">
-    <value>Start a game for one or two players</value>
+    <value>Start a game for one or more players</value>
   </data>
   <data name="L.Menu.NoSaved" xml:space="preserve">
     <value>No saved game</value>
@@ -912,7 +936,7 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
     <value>PIN (optional)</value>
   </data>
   <data name="L.New.LanPinHint" xml:space="preserve">
-    <value>If you set a PIN, the guest must enter the same PIN. PIN is not encrypted (LAN MVP).</value>
+    <value>If you set a PIN, the guest must enter the same PIN. The connection is encrypted with TLS and the PIN is bound to the host certificate.</value>
   </data>
   <data name="L.New.LanRejected" xml:space="preserve">
     <value>Host rejected the connection.</value>
@@ -963,7 +987,7 @@ Games use either 6 or 5 dice; 5 dice are always scored, i.e. all of them in a 5-
     <value>STEP 2 · PLAYERS</value>
   </data>
   <data name="L.New.Step2Subtitle" xml:space="preserve">
-    <value>In a two-player game the sheets are filled alternately, and the player with the higher total wins.</value>
+    <value>In a local game for two to four players the sheets are filled alternately, and the player with the highest total wins. You can also play against a bot.</value>
   </data>
   <data name="L.New.Step2Title" xml:space="preserve">
     <value>How many players?</value>
@@ -1356,5 +1380,533 @@ Continue connecting?</value>
   </data>
   <data name="L.Settings.LanguageGerman" xml:space="preserve">
     <value>German</value>
+  </data>
+  <data name="L.Achievements.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="L.Achievements.BotExpert.Desc" xml:space="preserve">
+    <value>Beat the Expert bot.</value>
+  </data>
+  <data name="L.Achievements.BotExpert.Name" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="L.Achievements.BotHard.Desc" xml:space="preserve">
+    <value>Beat the Hard bot.</value>
+  </data>
+  <data name="L.Achievements.BotHard.Name" xml:space="preserve">
+    <value>Grandmaster</value>
+  </data>
+  <data name="L.Achievements.BotMaster.Desc" xml:space="preserve">
+    <value>Beat the Master bot.</value>
+  </data>
+  <data name="L.Achievements.BotMaster.Name" xml:space="preserve">
+    <value>Yamb Master</value>
+  </data>
+  <data name="L.Achievements.BotNormal.Desc" xml:space="preserve">
+    <value>Beat the Normal bot.</value>
+  </data>
+  <data name="L.Achievements.BotNormal.Name" xml:space="preserve">
+    <value>First Steps</value>
+  </data>
+  <data name="L.Achievements.Eyebrow" xml:space="preserve">
+    <value>PROGRESS</value>
+  </data>
+  <data name="L.Achievements.FirstGame.Desc" xml:space="preserve">
+    <value>Complete your first game.</value>
+  </data>
+  <data name="L.Achievements.FirstGame.Name" xml:space="preserve">
+    <value>First Game</value>
+  </data>
+  <data name="L.Achievements.FirstJamb.Desc" xml:space="preserve">
+    <value>Score a Yamb in any column.</value>
+  </data>
+  <data name="L.Achievements.FirstJamb.Name" xml:space="preserve">
+    <value>Jamb!</value>
+  </data>
+  <data name="L.Achievements.FiveDice.Desc" xml:space="preserve">
+    <value>Finish a 5-dice game.</value>
+  </data>
+  <data name="L.Achievements.FiveDice.Name" xml:space="preserve">
+    <value>Five Alive</value>
+  </data>
+  <data name="L.Achievements.FullBoard.Desc" xml:space="preserve">
+    <value>Finish a 10-column game.</value>
+  </data>
+  <data name="L.Achievements.FullBoard.Name" xml:space="preserve">
+    <value>Full Board</value>
+  </data>
+  <data name="L.Achievements.FullTable.Desc" xml:space="preserve">
+    <value>Finish a local four-player game.</value>
+  </data>
+  <data name="L.Achievements.FullTable.Name" xml:space="preserve">
+    <value>Full Table</value>
+  </data>
+  <data name="L.Achievements.HandJamb.Desc" xml:space="preserve">
+    <value>Score a Yamb in the Hand column.</value>
+  </data>
+  <data name="L.Achievements.HandJamb.Name" xml:space="preserve">
+    <value>Hand of Fate</value>
+  </data>
+  <data name="L.Achievements.HundredGames.Desc" xml:space="preserve">
+    <value>Finish 100 games.</value>
+  </data>
+  <data name="L.Achievements.HundredGames.Name" xml:space="preserve">
+    <value>Yamb Veteran</value>
+  </data>
+  <data name="L.Achievements.LanGame.Desc" xml:space="preserve">
+    <value>Finish a LAN game.</value>
+  </data>
+  <data name="L.Achievements.LanGame.Name" xml:space="preserve">
+    <value>Across the Wire</value>
+  </data>
+  <data name="L.Achievements.Locked" xml:space="preserve">
+    <value>Not unlocked yet</value>
+  </data>
+  <data name="L.Achievements.NoPlayers" xml:space="preserve">
+    <value>No completed games yet. Play your first game to see records.</value>
+  </data>
+  <data name="L.Achievements.PerfectBalance.Desc" xml:space="preserve">
+    <value>Earn a MaxΓÇôMin bonus.</value>
+  </data>
+  <data name="L.Achievements.PerfectBalance.Name" xml:space="preserve">
+    <value>Perfect Balance</value>
+  </data>
+  <data name="L.Achievements.PlayersBotSummary" xml:space="preserve">
+    <value>Vs bot: {0} games, {1} wins</value>
+  </data>
+  <data name="L.Achievements.PlayersLastPlayed" xml:space="preserve">
+    <value>Last played: {0}</value>
+  </data>
+  <data name="L.Achievements.PlayersSubtitle" xml:space="preserve">
+    <value>Based on completed games in local history.</value>
+  </data>
+  <data name="L.Achievements.PlayersSummary" xml:space="preserve">
+    <value>{0} games ┬╖ {1} wins ┬╖ {2} draws ┬╖ avg {3} ┬╖ best {4}</value>
+  </data>
+  <data name="L.Achievements.PlayersTitle" xml:space="preserve">
+    <value>PLAYER RECORDS</value>
+  </data>
+  <data name="L.Achievements.Progress" xml:space="preserve">
+    <value>{0} of {1} unlocked</value>
+  </data>
+  <data name="L.Achievements.SixtyClub.Desc" xml:space="preserve">
+    <value>Earn the 60+ upper-section bonus in a column.</value>
+  </data>
+  <data name="L.Achievements.SixtyClub.Name" xml:space="preserve">
+    <value>Sixty Club</value>
+  </data>
+  <data name="L.Achievements.StraightShooter.Desc" xml:space="preserve">
+    <value>Score a Straight in any column.</value>
+  </data>
+  <data name="L.Achievements.StraightShooter.Name" xml:space="preserve">
+    <value>Straight Shooter</value>
+  </data>
+  <data name="L.Achievements.Subtitle" xml:space="preserve">
+    <value>Milestones you unlocked and the best records from players on this device.</value>
+  </data>
+  <data name="L.Achievements.TenGames.Desc" xml:space="preserve">
+    <value>Finish 10 games.</value>
+  </data>
+  <data name="L.Achievements.TenGames.Name" xml:space="preserve">
+    <value>Regular Player</value>
+  </data>
+  <data name="L.Achievements.Title" xml:space="preserve">
+    <value>Achievements &amp; records</value>
+  </data>
+  <data name="L.Achievements.UnlockedLabel" xml:space="preserve">
+    <value>UNLOCKED ACHIEVEMENTS</value>
+  </data>
+  <data name="L.Achievements.UnlockedOn" xml:space="preserve">
+    <value>Unlocked {0}</value>
+  </data>
+  <data name="L.Error.CellFilled" xml:space="preserve">
+    <value>That cell is already filled.</value>
+  </data>
+  <data name="L.Error.NameInvalid" xml:space="preserve">
+    <value>Player name contains invalid characters.</value>
+  </data>
+  <data name="L.Error.NameTooLong" xml:space="preserve">
+    <value>Player name can be at most 32 characters.</value>
+  </data>
+  <data name="L.Error.NameUnique" xml:space="preserve">
+    <value>Player names in a game must be unique.</value>
+  </data>
+  <data name="L.Game.Announce" xml:space="preserve">
+    <value>Announce</value>
+  </data>
+  <data name="L.Game.BackToLeaderboard" xml:space="preserve">
+    <value>High scores</value>
+  </data>
+  <data name="L.Game.BackToMenu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="L.Game.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="L.Game.ConfirmAnnounceText" xml:space="preserve">
+    <value>{0}: announce {1} in the Announcement column? This is binding for this turn.</value>
+  </data>
+  <data name="L.Game.ConfirmAnnounceTitle" xml:space="preserve">
+    <value>Announce row</value>
+  </data>
+  <data name="L.Game.ConfirmWriteText" xml:space="preserve">
+    <value>{0}: write {1} = {2} in the {3} column?</value>
+  </data>
+  <data name="L.Game.ConfirmWriteTitle" xml:space="preserve">
+    <value>Write score</value>
+  </data>
+  <data name="L.Game.Difficulty" xml:space="preserve">
+    <value>Difficulty: {0}</value>
+  </data>
+  <data name="L.Game.HintAnnounce" xml:space="preserve">
+    <value>Announce a row in the Announcement column or write a score.</value>
+  </data>
+  <data name="L.Game.HintHold" xml:space="preserve">
+    <value>Hold dice (1ΓÇô6), then roll again or write a score in a cell.</value>
+  </data>
+  <data name="L.Game.HintRoll" xml:space="preserve">
+    <value>Roll the dice (R or Space).</value>
+  </data>
+  <data name="L.Game.HintWrite" xml:space="preserve">
+    <value>Select a cell with the arrow keys and press Enter to write.</value>
+  </data>
+  <data name="L.Game.KeyboardHint" xml:space="preserve">
+    <value>Keyboard: R/Space rolls ┬╖ 1ΓÇô6 holds dice ┬╖ arrows select a cell ┬╖ Enter writes ┬╖ F1 rules</value>
+  </data>
+  <data name="L.Game.LanGuestReconnecting" xml:space="preserve">
+    <value>Guest is reconnecting...</value>
+  </data>
+  <data name="L.Game.LanOutcomeUnknown" xml:space="preserve">
+    <value>The connection dropped ΓÇö the move may have been applied; the state was refreshed.</value>
+  </data>
+  <data name="L.Game.LanRematchWaiting" xml:space="preserve">
+    <value>Waiting for the host to start a new game...</value>
+  </data>
+  <data name="L.Game.LiveTurn" xml:space="preserve">
+    <value>It is {0}'s turn. {1}</value>
+  </data>
+  <data name="L.Game.LocalPlayersN" xml:space="preserve">
+    <value>{0} players ┬╖ local game</value>
+  </data>
+  <data name="L.Game.NewAchievements" xml:space="preserve">
+    <value>New achievements:</value>
+  </data>
+  <data name="L.Game.Rematch" xml:space="preserve">
+    <value>Play again</value>
+  </data>
+  <data name="L.Game.StandingLine" xml:space="preserve">
+    <value>{0}/{1} cells ┬╖ {2}</value>
+  </data>
+  <data name="L.Game.Standings" xml:space="preserve">
+    <value>PLAYERS</value>
+  </data>
+  <data name="L.Game.Write" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="L.Leaderboard.AllColumns" xml:space="preserve">
+    <value>All columns</value>
+  </data>
+  <data name="L.Leaderboard.AllDice" xml:space="preserve">
+    <value>All dice</value>
+  </data>
+  <data name="L.Leaderboard.AllModes" xml:space="preserve">
+    <value>All modes</value>
+  </data>
+  <data name="L.Leaderboard.ClearHistory" xml:space="preserve">
+    <value>Clear history</value>
+  </data>
+  <data name="L.Leaderboard.ClearHistoryText" xml:space="preserve">
+    <value>This clears only local game history and statistics, not the leaderboard.</value>
+  </data>
+  <data name="L.Leaderboard.ClearHistoryTitle" xml:space="preserve">
+    <value>Clear game history?</value>
+  </data>
+  <data name="L.Leaderboard.ColumnsN" xml:space="preserve">
+    <value>{0} columns</value>
+  </data>
+  <data name="L.Leaderboard.DiceN" xml:space="preserve">
+    <value>{0} dice</value>
+  </data>
+  <data name="L.Leaderboard.Filters" xml:space="preserve">
+    <value>FILTERS</value>
+  </data>
+  <data name="L.Leaderboard.ModeBot" xml:space="preserve">
+    <value>Bot</value>
+  </data>
+  <data name="L.Leaderboard.ModeLan" xml:space="preserve">
+    <value>LAN</value>
+  </data>
+  <data name="L.Leaderboard.ModeLocal" xml:space="preserve">
+    <value>Local</value>
+  </data>
+  <data name="L.Leaderboard.ModeSolo" xml:space="preserve">
+    <value>Solo</value>
+  </data>
+  <data name="L.Leaderboard.Reset" xml:space="preserve">
+    <value>Show all</value>
+  </data>
+  <data name="L.Leaderboard.VariantLine" xml:space="preserve">
+    <value>{0} columns ┬╖ {1} dice ┬╖ {2}</value>
+  </data>
+  <data name="L.Menu.Achievements" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="L.Menu.AchievementsSubtitle" xml:space="preserve">
+    <value>Achievements and player records</value>
+  </data>
+  <data name="L.Menu.Tutorial" xml:space="preserve">
+    <value>How to play</value>
+  </data>
+  <data name="L.Menu.TutorialSubtitle" xml:space="preserve">
+    <value>A quick six-step guide</value>
+  </data>
+  <data name="L.Nav.Achievements" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="L.Nav.Tutorial" xml:space="preserve">
+    <value>Guide</value>
+  </data>
+  <data name="L.New.BotDifficulty" xml:space="preserve">
+    <value>BOT DIFFICULTY</value>
+  </data>
+  <data name="L.New.BotEasy" xml:space="preserve">
+    <value>Easy</value>
+  </data>
+  <data name="L.New.BotEasyHint" xml:space="preserve">
+    <value>Makes more mistakes ΓÇö good for learning.</value>
+  </data>
+  <data name="L.New.BotHard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="L.New.BotHardHint" xml:space="preserve">
+    <value>A strong bot combining search with experience from games.</value>
+  </data>
+  <data name="L.New.BotMedium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="L.New.BotMediumHint" xml:space="preserve">
+    <value>A solid opponent.</value>
+  </data>
+  <data name="L.New.DefaultPlayer3" xml:space="preserve">
+    <value>Player 3</value>
+  </data>
+  <data name="L.New.DefaultPlayer4" xml:space="preserve">
+    <value>Player 4</value>
+  </data>
+  <data name="L.New.LanFind" xml:space="preserve">
+    <value>Find host</value>
+  </data>
+  <data name="L.New.LanHostBusy" xml:space="preserve">
+    <value>The host already has a connected guest.</value>
+  </data>
+  <data name="L.New.LanIncompatible" xml:space="preserve">
+    <value>Incompatible game version.</value>
+  </data>
+  <data name="L.New.LanInvalidName" xml:space="preserve">
+    <value>The player name is invalid (at most 32 characters, no control characters).</value>
+  </data>
+  <data name="L.New.LanNameTaken" xml:space="preserve">
+    <value>That name is already taken in this game.</value>
+  </data>
+  <data name="L.New.LanNoGame" xml:space="preserve">
+    <value>The host does not have an active game yet.</value>
+  </data>
+  <data name="L.New.LanNoHosts" xml:space="preserve">
+    <value>No hosts found. Make sure you are on the same network.</value>
+  </data>
+  <data name="L.New.LanNoResponse" xml:space="preserve">
+    <value>Host did not respond.</value>
+  </data>
+  <data name="L.New.LanPickHost" xml:space="preserve">
+    <value>Choose a host</value>
+  </data>
+  <data name="L.New.LanRequestFailed" xml:space="preserve">
+    <value>LAN request failed.</value>
+  </data>
+  <data name="L.New.LanSearching" xml:space="preserve">
+    <value>Looking for hosts on the network...</value>
+  </data>
+  <data name="L.New.LanServerError" xml:space="preserve">
+    <value>The host could not process the request.</value>
+  </data>
+  <data name="L.New.LanTooManyAttempts" xml:space="preserve">
+    <value>Too many wrong PIN attempts. Try again later.</value>
+  </data>
+  <data name="L.New.LocalPlayers" xml:space="preserve">
+    <value>NUMBER OF PLAYERS</value>
+  </data>
+  <data name="L.New.Player3" xml:space="preserve">
+    <value>Player 3 name</value>
+  </data>
+  <data name="L.New.Player4" xml:space="preserve">
+    <value>Player 4 name</value>
+  </data>
+  <data name="L.New.Players2" xml:space="preserve">
+    <value>2 players</value>
+  </data>
+  <data name="L.New.Players3" xml:space="preserve">
+    <value>3 players</value>
+  </data>
+  <data name="L.New.Players4" xml:space="preserve">
+    <value>4 players</value>
+  </data>
+  <data name="L.Settings.AutoUpdate" xml:space="preserve">
+    <value>UPDATES</value>
+  </data>
+  <data name="L.Settings.AutoUpdateOption" xml:space="preserve">
+    <value>Check GitHub releases on startup (sends only the app version, no game data).</value>
+  </data>
+  <data name="L.Settings.BackupRecovered" xml:space="preserve">
+    <value>The settings file was damaged, so settings were restored from the backup copy. Details: {0}</value>
+  </data>
+  <data name="L.Settings.BackupRecoveredTitle" xml:space="preserve">
+    <value>Settings were recovered</value>
+  </data>
+  <data name="L.Settings.ThemeHighContrast" xml:space="preserve">
+    <value>High contrast</value>
+  </data>
+  <data name="L.Settings.ThemeHighContrastSubtitle" xml:space="preserve">
+    <value>Black surfaces and yellow accent</value>
+  </data>
+  <data name="L.Stats.Average" xml:space="preserve">
+    <value>AVERAGE SCORE</value>
+  </data>
+  <data name="L.Stats.Best" xml:space="preserve">
+    <value>BEST SCORE</value>
+  </data>
+  <data name="L.Stats.BotRecord" xml:space="preserve">
+    <value>VS BOT (WΓÇôLΓÇôD)</value>
+  </data>
+  <data name="L.Stats.Total" xml:space="preserve">
+    <value>TOTAL GAMES</value>
+  </data>
+  <data name="L.Tutorial.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="L.Tutorial.Eyebrow" xml:space="preserve">
+    <value>HOW TO PLAY</value>
+  </data>
+  <data name="L.Tutorial.Finish" xml:space="preserve">
+    <value>Got it</value>
+  </data>
+  <data name="L.Tutorial.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="L.Tutorial.Page1Text" xml:space="preserve">
+    <value>Yamb is a dice game for one or more players. Your goal is to fill every cell on your sheet and score as high as possible. Each turn allows up to three rolls.</value>
+  </data>
+  <data name="L.Tutorial.Page1Title" xml:space="preserve">
+    <value>Goal of the game</value>
+  </data>
+  <data name="L.Tutorial.Page2Text" xml:space="preserve">
+    <value>Click "Roll" or press R/Space. After the first roll, click a die (or press 1ΓÇô6) to hold it between rolls. Held dice are not rerolled.</value>
+  </data>
+  <data name="L.Tutorial.Page2Title" xml:space="preserve">
+    <value>Rolling and holding</value>
+  </data>
+  <data name="L.Tutorial.Page3Text" xml:space="preserve">
+    <value>After rolling, click an empty cell on the sheet to write the score there (or select it with the arrow keys and press Enter). The game calculates values automatically. Each cell is filled only once ΓÇö choose carefully where each score goes.</value>
+  </data>
+  <data name="L.Tutorial.Page3Title" xml:space="preserve">
+    <value>Writing a score</value>
+  </data>
+  <data name="L.Tutorial.Page4Text" xml:space="preserve">
+    <value>Columns follow different rules: some fill top-down, some bottom-up, and Announcement asks you to declare the row you will write right after the first roll. Hover over the table headers for a rule reminder.</value>
+  </data>
+  <data name="L.Tutorial.Page4Title" xml:space="preserve">
+    <value>Columns and announcement</value>
+  </data>
+  <data name="L.Tutorial.Page5Text" xml:space="preserve">
+    <value>Number rows 1ΓÇô6 pay a bonus when the column sum is high enough; Max and Min give a bonus tied to the Ones row; combinations (Straight, Three of a kind, Full house, Four of a kind, Yamb) bring big points. A perfect Yamb in the Hand column is the ultimate feat.</value>
+  </data>
+  <data name="L.Tutorial.Page5Title" xml:space="preserve">
+    <value>Bonuses and Yamb</value>
+  </data>
+  <data name="L.Tutorial.Page6Text" xml:space="preserve">
+    <value>Try a game against the easy bot and use the keyboard: arrow keys select a cell, Enter writes it, 1ΓÇô6 holds dice, F1 opens the rules. Good luck!</value>
+  </data>
+  <data name="L.Tutorial.Page6Title" xml:space="preserve">
+    <value>Tips for your first game</value>
+  </data>
+  <data name="L.Tutorial.Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="L.Tutorial.StepOf" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="L.Tutorial.Subtitle" xml:space="preserve">
+    <value>Six short steps to your first game.</value>
+  </data>
+  <data name="L.Tutorial.Title" xml:space="preserve">
+    <value>Learn Yamb in two minutes</value>
+  </data>
+  <data name="L.Update.DownloadProgressLabel" xml:space="preserve">
+    <value>Download progress</value>
+  </data>
+  <data name="L.Update.DownloadStatusLabel" xml:space="preserve">
+    <value>Download status</value>
+  </data>
+  <data name="L.Update.Downloaded" xml:space="preserve">
+    <value>Downloaded and verified ({0} MB).</value>
+  </data>
+  <data name="L.Update.Downloading" xml:space="preserve">
+    <value>Downloading update {0}...</value>
+  </data>
+  <data name="L.Update.Failed" xml:space="preserve">
+    <value>Update failed: {0}</value>
+  </data>
+  <data name="L.Update.Install" xml:space="preserve">
+    <value>Install and restart</value>
+  </data>
+  <data name="L.Update.InstallerStarted" xml:space="preserve">
+    <value>The installer has started. The app will close.</value>
+  </data>
+  <data name="L.Update.IntegrityFailed" xml:space="preserve">
+    <value>The downloaded file failed integrity verification.</value>
+  </data>
+  <data name="L.Update.InvalidDigest" xml:space="preserve">
+    <value>The integrity digest is not a valid SHA-256 value, so the download was cancelled.</value>
+  </data>
+  <data name="L.Update.Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="L.Update.NoDigest" xml:space="preserve">
+    <value>The server did not provide an integrity digest, so the download was cancelled for safety.</value>
+  </data>
+  <data name="L.Update.OpenRelease" xml:space="preserve">
+    <value>Open release page</value>
+  </data>
+  <data name="L.Update.Progress" xml:space="preserve">
+    <value>{0}% ┬╖ {1} / {2} MB</value>
+  </data>
+  <data name="L.Update.TooLarge" xml:space="preserve">
+    <value>The download exceeds the allowed size limit.</value>
+  </data>
+  <data name="L.Update.TooManyRedirects" xml:space="preserve">
+    <value>Too many redirects while downloading.</value>
+  </data>
+  <data name="L.Update.UntrustedUrl" xml:space="preserve">
+    <value>The download address is not an HTTPS URL on a trusted GitHub host.</value>
+  </data>
+  <data name="L.Update.WindowTitle" xml:space="preserve">
+    <value>Yamb update</value>
+  </data>
+  <data name="L.New.BotNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="L.New.BotNormalHint" xml:space="preserve">
+    <value>A balanced bot — good for everyday play.</value>
+  </data>
+  <data name="L.New.BotExpert" xml:space="preserve">
+    <value>Expert</value>
+  </data>
+  <data name="L.New.BotExpertHint" xml:space="preserve">
+    <value>A strong bot with deeper move search.</value>
+  </data>
+  <data name="L.New.BotMaster" xml:space="preserve">
+    <value>Master</value>
+  </data>
+  <data name="L.New.BotMasterHint" xml:space="preserve">
+    <value>The strongest bot with the largest search budget.</value>
   </data>
 </root>

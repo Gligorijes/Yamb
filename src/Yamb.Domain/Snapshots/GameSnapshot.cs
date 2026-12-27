@@ -23,4 +23,5 @@ public sealed record GameSnapshot(
     int DiceCount = 6,
     bool CompletionRecorded = false,
     GameRuleset? Rules = null,
-    int RulesVersion = 0);
+    int RulesVersion = 0,
+    int BotDifficulty = 1);

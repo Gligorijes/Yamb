@@ -19,6 +19,10 @@ public static class YambApplicationExtensions
         services.TryAddSingleton<IBotExperienceStore, NullBotExperienceStore>();
         services.TryAddSingleton<IDomainEventPublisher, NoOpDomainEventPublisher>();
         services.TryAddSingleton<IAnalyticsService, NoOpAnalyticsService>();
+        services.TryAddSingleton<IGameHistoryRepository, NullGameHistoryRepository>();
+        services.AddSingleton<IStatsService, StatsService>();
+        services.TryAddSingleton<IAchievementStore, NullAchievementStore>();
+        services.AddSingleton<IAchievementsService, AchievementsService>();
         return services;
     }
 }

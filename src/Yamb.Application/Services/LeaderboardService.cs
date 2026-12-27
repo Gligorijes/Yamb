@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Options;
 using Yamb.Application.DTOs;
 using Yamb.Application.Interfaces;
+using Yamb.Application.Models;
 using Yamb.Application.Options;
+using Yamb.Domain.Enums;
 
 namespace Yamb.Application.Services;
 
@@ -9,7 +11,7 @@ public sealed class LeaderboardService : ILeaderboardService
 {
     private readonly ILeaderboardRepository _repository;
     private readonly LeaderboardOptions _options;
-    private static readonly SemaphoreSlim SubmitGate = new(1, 1);
+    private readonly SemaphoreSlim _submitGate = new(1, 1);
 
     public LeaderboardService(ILeaderboardRepository repository, IOptions<LeaderboardOptions> options)
     {
@@ -17,20 +19,26 @@ public sealed class LeaderboardService : ILeaderboardService
         _options = options.Value;
     }
 
-    public async Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(
-        int columnCount,
-        int? count = null)
+    public async Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(int columnCount, int? count = null)
     {
         EnsureColumnCount(columnCount);
+        return await GetTopScoresAsync(new LeaderboardFilter(ColumnCount: columnCount), count);
+    }
+
+    public async Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(LeaderboardFilter filter, int? count = null)
+    {
+        if (filter.ColumnCount is int columns) EnsureColumnCount(columns);
         int requested = Math.Clamp(count ?? _options.MaxEntries, 1, _options.MaxEntries);
-        var entries = await _repository.GetTopAsync(columnCount, requested);
+        var entries = await _repository.GetTopAsync(filter, requested);
         return entries
             .Select((entry, index) => new LeaderboardEntryDto(
                 index + 1,
                 entry.ColumnCount,
                 entry.Participants,
                 entry.Score,
-                entry.AchievedAt))
+                entry.AchievedAt,
+                entry.DiceCount,
+                entry.Mode))
             .ToList();
     }
 
@@ -43,29 +51,45 @@ public sealed class LeaderboardService : ILeaderboardService
     public Task<bool> SubmitScoreAsync(int columnCount, string participants, int score) =>
         SubmitScoreAsync(columnCount, Guid.Empty, participants, score);
 
-    public async Task<bool> SubmitScoreAsync(
-        int columnCount,
-        Guid gameId,
+    public Task<bool> SubmitScoreAsync(int columnCount, Guid gameId, string participants, int score) =>
+        SubmitScoreInternalAsync(
+            gameId == Guid.Empty ? null : gameId,
+            participants,
+            score,
+            columnCount,
+            diceCount: 6,
+            mode: GameMode.SinglePlayer);
+
+    public Task<bool> SubmitScoreAsync(Guid gameId, string participants, int score, int columnCount, int diceCount, GameMode mode) =>
+        SubmitScoreInternalAsync(gameId == Guid.Empty ? null : gameId, participants, score, columnCount, diceCount, mode);
+
+    private async Task<bool> SubmitScoreInternalAsync(
+        Guid? gameId,
         string participants,
-        int score)
+        int score,
+        int columnCount,
+        int diceCount,
+        GameMode mode)
     {
         EnsureColumnCount(columnCount);
         if (string.IsNullOrWhiteSpace(participants))
             throw new ArgumentException("Participants cannot be empty.", nameof(participants));
 
-        await SubmitGate.WaitAsync();
+        await _submitGate.WaitAsync();
         try
         {
             return await _repository.SubmitScoreAsync(
-                gameId == Guid.Empty ? null : gameId,
+                gameId,
                 columnCount,
                 participants,
                 score,
-                _options.MaxEntries);
+                _options.MaxEntries,
+                Math.Clamp(diceCount, 5, 6),
+                mode);
         }
         finally
         {
-            SubmitGate.Release();
+            _submitGate.Release();
         }
     }
 

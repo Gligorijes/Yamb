@@ -1,0 +1,59 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- High contrast theme: pure black surfaces, bright yellow accent and white text. -->
+    <SolidColorBrush x:Key="BgBrush" Color="#000000" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#0A0A0A" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#141414" />
+    <SolidColorBrush x:Key="ElevatedBrush" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="HoverCellBrush" Color="#2E2A00" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#262200" />
+    <SolidColorBrush x:Key="LabelBrush" Color="#141414" />
+    <SolidColorBrush x:Key="CellBrush" Color="#0A0A0A" />
+    <SolidColorBrush x:Key="SheetFrameBrush" Color="#333333" />
+    <SolidColorBrush x:Key="HeaderBandBrush" Color="#1C1C1C" />
+    <SolidColorBrush x:Key="SumBandBrush" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#808080" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#E0E0E0" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFD400" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFE04D" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#CCAA00" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#000000" />
+    <SolidColorBrush x:Key="HeroSubtitleBrush" Color="#111100" />
+    <SolidColorBrush x:Key="HeroOverlayBrush" Color="#33000000" />
+    <SolidColorBrush x:Key="RedBrush" Color="#FF5555" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF5555" />
+    <SolidColorBrush x:Key="BlueBrush" Color="#66CCFF" />
+    <SolidColorBrush x:Key="GreenBrush" Color="#33FF88" />
+    <SolidColorBrush x:Key="CyanBrush" Color="#66F0FF" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFD400" />
+    <SolidColorBrush x:Key="AnnouncedBrush" Color="#3D1010" />
+    <SolidColorBrush x:Key="PopupShadeBrush" Color="#CC000000" />
+    <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="TitleBarBrush" Color="#FF000000" />
+    <SolidColorBrush x:Key="SettingsIconBrush" Color="#262200" />
+    <SolidColorBrush x:Key="LeaderboardIconBrush" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="HelpIconBrush" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="ExitIconBrush" Color="#2A0E0E" />
+
+    <!-- Bright, strongly separated dice colours on black. -->
+    <SolidColorBrush x:Key="DieMagentaBrush" Color="#FF66FF" />
+    <SolidColorBrush x:Key="DieYellowBrush" Color="#FFD400" />
+    <SolidColorBrush x:Key="DieBlueBrush" Color="#3399FF" />
+    <SolidColorBrush x:Key="DieGreenBrush" Color="#33FF88" />
+    <SolidColorBrush x:Key="DieRedBrush" Color="#FF4444" />
+    <SolidColorBrush x:Key="DieWhiteBrush" Color="#FFFFFF" />
+
+    <DropShadowEffect x:Key="AccentGlow" Color="#FFD400" BlurRadius="0" ShadowDepth="0" Opacity="0" />
+
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#000000" />
+    <SolidColorBrush x:Key="GlowBrush" Color="#00000000" />
+    <SolidColorBrush x:Key="WindowGlowSecondaryBrush" Color="#00000000" />
+    <SolidColorBrush x:Key="TopAccentBrush" Color="#FFD400" />
+    <SolidColorBrush x:Key="AccentButtonBrush" Color="#FFD400" />
+    <SolidColorBrush x:Key="HeroBackgroundBrush" Color="#FFD400" />
+    <SolidColorBrush x:Key="PanelGradientBrush" Color="#0A0A0A" />
+
+</ResourceDictionary>

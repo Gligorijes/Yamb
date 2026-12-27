@@ -18,7 +18,7 @@ public sealed record UpdateDownloadOutcome(
 
 public sealed class HelpViewModel : ObservableObject
 {
-    private readonly Func<Task<UpdateCheckResult>> _checkUpdates;
+    private readonly UpdateService _updateService;
     private readonly Func<UpdateCheckResult, IProgress<double>?, Task<string>> _downloadUpdate;
     private readonly bool[] _visiblePages;
 
@@ -35,10 +35,10 @@ public sealed class HelpViewModel : ObservableObject
 
     public HelpViewModel(
         int initialPage = 0,
-        Func<Task<UpdateCheckResult>>? checkUpdates = null,
+        UpdateService? updateService = null,
         Func<UpdateCheckResult, IProgress<double>?, Task<string>>? downloadUpdate = null)
     {
-        _checkUpdates = checkUpdates ?? (() => UpdateChecker.CheckAsync());
+        _updateService = updateService ?? UpdateService.Shared;
         _downloadUpdate = downloadUpdate ?? ((result, progress) =>
             UpdateInstaller.DownloadUpdateAsync(result, progress));
         _visiblePages = new bool[HelpText.Pages.Count];
@@ -123,7 +123,11 @@ public sealed class HelpViewModel : ObservableObject
         UpdateCheckResult result;
         try
         {
-            result = await _checkUpdates();
+            result = await _updateService.CheckNowAsync();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException)
+        {
+            result = new UpdateCheckResult(UpdateCheckStatus.Failed, null, null, null, ex.Message);
         }
         finally
         {

@@ -240,6 +240,25 @@
                                                    VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
+                                <Button x:Name="NavAchievements"
+                                        Style="{StaticResource RailNavButtonStyle}"
+                                        Click="OnNavAchievementsClick"
+                                        AutomationProperties.AutomationId="NavAchievements"
+                                        AutomationProperties.Name="{DynamicResource L.Nav.Achievements}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#x265B;"
+                                                   FontFamily="Segoe UI Symbol"
+                                                   FontSize="15"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{DynamicResource L.Nav.Achievements}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </Button>
                                 <Button x:Name="NavSettings"
                                         Style="{StaticResource RailNavButtonStyle}"
                                         Click="OnNavSettingsClick"

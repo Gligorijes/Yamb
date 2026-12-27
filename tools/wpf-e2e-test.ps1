@@ -399,6 +399,36 @@ try {
     }
 
     Invoke-ById $mainEl 'MenuNewGame'
+    Invoke-ById $mainEl 'NewGameNext'
+    $modeTwo3 = Wait-El { Find-ById $mainEl 'ModeTwo' }
+    if ($modeTwo3) {
+        Select-El $modeTwo3
+        Start-Sleep -Milliseconds 200
+        Invoke-ById $mainEl 'NewGameNext'
+        $threePlayers = Wait-El { Find-ById $mainEl 'Players3' }
+        Check 'three player option appears' ($null -ne $threePlayers)
+        if ($threePlayers) {
+            Select-El $threePlayers
+            Start-Sleep -Milliseconds 250
+            Check 'third name field appears' ($null -ne (Wait-El { Find-ById $mainEl 'Player3Name' }))
+            Invoke-ById $mainEl 'StartGame'
+            Check 'three player game loads' ($null -ne (Wait-El { Find-ById $mainEl 'RollButton' }))
+            Check 'three player header shown' ($null -ne (Wait-El {
+                $h = Find-ById $mainEl 'HeaderText'
+                if ($h -and $h.Current.Name -like '3 *') { return $h }
+                return $null
+            }))
+            Invoke-ById $mainEl 'RollButton'
+            Start-Sleep -Milliseconds 700
+            Invoke-ById $mainEl 'Cell_0_Downward_Ones'
+            Check 'three player turn passes to second sheet' ($null -ne (Wait-El { Find-ById $mainEl 'Cell_1_Downward_Ones' }))
+            Invoke-ById $mainEl 'MenuButton'
+            Invoke-Btn $mainEl 'Da'
+            Check 'three player game returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))
+        }
+    }
+
+    Invoke-ById $mainEl 'MenuNewGame'
     $columnFive = Wait-El { Find-ById $mainEl 'ColumnFive' }
     Check 'five column option appears' ($null -ne $columnFive)
     if ($columnFive) {
@@ -499,9 +529,9 @@ try {
 
         $themeLight = Wait-El { Find-ById $mainEl 'ThemeLight' }
         Check 'theme option present' ($null -ne $themeLight)
-        $themeIds = @('ThemeDark', 'ThemeLight', 'ThemeMidnight', 'ThemeEmerald', 'ThemeSunset', 'ThemeRose', 'ThemeCustom')
+        $themeIds = @('ThemeDark', 'ThemeLight', 'ThemeMidnight', 'ThemeEmerald', 'ThemeSunset', 'ThemeRose', 'ThemeHighContrast', 'ThemeCustom')
         $themeOptions = @($themeIds | ForEach-Object { Find-ById $mainEl $_ } | Where-Object { $_ })
-        Check 'seven theme options present' ($themeOptions.Count -eq 7)
+        Check 'eight theme options present' ($themeOptions.Count -eq 8)
         if ($themeLight) {
             Select-El $themeLight
             Start-Sleep -Milliseconds 900
@@ -513,6 +543,18 @@ try {
                 Start-Sleep -Milliseconds 700
                 $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
                 Check 'midnight theme persists' ($settingsJson -match '"Theme":"Midnight"')
+            }
+            $themeHighContrast = Find-ById $mainEl 'ThemeHighContrast'
+            if ($themeHighContrast) {
+                Select-El $themeHighContrast
+                Start-Sleep -Milliseconds 700
+                $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
+                Check 'high contrast theme persists' ($settingsJson -match '"Theme":"HighContrast"')
+                $themeLightAgain = Find-ById $mainEl 'ThemeLight'
+                if ($themeLightAgain) {
+                    Select-El $themeLightAgain
+                    Start-Sleep -Milliseconds 500
+                }
             }
             $themeDark = Find-ById $mainEl 'ThemeDark'
             if ($themeDark) {
@@ -565,6 +607,20 @@ try {
                 Start-Sleep -Milliseconds 500
                 $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
                 Check 'auto-calculate true persists' ($settingsJson -match '"AutoCalculate":true')
+            }
+
+            $autoUpdate = Find-ById $mainEl 'AutoCheckForUpdates'
+            Check 'auto update option present' ($null -ne $autoUpdate)
+            if ($autoUpdate) {
+                $updateToggle = $autoUpdate.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+                $updateToggle.Toggle()
+                Start-Sleep -Milliseconds 500
+                $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
+                Check 'auto update true persists' ($settingsJson -match '"AutoCheckForUpdates":true')
+                $updateToggle.Toggle()
+                Start-Sleep -Milliseconds 500
+                $settingsJson = Get-Content -Raw (Join-Path $dataDir 'settings.json')
+                Check 'auto update false persists' ($settingsJson -match '"AutoCheckForUpdates":false')
             }
 
             $botMaster = Find-ById $mainEl 'BotMaster'
@@ -723,7 +779,7 @@ try {
     Invoke-ById $mainEl 'HelpPrev'
     Check 'help page goes back' (Wait-Text $mainEl 'HelpPage' '1/5')
     $versionEl = Wait-El { Find-ById $mainEl 'HelpVersion' }
-    Check 'help shows build version' ($versionEl -and $versionEl.Current.Name -match 'Release 1\.2\.6' -and $versionEl.Current.Name -match 'build 1')
+    Check 'help shows build version' ($versionEl -and $versionEl.Current.Name -match 'Release 1\.3\.0' -and $versionEl.Current.Name -match 'build 1')
     Check 'update check button present' ($null -ne (Wait-El { Find-ById $mainEl 'HelpCheckUpdates' }))
     for ($i = 0; $i -lt 4; $i++) {
         Invoke-ById $mainEl 'HelpNext'
@@ -732,6 +788,48 @@ try {
     Check 'help about page opens' (Wait-Text $mainEl 'HelpPage' '5/5')
     Invoke-ById $mainEl 'HelpBack'
     Check 'help returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))
+
+    Invoke-ById $mainEl 'MenuTutorial'
+    Check 'tutorial opens' ($null -ne (Wait-El { Find-ById $mainEl 'TutorialTitle' }))
+    Invoke-ById $mainEl 'TutorialNext'
+    Check 'tutorial advances' (Wait-Text $mainEl 'TutorialStep' 'Korak 2 od 6')
+    Invoke-ById $mainEl 'TutorialSkip'
+    Check 'tutorial returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))
+
+    Invoke-ById $mainEl 'MenuAchievements'
+    Check 'achievements view opens' ($null -ne (Wait-El { Find-ById $mainEl 'AchievementsBack' }))
+    Check 'achievement counter shown' ($null -ne (Wait-El { Find-ById $mainEl 'AchievementsCount' }))
+    Check 'achievement progress percent shown' ($null -ne (Wait-El { Find-ById $mainEl 'AchievementsPercent' }))
+    Invoke-ById $mainEl 'AchievementsBack'
+    Check 'achievements returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))
+
+    Invoke-ById $mainEl 'MenuNewGame'
+    [void](Wait-El { Find-ById $mainEl 'ColumnSeven' })
+    Invoke-ById $mainEl 'NewGameNext'
+    Invoke-ById $mainEl 'NewGameNext'
+    Invoke-ById $mainEl 'StartGame'
+    $kbRoll = Wait-El { Find-ById $mainEl 'RollButton' }
+    Check 'keyboard test game loads' ($null -ne $kbRoll)
+    if ($kbRoll) {
+        [void][Win32Enum]::SetForegroundWindow([IntPtr]$main.Hwnd)
+        Start-Sleep -Milliseconds 300
+        $kbRoll.SetFocus()
+        Start-Sleep -Milliseconds 200
+        [System.Windows.Forms.SendKeys]::SendWait(' ')
+        Check 'keyboard space rolls dice' (Wait-Text $mainEl 'RollsText' '1 bacanje' 4)
+        Start-Sleep -Milliseconds 900
+        [System.Windows.Forms.SendKeys]::SendWait('1')
+        $kbHeld = Wait-El {
+            $d = Find-ById $mainEl 'Die0_0'
+            if ($d -and $d.Current.Name -like '*|True') { return $d }
+            return $null
+        }
+        Check 'keyboard 1 holds die' ($null -ne $kbHeld)
+        [System.Windows.Forms.SendKeys]::SendWait('{F1}')
+        Check 'keyboard F1 opens help' ($null -ne (Wait-El { Find-ById $mainEl 'HelpPage' }))
+        Invoke-ById $mainEl 'HelpBack'
+        Check 'keyboard help returns to menu' ($null -ne (Wait-El { Find-ById $mainEl 'MenuNewGame' }))
+    }
 
     Invoke-ById $mainEl 'MenuExit'
     $exited = $p.WaitForExit(15000)

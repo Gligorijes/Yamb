@@ -10,23 +10,25 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 
 ## Features
 
-- Single-player, local two-player and play-against-bot games with expected-value dice holding, stop/roll comparison, announcement decisions, maximum-column targeting, upper-section bonus planning and Max–Min optimization.
+- Single-player, local two-to-four-player and play-against-bot games with expected-value dice holding, stop/roll comparison, announcement decisions, maximum-column targeting, upper-section bonus planning and Max-Min optimization.
+- Local multiplayer for 2, 3 or 4 players on one PC with active-sheet switching and live standings, plus distinct player results at game over.
 - Bot opponent with four difficulty levels (Normal, Hard, Expert, Master). Expert and Master use exact dice outcomes, a full-game rollout simulator and all legal announcement candidates; Master allows a larger rollout budget (1500 ms) and more candidates. Normal and Hard use progressively cheaper turn search.
 - Persistent local bot experience is coarsely generalized across similar positions and capped so learned bias cannot override a clearly better move.
 - Smooth high-refresh-rate animations with an optional reduced-motion mode, reduced roll dead time and fewer redundant UI rebuilds.
 - Weighty dice throws with tumble, bounce and landing impact, plus optional synthesised sound cues for rolls, holds, scores, Jamb and game over.
 - Per-monitor DPI awareness, so the UI stays sharp when moved between displays with different scaling.
-- Local crash log with a copyable diagnostic report; optional in-app update check under Help that downloads `YambSetup.exe` from the public GitHub release feed, verifies its SHA-256 digest when published, installs silently and restarts Yamb.
-- Encrypted LAN play over TLS with reconnect support using a per-session token.
+- Local crash log with a copyable diagnostic report; manual in-app update check under Help and an opt-in startup check in Settings (off by default). Downloads come only from allowlisted HTTPS GitHub hosts, require a strict `sha256:<64 hex>` digest, follow manually validated redirects, are capped at 256 MB, and install silently with `--restart`.
+- Encrypted two-player LAN play over TLS with optional PIN/verification code, per-session reconnect tokens, PIN lockout, bounded handshakes, UDP discovery, safe rematch requests and preview scores (protocol v4). Read-only requests retry after reconnect; mutating requests never replay automatically.
+- Progress screen with 16 local achievements and player records, plus a six-step interactive tutorial.
 - 4 to 10 score columns, with 5 or 6 dice.
 - Live score totals with an option to hide them until the game ends.
 - Manual announcement confirmation right after the first roll of a turn.
 - Saved-game chooser with player summaries, progress, continue and delete actions, plus JSON export/import backup of all saved games.
 - One-click safe mode in Settings that disables animations and sound.
-- Local top-50 leaderboard per column count, with a separate entry for each player.
-- Seven themes: Light (default, white and light blue), Dark (navy and white), Midnight, Emerald, Sunset, Rose and a Custom theme maker with per-colour hex input, quick presets and live preview.
-- Serbian, English and German interface.
-- Keyboard shortcuts, F1 help and searchable rules.
+- Leaderboard tabs per column count with dice-count and mode filters, a stats strip (games, bot record, average, best) and player records. Scores are kept locally per variant, dice count and mode.
+- Eight themes: Light (default, white and light blue), Dark (navy and white), Midnight, Emerald, Sunset, Rose, High contrast and a Custom theme maker with per-colour hex input, quick presets and live preview.
+- Serbian, English and German interface with full resource parity across all three languages.
+- Keyboard shortcuts (`R`/`Space` roll, `1`–`6` hold, arrow keys select, `Enter` writes, `F1` help) and searchable rules.
 - Pips, numbers and Roman-numeral dice faces.
 - Special celebration for a handwritten Jamb in the Hand column.
 - Optional Ko-fi support card in Settings for anyone who wants to help fund development.
@@ -69,7 +71,7 @@ The same option is available in the app inside **Settings**, in the support card
 | --- | --- |
 | ![Bot mode](docs/screenshots/12-bot-mode.png) | ![Bot game](docs/screenshots/13-bot-game.png) |
 
-| Settings — support card |
+| Settings – support card |
 | --- |
 | ![Support card](docs/screenshots/14-settings-support.png) |
 
@@ -121,14 +123,14 @@ Builds treat warnings as errors and run the .NET analyzers. NuGet versions are p
 dotnet test YambGame.sln -c Release
 ```
 
-To collect coverage and enforce the 80% line gate locally:
+To collect coverage and enforce the 85% line gate locally:
 
 ```powershell
 dotnet test YambGame.sln -c Release --collect:"XPlat Code Coverage;Format=cobertura" --results-directory coverage
-powershell -ExecutionPolicy Bypass -File tools/check-coverage.ps1
+powershell -ExecutionPolicy Bypass -File tools/check-coverage.ps1 -MinimumLineCoverage 85
 ```
 
-CI runs the same build, NuGet vulnerability audit, test and coverage gate on `windows-latest`. The line gate covers the domain, application and infrastructure layers; the WPF and console front ends are excluded because the WPF UI is validated by the UI Automation E2E suite. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold. Dependabot keeps NuGet and GitHub Actions current, and CodeQL scans the C# code on every push to `main`.
+CI runs the same build, EF Core pending-model check, NuGet vulnerability audit (with NU1901–NU1904 as errors), `dotnet format --verify-no-changes`, test and 85% coverage gate on `windows-latest`. The line gate covers the domain, application and infrastructure layers; the WPF and console front ends are excluded because the WPF UI is validated by the UI Automation E2E suite. Mutation testing with Stryker.NET (`stryker-config.json`) runs weekly and on manual workflow dispatch, with a 60% break threshold. Dependabot keeps NuGet and GitHub Actions current, and CodeQL scans the C# code on every push to `main`.
 
 ## Development tools
 
@@ -162,30 +164,30 @@ powershell -ExecutionPolicy Bypass -File tools/wpf-screenshots.ps1
 
 ## Local data
 
-Saved games, settings, the leaderboard and best-effort local telemetry (`analytics.jsonl`, `domain-events.jsonl`) are stored in:
+Saved games, game history, achievements, settings, the leaderboard, logs and best-effort local telemetry (`analytics.jsonl`, `domain-events.jsonl`) are stored in:
 
 ```text
 %LOCALAPPDATA%\Yamb
 ```
 
-Telemetry stays on the machine and never leaves it. It is not anonymous: the analytics log can contain player names entered during the game. The database and local settings are intentionally excluded from the repository. Unhandled errors are appended to `%LOCALAPPDATA%\Yamb\logs\crash.log`; only one running game per data directory is allowed, and a second launch focuses the existing window.
+Telemetry stays on the machine and never leaves it. It is not anonymous: the analytics log can contain player names entered during the game. The database, settings and achievements are intentionally excluded from the repository. `settings.json` carries a schema version and keeps a `.bak` copy, so a corrupt file is recovered from backup or safely reset with a startup notice. Unhandled errors are appended to `%LOCALAPPDATA%\Yamb\logs\crash.log`, LAN diagnostics to `logs\lan.jsonl`, and infrastructure warnings to `logs\infrastructure.log`; only one running game per data directory is allowed, and a second launch focuses the existing window.
 
 ## Release build
 
 The build script produces two self-contained Windows x64 artifacts locally:
 
-- `Yamb.exe` — a portable file; no .NET runtime and no extra files are required.
-- `YambSetup.exe` — the published installer. It embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
+- `Yamb.exe` – a portable file; no .NET runtime and no extra files are required.
+- `YambSetup.exe` – the published installer. It embeds the game, asks for the target directory, creates Start Menu/desktop shortcuts, writes an uninstall entry and preserves saved games/settings on uninstall.
 
 Build both with:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.2.6
+powershell -ExecutionPolicy Bypass -File tools/build-release.ps1 -Version 1.3.0
 ```
 
 Artifacts and their SHA-256 hashes are printed at the end and written to `artifacts/release`. Use `-SkipTests` only when re-publishing an already verified build.
 
-The release workflow is tag-driven: pushing a tag such as `v1.2.6` builds and attaches both `YambSetup.exe` and the portable single-file `Yamb.exe`. The frozen `v1.0.0` release stays exactly as it was. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
+The release workflow is tag-driven: pushing a tag such as `v1.3.0` builds and attaches `YambSetup.exe`, the portable single-file `Yamb.exe` and the CycloneDX SBOM `sbom.cdx.json`. All three assets are attested with GitHub build provenance and their SHA-256 hashes are appended to the release notes. The frozen `v1.0.0` release stays exactly as it was. See [docs/RELEASE.md](docs/RELEASE.md) for the full checklist.
 
 Code signing is optional: set `YAMB_SIGNING_PFX` and `YAMB_SIGNING_PASSWORD`, or `YAMB_SIGNING_THUMBPRINT` for a certificate already installed in the Windows store (plus optional `YAMB_TIMESTAMP_URL` / `SIGNTOOL_PATH`). In CI, use the `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` secrets.
 
@@ -204,6 +206,15 @@ powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
 
 `build-release.ps1` uses `signtool.exe` when available and otherwise falls back to PowerShell `Set-AuthenticodeSignature`. A self-signed certificate is trusted only on machines where its public `.cer` is imported into Trusted Root / Trusted Publishers (the script's `-Trust` switch does this for the current user), so other users will still see an untrusted publisher / SmartScreen warning. Use `tools/check-signing.ps1` to list available certificates and verify the produced executables.
 
+## License
+
+This project is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.
+
+- Source code: <https://github.com/Gligorijes/Yamb>
+- Third-party components and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- Security notes and update/LAN trust model: [SECURITY.md](SECURITY.md)
+- Versions published before the license change remain available under the MIT License.
+
 ## Versioning
 
-The version shown under **Help > About** comes from assembly metadata and is `1.2.6` for this release. Patch releases (`1.2.1`, `1.2.2`) are used for fixes and small changes; minor releases (`1.3.0`) are reserved for larger feature sets. Bump every reference with `tools/bump-version.ps1`, then follow [docs/RELEASE.md](docs/RELEASE.md). Build history is documented in [CHANGELOG.md](CHANGELOG.md).
+The version shown under **Help > About** comes from assembly metadata and is `1.3.0` for this release. Patch releases (`1.2.1`, `1.2.2`) are used for fixes and small changes; minor releases (`1.3.0`) are reserved for larger feature sets. Bump every reference with `tools/bump-version.ps1`, then follow [docs/RELEASE.md](docs/RELEASE.md). Build history is documented in [CHANGELOG.md](CHANGELOG.md).

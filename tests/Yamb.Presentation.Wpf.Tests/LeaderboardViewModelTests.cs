@@ -1,6 +1,8 @@
 using FluentAssertions;
 using Xunit;
 using Yamb.Application.DTOs;
+using Yamb.Application.Models;
+using Yamb.Domain.Enums;
 using Yamb.Application.Interfaces;
 using Yamb.Presentation.Wpf.ViewModels;
 
@@ -63,6 +65,76 @@ public class LeaderboardViewModelTests
         viewModel.ColumnCount.Should().Be(7);
     }
 
+    [Fact]
+    public async Task FiltersAndStats_AreAppliedAndExposePlayerRecords()
+    {
+        var service = new RecordingLeaderboardService();
+        var stats = new FakeStatsService();
+        var viewModel = new LeaderboardViewModel(service, 7, stats);
+        await viewModel.LoadAsync();
+        service.Requested.Should().ContainSingle().Which.Should().Be(new LeaderboardFilter(7, null, null));
+
+        await viewModel.SetDiceCountAsync(5);
+        service.Requested.Last().Should().Be(new LeaderboardFilter(7, 5, null));
+
+        await viewModel.SetModeAsync(GameMode.VersusComputer);
+        service.Requested.Last().Should().Be(new LeaderboardFilter(7, 5, GameMode.VersusComputer));
+        viewModel.Stats.Should().NotBeNull();
+        viewModel.Stats!.TotalGames.Should().Be(3);
+        viewModel.PlayerRecords.Should().ContainSingle(p => p.Name == "Ana");
+
+        await viewModel.ResetFiltersAsync();
+        viewModel.DiceCount.Should().BeNull();
+        viewModel.Mode.Should().BeNull();
+        service.Requested.Last().Should().Be(new LeaderboardFilter(7, null, null));
+
+        await viewModel.ClearHistoryAsync();
+        stats.HistoryCleared.Should().BeTrue();
+    }
+
+    private sealed class RecordingLeaderboardService : ILeaderboardService
+    {
+        public List<LeaderboardFilter> Requested { get; } = new();
+
+        public Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(int columnCount, int? count = null)
+        {
+            Requested.Add(new LeaderboardFilter(ColumnCount: columnCount));
+            return Task.FromResult<IReadOnlyList<LeaderboardEntryDto>>(Array.Empty<LeaderboardEntryDto>());
+        }
+
+        public Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(LeaderboardFilter filter, int? count = null)
+        {
+            Requested.Add(filter);
+            return Task.FromResult<IReadOnlyList<LeaderboardEntryDto>>(Array.Empty<LeaderboardEntryDto>());
+        }
+
+        public Task<bool> IsHighScoreAsync(int columnCount, int score) => Task.FromResult(false);
+        public Task<bool> SubmitScoreAsync(int columnCount, string participants, int score) => Task.FromResult(true);
+        public Task<bool> SubmitScoreAsync(int columnCount, Guid gameId, string participants, int score) => Task.FromResult(true);
+        public Task<bool> SubmitScoreAsync(Guid gameId, string participants, int score, int columnCount, int diceCount, GameMode mode) => Task.FromResult(true);
+        public Task ClearScoresAsync(int columnCount) => Task.CompletedTask;
+    }
+
+    private sealed class FakeStatsService : IStatsService
+    {
+        public bool HistoryCleared { get; private set; }
+
+        public Task<GameStatsDto> GetStatsAsync() =>
+            Task.FromResult(new GameStatsDto(3, 1, 1, 1, 0, 1, 0, 0, 200, 120, 1, Array.Empty<GameHistoryEntryDto>()));
+
+        public Task<IReadOnlyList<PlayerStatsDto>> GetPlayerStatsAsync() =>
+            Task.FromResult<IReadOnlyList<PlayerStatsDto>>(new[]
+            {
+                new PlayerStatsDto("Ana", 2, 1, 0, 120, 200, DateTime.UtcNow, 1, 1)
+            });
+
+        public Task ClearHistoryAsync()
+        {
+            HistoryCleared = true;
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed class FakeLeaderboardService : ILeaderboardService
     {
         private readonly Dictionary<int, List<LeaderboardEntryDto>> _entries = new();
@@ -81,11 +153,16 @@ public class LeaderboardViewModelTests
                     ? list.Take(count ?? int.MaxValue).ToList()
                     : Array.Empty<LeaderboardEntryDto>());
 
+        public Task<IReadOnlyList<LeaderboardEntryDto>> GetTopScoresAsync(LeaderboardFilter filter, int? count = null) =>
+            Task.FromResult<IReadOnlyList<LeaderboardEntryDto>>(_entries.Values.SelectMany(list => list).Take(count ?? int.MaxValue).ToList());
+
         public Task<bool> IsHighScoreAsync(int columnCount, int score) => Task.FromResult(false);
 
         public Task<bool> SubmitScoreAsync(int columnCount, string participants, int score) => Task.FromResult(true);
 
         public Task<bool> SubmitScoreAsync(int columnCount, Guid gameId, string participants, int score) => Task.FromResult(true);
+
+        public Task<bool> SubmitScoreAsync(Guid gameId, string participants, int score, int columnCount, int diceCount, GameMode mode) => Task.FromResult(true);
 
         public Task ClearScoresAsync(int columnCount)
         {

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Yamb.Application.Interfaces;
 using Yamb.Application.Options;
@@ -30,12 +31,20 @@ public static class YambInfrastructureExtensions
         this IServiceCollection services,
         string connectionString)
     {
-        services.AddLogging();
+        services.AddLogging(builder =>
+        {
+            string logPath = Path.Combine(InfrastructureDataPaths.DataDirectory, "logs", "infrastructure.log");
+            builder.AddProvider(new InfrastructureFileLoggerProvider(logPath));
+        });
         services.AddDbContextFactory<YambDbContext>(options => options.UseSqlite(connectionString));
         // Also register scoped DbContext for components that still resolve it.
         services.AddScoped(sp => sp.GetRequiredService<IDbContextFactory<YambDbContext>>().CreateDbContext());
         services.AddSingleton<IGameRepository, EfGameRepository>();
         services.AddSingleton<ILeaderboardRepository, EfLeaderboardRepository>();
+        services.RemoveAll<IGameHistoryRepository>();
+        services.AddSingleton<IGameHistoryRepository, EfGameHistoryRepository>();
+        services.RemoveAll<IAchievementStore>();
+        services.AddSingleton<IAchievementStore, JsonAchievementStore>();
         services.RemoveAll<IBotExperienceStore>();
         services.AddSingleton<IBotExperienceStore, JsonBotExperienceStore>();
         services.RemoveAll<IAnalyticsService>();
@@ -114,6 +123,17 @@ public static class YambInfrastructureExtensions
                 "(\"MigrationId\", \"ProductVersion\") VALUES ({0}, {1})",
                 "20261214153631_LeaderboardByColumnCount",
                 InitialMigrationProductVersion);
+        }
+
+        if (await ColumnExistsAsync(connection, "LeaderboardEntries", "DiceCount") &&
+            await ColumnExistsAsync(connection, "LeaderboardEntries", "Mode") &&
+            await TableExistsAsync(connection, "GameHistory"))
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "INSERT OR IGNORE INTO \"__EFMigrationsHistory\" " +
+                "(\"MigrationId\", \"ProductVersion\") VALUES ({0}, {1})",
+                "20261227152126_AddLeaderboardMetadataAndGameHistory",
+                "10.0.16");
         }
     }
 

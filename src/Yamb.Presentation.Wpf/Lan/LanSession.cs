@@ -14,7 +14,7 @@ public sealed class LanSession : IAsyncDisposable
     }
 
     public IGameService Service { get; }
-    public Guid GameId { get; }
+    public Guid GameId { get; set; }
     public int LocalPlayerIndex { get; }
     public LanHostServer? HostServer { get; }
     public LanClientConnection? Connection { get; }

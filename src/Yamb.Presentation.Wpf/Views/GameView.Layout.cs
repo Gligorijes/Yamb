@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 using Yamb.Application.DTOs;
 using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
+using Yamb.Application.Models;
 using Yamb.Domain.Enums;
 using Yamb.Domain.Exceptions;
 using Yamb.Domain.Rules;
@@ -20,21 +21,29 @@ public partial class GameView : UserControl
 {
     private void BuildLayout(GameDto game)
     {
-        bool twoPlayers = game.Players.Count > 1;
         HeaderText.Text = game.Mode switch
         {
             GameMode.VersusComputer => L("L.Game.Bot"),
+            GameMode.TwoPlayer when game.Players.Count > 2 => Localization.Format(
+                "L.Game.LocalPlayersN", game.Players.Count),
             GameMode.TwoPlayer => L("L.Game.TwoPlayer"),
             GameMode.Lan => L("L.Game.Lan"),
             _ => L("L.Game.SinglePlayer")
         };
+        DifficultyText.Text = game.Mode == GameMode.VersusComputer
+            ? Localization.Format("L.Game.Difficulty", L(DifficultyKey(game.BotDifficulty)))
+            : string.Empty;
         _columns = game.Columns;
         ContentGrid.Children.Clear();
         _sheets.Clear();
         _diceRows.Clear();
         _diceViewSignatures.Clear();
 
-        var content = twoPlayers ? BuildTwoPlayerLayout(game) : BuildSingleLayout(game);
+        var content = game.Players.Count > 2
+            ? BuildMultiPlayerLayout(game)
+            : game.Players.Count == 2
+                ? BuildTwoPlayerLayout(game)
+                : BuildSingleLayout(game);
         ContentGrid.Children.Add(content);
         UiAnimations.FadeIn((FrameworkElement)content, 0.22);
 
@@ -43,6 +52,14 @@ public partial class GameView : UserControl
             _diceCache[i] = game.Dice;
         }
     }
+
+    private static string DifficultyKey(BotDifficulty difficulty) => difficulty switch
+    {
+        BotDifficulty.Normal => "L.Settings.BotNormal",
+        BotDifficulty.Expert => "L.Settings.BotExpert",
+        BotDifficulty.Master => "L.Settings.BotMaster",
+        _ => "L.Settings.BotHard"
+    };
 
     private UIElement BuildSingleLayout(GameDto game)
     {
@@ -97,9 +114,9 @@ public partial class GameView : UserControl
     }
 
     private const double SheetMaxScale = 1.3;
-    private const double SheetNaturalHeight = 544;
+    private const double SheetNaturalHeight = 600;
 
-    private double SingleSheetWidth => 196 + 47 * _columns.Count;
+    private double SingleSheetWidth => 212 + 52 * _columns.Count;
 
     private double TwoSheetWidth => 2 * SingleSheetWidth + 22;
 
@@ -114,19 +131,48 @@ public partial class GameView : UserControl
         VerticalAlignment = VerticalAlignment.Center
     };
 
-    private Border BuildControlRail()
+    private UIElement BuildMultiPlayerLayout(GameDto game)
+    {
+        for (int i = 0; i < game.Players.Count; i++)
+        {
+            BuildSheetCard(i);
+        }
+
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(360) });
+
+        _multiSheetHost = BuildSheetHost(_sheets[0].Card, SingleSheetWidth, SheetNaturalHeight);
+        _multiSheetHost.Margin = new Thickness(0, 0, 8, 0);
+        Grid.SetColumn(_multiSheetHost, 0);
+        grid.Children.Add(_multiSheetHost);
+
+        var rail = BuildControlRail(showStandings: true);
+        Grid.SetColumn(rail, 2);
+        grid.Children.Add(rail);
+        return grid;
+    }
+
+    private Border BuildControlRail(bool showStandings = false)
     {
         var tray = BuildDiceTray();
         tray.Margin = new Thickness(0, 12, 0, 0);
 
         _statusProgress = MakeStatusText("ProgressText", _accentBrush, 18);
         _statusRolls = MakeStatusText("RollsText", _mutedBrush, 12.5);
+        _statusHint = MakeStatusText("HintText", _mutedBrush, 11.5);
+        _statusHint.TextWrapping = TextWrapping.Wrap;
+        _statusHint.TextAlignment = TextAlignment.Center;
+        _statusHint.Margin = new Thickness(0, 4, 0, 0);
+        AutomationProperties.SetLiveSetting(_statusHint, AutomationLiveSetting.Polite);
         _rollButton = MakeRollButton();
 
         var stack = new StackPanel();
         stack.Children.Add(MakeSectionLabel(L("L.Game.Status")));
         stack.Children.Add(_statusProgress);
         stack.Children.Add(_statusRolls);
+        stack.Children.Add(_statusHint);
         stack.Children.Add(_rollButton);
         stack.Children.Add(MakeSeparator(new Thickness(0, 18, 0, 18)));
         stack.Children.Add(MakeSectionLabel(L("L.Game.Dice")));
@@ -140,6 +186,23 @@ public partial class GameView : UserControl
             TextAlignment = TextAlignment.Center,
             Margin = new Thickness(0, 14, 0, 0)
         });
+        stack.Children.Add(new TextBlock
+        {
+            Text = L("L.Game.KeyboardHint"),
+            FontSize = 10.5,
+            Foreground = _mutedBrush,
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center,
+            Margin = new Thickness(0, 10, 0, 0)
+        });
+
+        if (showStandings)
+        {
+            stack.Children.Add(MakeSeparator(new Thickness(0, 16, 0, 14)));
+            stack.Children.Add(MakeSectionLabel(L("L.Game.Standings")));
+            _standingsPanel = new StackPanel();
+            stack.Children.Add(_standingsPanel);
+        }
 
         return MakeCard(stack, new Thickness(22, 20, 22, 20));
     }
@@ -202,31 +265,55 @@ public partial class GameView : UserControl
         var view = new SheetView { PlayerIndex = playerIndex };
         _sheets.Add(view);
 
+        var avatarText = new TextBlock
+        {
+            FontSize = 12.5,
+            FontWeight = FontWeights.Bold,
+            Foreground = _accentBrush,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        AutomationProperties.SetAutomationId(avatarText, $"PlayerAvatar{playerIndex}");
+        view.AvatarText = avatarText;
+
+        var avatar = new Border
+        {
+            Width = 26,
+            Height = 26,
+            CornerRadius = new CornerRadius(13),
+            Background = _accentSoftBrush,
+            BorderBrush = _accentBrush,
+            BorderThickness = new Thickness(1),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = avatarText
+        };
+
         var nameText = new TextBlock
         {
-            FontSize = 16,
+            FontSize = 17,
             FontWeight = FontWeights.SemiBold,
             Foreground = _textBrush,
-            VerticalAlignment = VerticalAlignment.Center
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            Margin = new Thickness(10, 0, 11, 0)
         };
         AutomationProperties.SetAutomationId(nameText, $"PlayerBarName{playerIndex}");
         view.NameText = nameText;
 
-        var badge = new StackPanel
+        var badgeContent = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Center,
-            Visibility = Visibility.Collapsed
+            VerticalAlignment = VerticalAlignment.Center
         };
-        badge.Children.Add(new Ellipse
+        badgeContent.Children.Add(new Ellipse
         {
-            Width = 8,
-            Height = 8,
+            Width = 7,
+            Height = 7,
             Fill = _accentBrush,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 8, 0)
+            Margin = new Thickness(0, 0, 5, 0)
         });
-        badge.Children.Add(new TextBlock
+        badgeContent.Children.Add(new TextBlock
         {
             Text = L("L.Game.Active"),
             FontSize = 10,
@@ -234,13 +321,27 @@ public partial class GameView : UserControl
             Foreground = _accentBrush,
             VerticalAlignment = VerticalAlignment.Center
         });
+        var badge = new Border
+        {
+            Background = _accentSoftBrush,
+            BorderBrush = _accentBrush,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(11),
+            Padding = new Thickness(9, 4, 10, 4),
+            VerticalAlignment = VerticalAlignment.Center,
+            Visibility = Visibility.Collapsed,
+            Child = badgeContent
+        };
         view.ActiveBadge = badge;
 
-        var header = new Grid { Margin = new Thickness(0, 0, 0, 12) };
+        var header = new Grid { Margin = new Thickness(0, 0, 0, 9) };
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(nameText, 0);
-        Grid.SetColumn(badge, 1);
+        Grid.SetColumn(avatar, 0);
+        Grid.SetColumn(nameText, 1);
+        Grid.SetColumn(badge, 2);
+        header.Children.Add(avatar);
         header.Children.Add(nameText);
         header.Children.Add(badge);
 
@@ -252,13 +353,14 @@ public partial class GameView : UserControl
             BorderBrush = _borderBrush,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(14),
-            Padding = new Thickness(4),
+            Padding = new Thickness(3),
+            SnapsToDevicePixels = true,
             Child = sheetGrid
         };
 
         var totalText = new TextBlock
         {
-            FontSize = 26,
+            FontSize = 30,
             FontWeight = FontWeights.Bold,
             Foreground = _greenBrush,
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -271,18 +373,21 @@ public partial class GameView : UserControl
         footer.Children.Add(new TextBlock
         {
             Text = L("L.Game.Result"),
-            FontSize = 11,
+            FontSize = 11.5,
             FontWeight = FontWeights.Bold,
             Foreground = _mutedBrush,
-            VerticalAlignment = VerticalAlignment.Center
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left
         });
         footer.Children.Add(totalText);
 
         var resultStrip = new Border
         {
-            Background = _sumBandBrush,
-            CornerRadius = new CornerRadius(16),
-            Padding = new Thickness(14, 7, 14, 7),
+            Background = _accentSoftBrush,
+            BorderBrush = _accentBrush,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(15),
+            Padding = new Thickness(15, 7, 15, 7),
             Margin = new Thickness(0, 10, 0, 0),
             Child = footer
         };
@@ -292,7 +397,7 @@ public partial class GameView : UserControl
         stack.Children.Add(frame);
         stack.Children.Add(resultStrip);
 
-        var card = MakeCard(stack, new Thickness(18, 16, 18, 14));
+        var card = MakeCard(stack, new Thickness(17, 15, 17, 13));
         card.HorizontalAlignment = HorizontalAlignment.Center;
         view.Card = card;
         return card;
@@ -302,58 +407,62 @@ public partial class GameView : UserControl
     {
         var grid = new Grid();
 
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(99) });
         for (int c = 0; c < _columns.Count; c++)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(47) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
         }
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(70) });
 
-        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
-        for (int r = 0; r < 6; r++) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(25) });
-        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(22) });
-        for (int r = 0; r < 2; r++) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(25) });
-        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(22) });
-        for (int r = 0; r < 5; r++) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(25) });
-        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(22) });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(31) });
+        for (int r = 0; r < 6; r++) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(24) });
+        for (int r = 0; r < 2; r++) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(24) });
+        for (int r = 0; r < 5; r++) grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(24) });
+
+        int totalColumn = _columns.Count + 1;
 
         var headerBand = new Border
         {
             Background = _headerBandBrush,
             BorderBrush = _borderStrongBrush,
             BorderThickness = new Thickness(0, 0, 0, 1),
-            CornerRadius = new CornerRadius(0),
-            Margin = new Thickness(0)
+            CornerRadius = new CornerRadius(10),
+            Margin = new Thickness(0, 0, 0, 2),
+            IsHitTestVisible = false
         };
         Grid.SetRow(headerBand, 0);
         Grid.SetColumnSpan(headerBand, _columns.Count + 2);
         grid.Children.Add(headerBand);
 
-        var divider = new Border
+        var totalRail = new Border
         {
-            BorderBrush = _borderStrongBrush,
-            BorderThickness = new Thickness(2, 0, 0, 0),
-            Margin = new Thickness(0, 2, 0, 2),
+            Background = _accentSoftBrush,
+            BorderBrush = _borderBrush,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(11),
+            Margin = new Thickness(2.5, 1, 2.5, 1),
             IsHitTestVisible = false
         };
-        int totalColumn = _columns.Count + 1;
-        Grid.SetRow(divider, 1);
-        Grid.SetRowSpan(divider, grid.RowDefinitions.Count - 1);
-        Grid.SetColumn(divider, totalColumn);
-        grid.Children.Add(divider);
+        Grid.SetRow(totalRail, 1);
+        Grid.SetRowSpan(totalRail, grid.RowDefinitions.Count - 1);
+        Grid.SetColumn(totalRail, totalColumn);
+        grid.Children.Add(totalRail);
 
         AddHeaderText(grid, 0, 0, "");
         for (int c = 0; c < _columns.Count; c++)
         {
             var column = _columns[c];
-            AddHeaderText(
+            AddColumnHeaderPill(
                 grid,
                 0,
                 c + 1,
                 ColumnHeader(column),
-                $"{ColumnName(column)} â€“ {ColumnTooltip(column)}");
+                $"{ColumnName(column)} \u2013 {ColumnTooltip(column)}");
         }
-        AddHeaderText(grid, 0, totalColumn, "YAMB", null, true);
+        AddHeaderText(grid, 0, totalColumn, "YAMB", null, true, 12.5);
 
         int row = 1;
         for (int r = 0; r < 6; r++)
@@ -389,6 +498,41 @@ public partial class GameView : UserControl
         return grid;
     }
 
+    private void AddColumnHeaderPill(Grid grid, int row, int column, string text, string? toolTip)
+    {
+        var label = new TextBlock
+        {
+            Text = text,
+            Foreground = _accentBrush,
+            FontSize = text.Contains('\n') ? 9.5 : 11.5,
+            FontWeight = FontWeights.Bold,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        if (text.Contains('\n'))
+        {
+            label.LineHeight = 10.5;
+            label.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
+        }
+        if (text.Any(character => character > 127))
+            label.FontFamily = new FontFamily("Segoe UI Symbol");
+
+        var pill = new Border
+        {
+            Background = _accentSoftBrush,
+            BorderBrush = _borderBrush,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Margin = new Thickness(2.5, 3, 2.5, 2),
+            ToolTip = toolTip,
+            Child = label
+        };
+        Grid.SetRow(pill, row);
+        Grid.SetColumn(pill, column);
+        grid.Children.Add(pill);
+    }
+
     private void AddValueRow(Grid grid, SheetView view, int row, Row rowValue)
     {
         for (int c = 0; c < _columns.Count; c++)
@@ -398,14 +542,22 @@ public partial class GameView : UserControl
             {
                 Style = (Style)FindResource("SheetCellStyle"),
                 Tag = "empty",
+                Margin = new Thickness(1.75),
                 Focusable = true
             };
             AutomationProperties.SetAutomationId(button, $"Cell_{view.PlayerIndex}_{column}_{rowValue}");
+            AutomationProperties.SetHelpText(button, $"{ColumnName(column)} {RowLabel(rowValue)}");
             int playerIndex = view.PlayerIndex;
             button.Click += async (_, _) => await OnCellClick(playerIndex, column, rowValue);
             button.MouseEnter += (_, _) => ShowPreview(playerIndex, column, rowValue, button);
             button.MouseLeave += (_, _) => HidePreview(button);
-            button.GotFocus += (_, _) => ShowPreview(playerIndex, column, rowValue, button);
+            button.GotFocus += (_, _) =>
+            {
+                var current = _lastGame;
+                if (current is not null && _sheets.Count > 0)
+                    _selectedCell = (playerIndex, column, rowValue);
+                ShowPreview(playerIndex, column, rowValue, button);
+            };
             button.LostFocus += (_, _) => HidePreview(button);
             Grid.SetRow(button, row);
             Grid.SetColumn(button, c + 1);
@@ -416,7 +568,7 @@ public partial class GameView : UserControl
         var rowTotal = new TextBlock
         {
             Foreground = _greenBrush,
-            FontSize = 12.5,
+            FontSize = 14,
             FontWeight = FontWeights.Bold,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
@@ -432,10 +584,11 @@ public partial class GameView : UserControl
         var band = new Border
         {
             Background = _sumBandBrush,
-            BorderBrush = _borderStrongBrush,
-            BorderThickness = new Thickness(0, 1, 0, 1),
-            CornerRadius = new CornerRadius(2),
-            Margin = new Thickness(0)
+            BorderBrush = _borderBrush,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(9),
+            Margin = new Thickness(2, 2, 2, 2),
+            SnapsToDevicePixels = true
         };
         Grid.SetRow(band, row);
         Grid.SetColumn(band, 0);
@@ -481,7 +634,7 @@ public partial class GameView : UserControl
         {
             Text = text,
             Foreground = foreground,
-            FontSize = 11.5,
+            FontSize = 12.5,
             FontWeight = FontWeights.Bold,
             HorizontalAlignment = alignment,
             VerticalAlignment = VerticalAlignment.Center,
@@ -497,9 +650,12 @@ public partial class GameView : UserControl
     {
         var band = new Border
         {
-            Background = (Brush)FindResource("LabelBrush"),
-            CornerRadius = new CornerRadius(2),
-            Margin = new Thickness(0)
+            Background = _labelBrush,
+            BorderBrush = _borderBrush,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8),
+            Margin = new Thickness(1.75),
+            SnapsToDevicePixels = true
         };
         Grid.SetRow(band, row);
         Grid.SetColumn(band, 0);
@@ -509,10 +665,11 @@ public partial class GameView : UserControl
         {
             Text = text,
             Foreground = _textBrush,
-            FontSize = 12,
+            FontSize = 12.5,
             FontWeight = FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(10, 0, 0, 0),
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            Margin = new Thickness(10, 0, 4, 0),
             ToolTip = toolTip
         };
         Grid.SetRow(block, row);
@@ -520,13 +677,20 @@ public partial class GameView : UserControl
         grid.Children.Add(block);
     }
 
-    private void AddHeaderText(Grid grid, int row, int column, string text, string? toolTip = null, bool accent = false)
+    private void AddHeaderText(
+        Grid grid,
+        int row,
+        int column,
+        string text,
+        string? toolTip = null,
+        bool accent = false,
+        double fontSize = 12)
     {
         var block = new TextBlock
         {
             Text = text,
             Foreground = accent ? _accentBrush : _mutedBrush,
-            FontSize = 11,
+            FontSize = fontSize,
             FontWeight = FontWeights.Bold,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
