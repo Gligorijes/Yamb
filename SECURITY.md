@@ -19,9 +19,14 @@ Please do not open a public issue for security problems. Use GitHub's private vu
 
 ### LAN play
 
-- LAN mode uses TLS with an ephemeral self-signed certificate (protocol v3): the guest validates the host certificate fingerprint, and the optional PIN is bound to the certificate with HMAC. When no PIN is configured the host shows a short verification code that the guest confirms, protecting against a man-in-the-middle on the local network.
-- Reconnect uses a per-session token. Heartbeats and rate limiting reduce stale sessions and basic abuse.
-- LAN play is intended for a trusted local network. No server, cloud account or telemetry upload is involved.
+- LAN mode uses TLS with an ephemeral self-signed certificate (protocol v4): the guest validates the host certificate fingerprint, and the optional PIN is bound to the certificate with HMAC. When no PIN is configured the host shows a short verification code that the guest confirms, protecting against a man-in-the-middle on the local network.
+- Protocol v4 is not compatible with v3 clients (TLS v3 was never released on the stable channel); both peers must run 1.3.0 or later.
+- PIN and token comparisons use constant-time equality. After five wrong PIN attempts from one address, further attempts are rejected for 30 seconds; a reconnect with a valid per-session token is not blocked by the PIN lockout.
+- Handshakes run concurrently with a bounded number of pending connections so a silent peer or a join waiting for host approval cannot block a real guest or reconnect. LAN frames are capped at 256 KB by one shared protocol constant.
+- The host is authoritative and always maps the guest to player index 1. Error responses use stable `LanErrorCode` values; unexpected host exceptions are logged locally and never sent to the guest.
+- A mutating request interrupted by a dropped connection is never replayed automatically. The client raises `LanRequestOutcomeUnknownException` and refreshes state from the host; read-only requests may be retried after reconnect.
+- Rematch requests are bound to the current game id, so a stale client cannot start a new game. LAN hosts are also discoverable on the local network through a best-effort UDP query on port 47777 (`yamb-discover-v1`).
+- LAN play is intended for a trusted local network and remains limited to two players. No server, cloud account or telemetry upload is involved.
 
 ### Local data
 
@@ -33,7 +38,3 @@ Saved games, history, achievements, settings and logs live under `%LOCALAPPDATA%
 - CI runs `tools/check-vulnerable-packages.ps1` over the full transitive graph and `dotnet format --verify-no-changes`.
 - GitHub Actions are pinned to full commit SHAs. CI uses `contents: read`; the release job elevates permissions only for publishing, SBOM generation, SHA-256 release notes and build provenance attestations.
 - CodeQL scans C# on pushes and pull requests; Dependabot keeps packages and GitHub Actions updated.
-
-## Known integration notes (1.3.0 development branch)
-
-The 1.3.0 branch is being integrated from upstream 1.2.6 in slices. The LAN hardening additions from the reference branch (PIN lockout, bounded handshake slots, stable error codes, protocol v4 rematch/preview fields) are planned as the next slice and are not yet part of this tree; TLS v3 with certificate pinning and verification code is the current LAN baseline.

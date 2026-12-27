@@ -488,6 +488,18 @@ public class YambGameTests
         act.Should().Throw<DomainException>();
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Constructor_LanModeAcceptsOnlyTwoPlayers(int playerCount)
+    {
+        var players = Enumerable.Range(1, playerCount).Select(i => new Player($"P{i}")).ToArray();
+
+        var act = () => new YambGame(GameMode.Lan, players);
+
+        act.Should().Throw<DomainException>().WithMessage("*exactly two players*");
+    }
+
     private static IReadOnlyList<CellSnapshot> OnlyHandOpenCells() =>
         SheetDefinitions.DefaultColumns
             .SelectMany(column => Enum.GetValues<Row>().Select(row =>

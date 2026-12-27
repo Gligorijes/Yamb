@@ -10,6 +10,8 @@ using System.Text.Json;
 using Yamb.Application.DTOs;
 using Yamb.Application.Exceptions;
 using Yamb.Application.Interfaces;
+using Yamb.Domain.Aggregates;
+using Yamb.Domain.Enums;
 using Yamb.Domain.Exceptions;
 
 namespace Yamb.Presentation.Wpf.Lan;
@@ -27,10 +29,22 @@ public sealed class LanJoinRequest
 
 public sealed class LanHostServer : IAsyncDisposable
 {
+    public const int MaxPendingHandshakes = 8;
+    public const int MaxPinAttempts = 5;
+    public static readonly TimeSpan DefaultPinLockoutDuration = TimeSpan.FromSeconds(30);
+
+    private sealed class PinAttemptState
+    {
+        public int Failures { get; set; }
+        public DateTime? LockedUntilUtc { get; set; }
+    }
+
     private readonly IGameService _gameService;
     private readonly string _hostName;
     private readonly string? _pin;
     private readonly Func<LanJoinRequest, Task<bool>>? _approveJoin;
+    private readonly TimeSpan _joinApprovalTimeout;
+    private readonly TimeSpan _pinLockoutDuration;
     private readonly TcpListener _listener;
     private readonly X509Certificate2 _certificate;
     private readonly CancellationTokenSource _cts = new();
@@ -39,25 +53,37 @@ public sealed class LanHostServer : IAsyncDisposable
     private readonly TaskCompletionSource<Guid> _gameReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly SemaphoreSlim _handleGate = new(1, 1);
     private readonly object _sessionSync = new();
+    private readonly object _gameSync = new();
+    private readonly object _pinSync = new();
+    private readonly object _handshakeSync = new();
+    private readonly Dictionary<IPAddress, PinAttemptState> _pinAttempts = new();
+    private readonly List<Task> _handshakeTasks = new();
+    private readonly string _reconnectToken = GenerateReconnectToken();
+    private LanDiscoveryAnnouncer? _announcer;
     private Task? _acceptTask;
     private ActiveSession? _activeSession;
     private Guid _gameId;
+    private string _guestName = "Guest";
+    private int _pendingHandshakes;
+    private int _pendingJoin;
     private volatile bool _hasGuest;
-    private volatile string? _guestName;
-    private volatile string? _guestToken;
 
     public LanHostServer(
         IGameService gameService,
         string hostName,
         string? pin = null,
         Func<LanJoinRequest, Task<bool>>? approveJoin = null,
-        string? logPath = null)
+        string? logPath = null,
+        TimeSpan? joinApprovalTimeout = null,
+        TimeSpan? pinLockoutDuration = null)
     {
         _gameService = gameService;
-        _hostName = hostName;
+        _hostName = Player.NormalizeName(hostName);
         _pin = string.IsNullOrWhiteSpace(pin) ? null : pin.Trim();
         _approveJoin = approveJoin;
         _requestLog = string.IsNullOrWhiteSpace(logPath) ? null : new LanRequestLog(logPath);
+        _joinApprovalTimeout = joinApprovalTimeout ?? LanProtocol.ApprovalTimeout;
+        _pinLockoutDuration = pinLockoutDuration ?? DefaultPinLockoutDuration;
         _certificate = CreateCertificate();
         CertificateCode = LanCertificateAuth.CertificateCode(_certificate.RawData);
         _listener = new TcpListener(IPAddress.Any, 0);
@@ -68,16 +94,37 @@ public sealed class LanHostServer : IAsyncDisposable
     public int Port { get; }
     public string CertificateCode { get; }
     public Task<string> GuestHello => _guestHello.Task;
+
+    /// <summary>Raised when the guest connects or drops so the host UI can show a status.</summary>
+    public event Action<bool>? GuestConnectionChanged;
+
+    /// <summary>Raised when the guest asks for a rematch; the host UI starts the new game.</summary>
+    public event Action? RematchRequested;
+
+    public Guid CurrentGameId
+    {
+        get
+        {
+            lock (_gameSync) return _gameId;
+        }
+    }
+
     public bool IsGuestConnected => _activeSession is not null;
 
     public void Start()
     {
         _acceptTask = Task.Run(AcceptLoopAsync);
+        _announcer = new LanDiscoveryAnnouncer(_hostName, Port);
+        _announcer.Start();
     }
 
     public void SetGame(Guid gameId)
     {
-        _gameId = gameId;
+        lock (_gameSync)
+        {
+            _gameId = gameId;
+        }
+
         _gameReady.TrySetResult(gameId);
     }
 
@@ -116,109 +163,42 @@ public sealed class LanHostServer : IAsyncDisposable
         {
             while (!_cts.IsCancellationRequested)
             {
-                TcpClient? candidate = null;
-                SslStream? ssl = null;
+                TcpClient candidate;
                 try
                 {
                     candidate = await _listener.AcceptTcpClientAsync(_cts.Token);
-                    using var handshakeCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                    handshakeCts.CancelAfter(LanProtocol.HelloTimeout);
-
-                    ssl = new SslStream(candidate.GetStream(), leaveInnerStreamOpen: false);
-                    await ssl.AuthenticateAsServerAsync(CreateServerAuthOptions(_certificate), handshakeCts.Token);
-
-                    var hello = await LanJson.ReadAsync<LanHello>(ssl, handshakeCts.Token);
-                    if (hello is null || hello.Kind != LanProtocol.Kind || hello.ProtocolVersion != LanProtocol.Version)
-                    {
-                        await RejectAsync(ssl, candidate, "Incompatible client.");
-                        continue;
-                    }
-
-                    bool reconnect = _hasGuest && IsValidReconnectToken(hello.ReconnectToken);
-                    if (_hasGuest && !reconnect)
-                    {
-                        await RejectAsync(ssl, candidate, "Game already in progress.");
-                        continue;
-                    }
-
-                    string guestName;
-                    if (!reconnect)
-                    {
-                        if (_pin is not null && !string.Equals(_pin, (hello.Pin ?? string.Empty).Trim(), StringComparison.Ordinal))
-                        {
-                            await RejectAsync(ssl, candidate, "Invalid PIN.");
-                            continue;
-                        }
-
-                        guestName = string.IsNullOrWhiteSpace(hello.PlayerName) ? "Guest" : hello.PlayerName.Trim();
-                        if (guestName.Length > LanProtocol.MaxGuestNameLength)
-                        {
-                            await RejectAsync(ssl, candidate, "Invalid player name.");
-                            continue;
-                        }
-
-                        if (!await ApproveJoinAsync(guestName))
-                        {
-                            await RejectAsync(ssl, candidate, "Host rejected the connection.");
-                            continue;
-                        }
-
-                        _guestName = guestName;
-                        _guestToken = GenerateReconnectToken();
-                    }
-                    else
-                    {
-                        guestName = _guestName ?? "Guest";
-                    }
-
-                    Guid gameId;
-                    if (reconnect && _gameReady.Task.IsCompletedSuccessfully)
-                    {
-                        gameId = _gameReady.Task.Result;
-                    }
-                    else
-                    {
-                        if (!reconnect)
-                            _guestHello.TrySetResult(guestName);
-                        // Wait until host creates the game (so we can include real gameId).
-                        gameId = await _gameReady.Task.WaitAsync(_cts.Token);
-                    }
-
-                    using var welcomeCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-                    welcomeCts.CancelAfter(LanProtocol.WelcomeTimeout);
-                    await LanJson.WriteAsync(ssl, new LanWelcome
-                    {
-                        Ok = true,
-                        GameId = gameId,
-                        PlayerIndex = 1,
-                        HostName = _hostName,
-                        GuestName = guestName,
-                        ReconnectToken = _guestToken,
-                        CertificateAuthTag = string.IsNullOrEmpty(_pin)
-                            ? null
-                            : LanCertificateAuth.ComputeTag(_certificate.RawData, _pin),
-                        HostFingerprint = CertificateCode
-                    }, welcomeCts.Token);
-
-                    if (!reconnect)
-                        _hasGuest = true;
-
-                    var session = new ActiveSession(candidate, ssl);
-                    candidate = null;
-                    ssl = null;
-                    StartSession(session);
                 }
                 catch (OperationCanceledException) when (_cts.IsCancellationRequested)
                 {
                     return;
                 }
-                catch
+                catch (ObjectDisposedException)
                 {
-                    try { ssl?.Dispose(); } catch { }
-                    try { candidate?.Close(); } catch { }
-                    if (_cts.IsCancellationRequested) return;
-                    // Bad probe or disconnected client: keep listening for a valid guest/reconnect.
+                    return;
                 }
+                catch (SocketException) when (_cts.IsCancellationRequested)
+                {
+                    return;
+                }
+                catch (SocketException)
+                {
+                    continue;
+                }
+
+                // Every handshake runs in its own task so a slow probe or a join waiting
+                // for approval cannot block the real guest (or a reconnect).
+                int pending = Interlocked.Increment(ref _pendingHandshakes);
+                bool overLimit = pending > MaxPendingHandshakes;
+                Task task = Task.Run(() => HandleCandidateAsync(candidate, overLimit));
+                lock (_handshakeSync) _handshakeTasks.Add(task);
+                _ = task.ContinueWith(
+                    completed =>
+                    {
+                        lock (_handshakeSync) _handshakeTasks.Remove(completed);
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.ExecuteSynchronously,
+                    TaskScheduler.Default);
             }
         }
         catch (OperationCanceledException)
@@ -226,27 +206,193 @@ public sealed class LanHostServer : IAsyncDisposable
         }
         catch (Exception ex)
         {
+            AppLog.Write("LAN accept loop", ex);
             _guestHello.TrySetException(ex);
             _gameReady.TrySetException(ex);
         }
     }
 
-    private static async Task RejectAsync(SslStream stream, TcpClient candidate, string error)
+    private async Task HandleCandidateAsync(TcpClient candidate, bool overLimit)
     {
+        SslStream? stream = null;
+        bool handedOff = false;
         try
         {
-            using var timeout = new CancellationTokenSource(LanProtocol.RejectTimeout);
-            await LanJson.WriteAsync(stream, new LanWelcome { Ok = false, Error = error }, timeout.Token);
+            stream = new SslStream(candidate.GetStream(), leaveInnerStreamOpen: false);
+            LanHello? hello;
+            using (var handshakeCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token))
+            {
+                handshakeCts.CancelAfter(overLimit ? TimeSpan.FromSeconds(3) : LanProtocol.HelloTimeout);
+                await stream.AuthenticateAsServerAsync(CreateServerAuthOptions(_certificate), handshakeCts.Token);
+            }
+
+            using (var readCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token))
+            {
+                readCts.CancelAfter(overLimit ? TimeSpan.FromSeconds(2) : LanProtocol.HelloTimeout);
+                hello = await LanJson.ReadAsync<LanHello>(stream, readCts.Token);
+            }
+
+            if (hello is null || hello.Kind != LanProtocol.Kind || hello.ProtocolVersion != LanProtocol.Version)
+            {
+                await RejectAsync(stream, _cts.Token, LanErrorCode.IncompatibleClient);
+                return;
+            }
+
+            if (overLimit)
+            {
+                await RejectAsync(stream, _cts.Token, LanErrorCode.HostBusy);
+                return;
+            }
+
+            bool reconnect = _hasGuest && IsValidReconnectToken(hello.ReconnectToken);
+            if (_hasGuest && !reconnect)
+            {
+                await RejectAsync(stream, _cts.Token, LanErrorCode.HostBusy);
+                return;
+            }
+
+            string guestName;
+            if (!reconnect)
+            {
+                IPAddress remoteIp = (candidate.Client.RemoteEndPoint as IPEndPoint)?.Address ?? IPAddress.None;
+                if (IsPinLocked(remoteIp))
+                {
+                    await RejectAsync(stream, _cts.Token, LanErrorCode.TooManyAttempts);
+                    return;
+                }
+
+                if (_pin is not null && !FixedTimeEqualsText(_pin, (hello.Pin ?? string.Empty).Trim()))
+                {
+                    RecordPinFailure(remoteIp);
+                    await RejectAsync(stream, _cts.Token, LanErrorCode.BadPin);
+                    return;
+                }
+
+                ResetPinAttempts(remoteIp);
+
+                try
+                {
+                    guestName = Player.NormalizeName(hello.PlayerName);
+                }
+                catch (DomainException)
+                {
+                    await RejectAsync(stream, _cts.Token, LanErrorCode.InvalidName);
+                    return;
+                }
+
+                if (string.Equals(guestName, _hostName, StringComparison.OrdinalIgnoreCase))
+                {
+                    await RejectAsync(stream, _cts.Token, LanErrorCode.NameTaken);
+                    return;
+                }
+
+                // Reserve the single join slot before awaiting host approval so a slow
+                // approval cannot be bypassed by a second simultaneous join attempt.
+                bool reserved = false;
+                lock (_sessionSync)
+                {
+                    if (!_hasGuest && _pendingJoin == 0)
+                    {
+                        _pendingJoin++;
+                        reserved = true;
+                    }
+                }
+
+                if (!reserved)
+                {
+                    await RejectAsync(stream, _cts.Token, LanErrorCode.HostBusy);
+                    return;
+                }
+
+                bool accepted = false;
+                try
+                {
+                    accepted = await ApproveJoinAsync(guestName);
+                }
+                finally
+                {
+                    lock (_sessionSync)
+                    {
+                        _pendingJoin--;
+                        if (accepted)
+                        {
+                            _guestName = guestName;
+                            _hasGuest = true;
+                        }
+                    }
+                }
+
+                if (!accepted)
+                {
+                    await RejectAsync(stream, _cts.Token, LanErrorCode.HostRejected);
+                    return;
+                }
+
+                _guestHello.TrySetResult(guestName);
+            }
+            else
+            {
+                lock (_sessionSync) guestName = _guestName;
+            }
+
+            Guid gameId = await WaitForGameReadyAsync();
+            using (var welcomeCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token))
+            {
+                welcomeCts.CancelAfter(LanProtocol.WelcomeTimeout);
+                await LanJson.WriteAsync(stream, new LanWelcome
+                {
+                    Ok = true,
+                    GameId = gameId,
+                    PlayerIndex = 1,
+                    HostName = _hostName,
+                    GuestName = guestName,
+                    ReconnectToken = _reconnectToken,
+                    CertificateAuthTag = string.IsNullOrEmpty(_pin)
+                        ? null
+                        : LanCertificateAuth.ComputeTag(_certificate.RawData, _pin),
+                    HostFingerprint = CertificateCode
+                }, welcomeCts.Token);
+            }
+
+            var session = new ActiveSession(candidate, stream);
+            candidate = null!;
+            stream = null;
+            handedOff = true;
+            StartSession(session);
         }
-        catch
+        catch (OperationCanceledException) when (_cts.IsCancellationRequested)
         {
-            // Client may already be gone.
+        }
+        catch (Exception ex) when (ex is IOException or SocketException or AuthenticationException or JsonException or InvalidOperationException or ObjectDisposedException or OperationCanceledException)
+        {
+            // Bad probe or disconnected client: keep listening for a valid guest/reconnect.
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("LAN handshake", ex);
         }
         finally
         {
-            try { await stream.DisposeAsync(); } catch { }
-            try { candidate.Close(); } catch { }
+            if (!handedOff)
+            {
+                if (stream is not null)
+                {
+                    try { await stream.DisposeAsync(); } catch { }
+                }
+                try { candidate?.Close(); } catch { }
+            }
+            Interlocked.Decrement(ref _pendingHandshakes);
         }
+    }
+
+    private async Task<Guid> WaitForGameReadyAsync()
+    {
+        lock (_gameSync)
+        {
+            if (_gameId != Guid.Empty) return _gameId;
+        }
+
+        return await _gameReady.Task.WaitAsync(_cts.Token);
     }
 
     private async Task<bool> ApproveJoinAsync(string guestName)
@@ -256,13 +402,64 @@ public sealed class LanHostServer : IAsyncDisposable
         try
         {
             using var approvalCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-            approvalCts.CancelAfter(LanProtocol.ApprovalTimeout);
+            approvalCts.CancelAfter(_joinApprovalTimeout);
             return await _approveJoin(new LanJoinRequest(guestName)).WaitAsync(approvalCts.Token);
         }
-        catch
+        catch (Exception ex) when (ex is OperationCanceledException or TimeoutException)
         {
             return false;
         }
+        catch (Exception ex)
+        {
+            AppLog.Write("LAN join approval", ex);
+            return false;
+        }
+    }
+
+    private bool IsPinLocked(IPAddress address)
+    {
+        lock (_pinSync)
+        {
+            if (!_pinAttempts.TryGetValue(address, out var state)) return false;
+            if (state.LockedUntilUtc is { } until && until > DateTime.UtcNow) return true;
+            if (state.LockedUntilUtc is not null) _pinAttempts.Remove(address);
+            return false;
+        }
+    }
+
+    private void RecordPinFailure(IPAddress address)
+    {
+        lock (_pinSync)
+        {
+            if (!_pinAttempts.TryGetValue(address, out var state))
+            {
+                state = new PinAttemptState();
+                _pinAttempts[address] = state;
+            }
+
+            state.Failures++;
+            if (state.Failures >= MaxPinAttempts)
+                state.LockedUntilUtc = DateTime.UtcNow + _pinLockoutDuration;
+        }
+    }
+
+    private void ResetPinAttempts(IPAddress address)
+    {
+        lock (_pinSync)
+        {
+            _pinAttempts.Remove(address);
+        }
+    }
+
+    internal void SimulateGuestDisconnectForTests()
+    {
+        ActiveSession? active;
+        lock (_sessionSync)
+        {
+            active = _activeSession;
+            _activeSession = null;
+        }
+        CloseSession(active);
     }
 
     private static string GenerateReconnectToken() =>
@@ -270,12 +467,34 @@ public sealed class LanHostServer : IAsyncDisposable
 
     private bool IsValidReconnectToken(string? token)
     {
-        string? expected = _guestToken;
-        if (string.IsNullOrEmpty(token) || string.IsNullOrEmpty(expected)) return false;
-        byte[] providedBytes = Encoding.UTF8.GetBytes(token);
-        byte[] expectedBytes = Encoding.UTF8.GetBytes(expected);
-        return providedBytes.Length == expectedBytes.Length &&
-               CryptographicOperations.FixedTimeEquals(providedBytes, expectedBytes);
+        if (string.IsNullOrEmpty(token)) return false;
+        return FixedTimeEqualsText(token, _reconnectToken);
+    }
+
+    private static bool FixedTimeEqualsText(string left, string right)
+    {
+        byte[] leftHash = SHA256.HashData(Encoding.UTF8.GetBytes(left));
+        byte[] rightHash = SHA256.HashData(Encoding.UTF8.GetBytes(right));
+        return CryptographicOperations.FixedTimeEquals(leftHash, rightHash);
+    }
+
+    private async Task RejectAsync(SslStream stream, CancellationToken ct, LanErrorCode code, TimeSpan? timeout = null)
+    {
+        try
+        {
+            using var rejectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            rejectCts.CancelAfter(timeout ?? LanProtocol.RejectTimeout);
+            await LanJson.WriteAsync(stream, new LanWelcome
+            {
+                Ok = false,
+                ErrorCode = code,
+                Error = LanException.DefaultMessage(code)
+            }, rejectCts.Token);
+        }
+        catch (Exception ex) when (ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException or InvalidOperationException)
+        {
+            // Candidate may have disconnected during the handshake.
+        }
     }
 
     private void StartSession(ActiveSession session)
@@ -302,8 +521,12 @@ public sealed class LanHostServer : IAsyncDisposable
     private async Task RunSessionAsync(ActiveSession session)
     {
         CancellationToken ct = session.Cts.Token;
+        bool connectedNotified = false;
         try
         {
+            try { GuestConnectionChanged?.Invoke(true); connectedNotified = true; }
+            catch (Exception ex) { AppLog.Write("LAN guest connected event", ex); }
+
             int requestCount = 0;
             long windowStart = Environment.TickCount64;
             while (!ct.IsCancellationRequested)
@@ -316,7 +539,7 @@ public sealed class LanHostServer : IAsyncDisposable
                     readCts.CancelAfter(LanProtocol.ReadTimeout);
                     request = await LanJson.ReadAsync<LanRequest>(session.Stream, readCts.Token);
                 }
-                catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or OperationCanceledException)
+                catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or OperationCanceledException or ObjectDisposedException)
                 {
                     break;
                 }
@@ -332,7 +555,7 @@ public sealed class LanHostServer : IAsyncDisposable
 
                 if (++requestCount > LanProtocol.MaxRequestsPerSecond)
                 {
-                    await TryWriteAsync(session.Stream, Error(request, "Too many requests."), ct);
+                    await TryWriteAsync(session.Stream, Error(request, LanErrorCode.InvalidRequest, "Too many requests."), ct);
                     break;
                 }
 
@@ -366,12 +589,21 @@ public sealed class LanHostServer : IAsyncDisposable
         }
         finally
         {
+            bool current = false;
             lock (_sessionSync)
             {
                 if (ReferenceEquals(_activeSession, session))
+                {
                     _activeSession = null;
+                    current = true;
+                }
             }
             session.Dispose();
+            if (connectedNotified && current)
+            {
+                try { GuestConnectionChanged?.Invoke(false); }
+                catch (Exception ex) { AppLog.Write("LAN guest disconnected event", ex); }
+            }
         }
     }
 
@@ -395,52 +627,94 @@ public sealed class LanHostServer : IAsyncDisposable
         try
         {
             if (string.IsNullOrWhiteSpace(request.Id) || request.Id.Length > LanProtocol.MaxRequestIdLength)
-                return Error(request, "Invalid request id.");
+                return Error(request, LanErrorCode.InvalidRequest, "Invalid request id.");
 
             if (!Enum.IsDefined(request.Method))
-                return Error(request, "Unknown request.");
+                return Error(request, LanErrorCode.UnknownRequest);
 
-            if (request.GameId != _gameId)
-                return Error(request, "Invalid game.");
+            if (request.Method == LanMethod.Ping)
+                return new LanResponse { Id = request.Id, Ok = true };
+
+            Guid currentGameId = CurrentGameId;
+            if (request.Method == LanMethod.GetSession)
+            {
+                if (currentGameId == Guid.Empty)
+                    return Error(request, LanErrorCode.NoGame);
+                return new LanResponse { Id = request.Id, Ok = true, CurrentGameId = currentGameId };
+            }
+
+            if (request.Method == LanMethod.RequestRematch)
+            {
+                if (currentGameId == Guid.Empty || request.GameId != currentGameId)
+                    return Error(request, LanErrorCode.InvalidGame);
+
+                try { RematchRequested?.Invoke(); }
+                catch (Exception ex) { AppLog.Write("LAN rematch event", ex); }
+                return new LanResponse { Id = request.Id, Ok = true };
+            }
+
+            if (currentGameId == Guid.Empty || request.GameId != currentGameId)
+                return Error(request, LanErrorCode.InvalidGame);
 
             // Host is authoritative: guest is always player index 1.
             const int guestIndex = 1;
 
             switch (request.Method)
             {
-                case LanMethod.Ping:
-                    return new LanResponse { Id = request.Id, Ok = true };
                 case LanMethod.GetGame:
                     return Ok(request, await _gameService.GetGameAsync(request.GameId));
                 case LanMethod.RollDice:
                     return Ok(request, await _gameService.RollDiceAsync(request.GameId, guestIndex));
                 case LanMethod.ToggleHold:
                     if (request.DieIndex is < 0 or > 5)
-                        return Error(request, "Invalid die index.");
+                        return Error(request, LanErrorCode.InvalidRequest, "Invalid die index.");
                     return Ok(request, await _gameService.ToggleHoldAsync(request.GameId, guestIndex, request.DieIndex));
                 case LanMethod.Announce:
                     if (!Enum.IsDefined(request.Row))
-                        return Error(request, "Invalid row.");
+                        return Error(request, LanErrorCode.InvalidRequest, "Invalid row.");
                     return Ok(request, await _gameService.AnnounceAsync(request.GameId, guestIndex, request.Row));
                 case LanMethod.WriteScore:
                     if (!Enum.IsDefined(request.Column) || !Enum.IsDefined(request.Row))
-                        return Error(request, "Invalid move.");
+                        return Error(request, LanErrorCode.InvalidRequest, "Invalid move.");
                     return Ok(request, await _gameService.WriteScoreAsync(request.GameId, guestIndex, request.Column, request.Row));
                 case LanMethod.GetAvailableMoves:
                     return Moves(request, await _gameService.GetAvailableMovesAsync(request.GameId, guestIndex));
                 case LanMethod.GetAnnouncementCandidates:
                     return Moves(request, await _gameService.GetAnnouncementCandidatesAsync(request.GameId, guestIndex));
+                case LanMethod.PreviewScore:
+                    if (!Enum.IsDefined(request.Row))
+                        return Error(request, LanErrorCode.InvalidRequest, "Invalid row.");
+                    return Score(request, await _gameService.PreviewScoreAsync(request.GameId, guestIndex, request.Row));
                 default:
-                    return Error(request, "Unknown request.");
+                    return Error(request, LanErrorCode.UnknownRequest);
             }
         }
-        catch (Exception ex) when (ex is DomainException or GameException or ArgumentException or InvalidOperationException)
+        catch (GameException ex)
         {
-            return Error(request, ex.Message);
+            LanErrorCode code = ex.Code switch
+            {
+                GameErrorCode.GameNotFound => LanErrorCode.GameNotFound,
+                GameErrorCode.InvalidState => LanErrorCode.InvalidState,
+                GameErrorCode.InvalidRequest => LanErrorCode.InvalidRequest,
+                _ => LanErrorCode.InvalidState
+            };
+            return new LanResponse { Id = request.Id, Ok = false, ErrorCode = code, Error = ex.Message };
+        }
+        catch (DomainException ex)
+        {
+            LanErrorCode code = ex.Code == DomainErrorCode.GameOver ? LanErrorCode.GameOver : LanErrorCode.InvalidMove;
+            return new LanResponse { Id = request.Id, Ok = false, ErrorCode = code, Error = ex.Message };
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return Error(request, LanErrorCode.InvalidRequest);
         }
         catch (Exception ex)
         {
-            return Error(request, "Server error: " + ex.Message);
+            // Never leak internal exception details to the guest; keep them in
+            // the host's local diagnostics log instead.
+            AppLog.Write($"LAN request {request.Method}", ex);
+            return Error(request, LanErrorCode.ServerError);
         }
     }
 
@@ -450,8 +724,17 @@ public sealed class LanHostServer : IAsyncDisposable
     private static LanResponse Moves(LanRequest request, IReadOnlyList<AvailableMoveDto> moves) =>
         new() { Id = request.Id, Ok = true, Moves = moves.ToList() };
 
-    private static LanResponse Error(LanRequest request, string message) =>
-        new() { Id = request.Id, Ok = false, Error = message };
+    private static LanResponse Score(LanRequest request, int score) =>
+        new() { Id = request.Id, Ok = true, PreviewScore = score };
+
+    private static LanResponse Error(LanRequest request, LanErrorCode code, string? message = null) =>
+        new()
+        {
+            Id = request.Id,
+            Ok = false,
+            ErrorCode = code,
+            Error = message ?? LanException.DefaultMessage(code)
+        };
 
     public async ValueTask DisposeAsync()
     {
@@ -468,10 +751,23 @@ public sealed class LanHostServer : IAsyncDisposable
         }
         CloseSession(active);
 
+        if (_announcer is not null)
+        {
+            try { await _announcer.DisposeAsync(); } catch (Exception ex) { AppLog.Write("LAN announcer dispose", ex); }
+        }
+
         if (_acceptTask is not null)
         {
             try { await _acceptTask; } catch { }
         }
+
+        Task[] pending;
+        lock (_handshakeSync) pending = _handshakeTasks.ToArray();
+        if (pending.Length > 0)
+        {
+            try { await Task.WhenAll(pending); } catch { }
+        }
+
         if (active?.Task is not null)
         {
             try { await active.Task; } catch { }

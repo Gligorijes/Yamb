@@ -3,6 +3,7 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
 
 namespace Yamb.Presentation.Wpf.Lan;
 
@@ -62,11 +63,11 @@ public sealed class LanClientConnection : IAsyncDisposable
             using var welcomeCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             welcomeCts.CancelAfter(LanProtocol.WelcomeReadTimeout);
             var welcome = await LanJson.ReadAsync<LanWelcome>(stream, welcomeCts.Token)
-                ?? throw new InvalidOperationException("Host did not respond.");
+                ?? throw new LanException(LanErrorCode.NoResponse, "Host did not respond.");
             if (!welcome.Ok)
-                throw new InvalidOperationException(welcome.Error ?? "Host rejected the connection.");
+                throw Rejection(welcome);
             if (!LanCertificateAuth.Verify(stream.RemoteCertificate?.GetRawCertData(), pin, welcome.CertificateAuthTag))
-                throw new InvalidOperationException("Host authentication failed. Check the PIN.");
+                throw new LanException(LanErrorCode.BadPin, "Host authentication failed. Check the PIN.");
 
             var connection = new LanClientConnection(client, stream, host, port, playerName, pin)
             {
@@ -78,15 +79,50 @@ public sealed class LanClientConnection : IAsyncDisposable
             connection._heartbeatTask = Task.Run(() => connection.HeartbeatLoopAsync(connection._lifetime.Token));
             return (connection, welcome);
         }
-        catch
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            if (stream is not null)
-            {
-                try { await stream.DisposeAsync(); } catch { }
-            }
-            client?.Dispose();
+            await CleanupAsync(stream, client);
             throw;
         }
+        catch (LanException)
+        {
+            await CleanupAsync(stream, client);
+            throw;
+        }
+        catch (OperationCanceledException ex)
+        {
+            await CleanupAsync(stream, client);
+            throw new LanException(LanErrorCode.NoResponse, "Host did not respond.", ex);
+        }
+        catch (JsonException ex)
+        {
+            await CleanupAsync(stream, client);
+            throw new LanException(LanErrorCode.InvalidMessage, "Invalid LAN message.", ex);
+        }
+        catch (IOException ex) when (IsInvalidMessage(ex))
+        {
+            await CleanupAsync(stream, client);
+            throw new LanException(LanErrorCode.InvalidMessage, "Invalid LAN message.", ex);
+        }
+        catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException or AuthenticationException)
+        {
+            await CleanupAsync(stream, client);
+            throw new LanException(LanErrorCode.ConnectionClosed, "LAN connection closed.", ex);
+        }
+        catch
+        {
+            await CleanupAsync(stream, client);
+            throw;
+        }
+    }
+
+    private static async Task CleanupAsync(SslStream? stream, TcpClient? client)
+    {
+        if (stream is not null)
+        {
+            try { await stream.DisposeAsync(); } catch { }
+        }
+        try { client?.Dispose(); } catch { }
     }
 
     private static async Task<SslStream> OpenTlsAsync(
@@ -106,7 +142,8 @@ public sealed class LanClientConnection : IAsyncDisposable
                 EnabledSslProtocols = SslProtocols.Tls12 | SslProtocols.Tls13,
                 CertificateRevocationCheckMode = X509RevocationMode.NoCheck,
                 // LAN hosts use an ephemeral self-signed certificate; TLS still protects
-                // the traffic from passive sniffing on the local network.
+                // the traffic from passive sniffing on the local network and the host
+                // authenticates itself with the certificate-bound PIN tag or verification code.
                 RemoteCertificateValidationCallback = static (_, _, _, _) => true
             }, ct);
 
@@ -132,26 +169,38 @@ public sealed class LanClientConnection : IAsyncDisposable
         await _gate.WaitAsync(ct);
         try
         {
+            if (_disposed != 0)
+                throw new ObjectDisposedException(nameof(LanClientConnection));
+
             if (_broken && !await ReconnectLockedAsync(ct))
-                throw new IOException("LAN connection is closed.");
+                throw new LanException(LanErrorCode.ConnectionClosed);
 
             try
             {
                 return await ExchangeLockedAsync(request, ct);
             }
-            catch (Exception ex) when (IsTransportFailure(ex))
+            catch (Exception ex) when (IsTransportFailure(ex) && !ct.IsCancellationRequested)
             {
                 _broken = true;
-                if (!IsIdempotent(request.Method)) throw;
-                if (!await ReconnectLockedAsync(ct)) throw;
+                bool reconnected = await ReconnectLockedAsync(ct);
+
+                // Mutating methods are never replayed: the host may already have applied
+                // the move before the response was lost. Restore the connection so the UI
+                // can resync, then report the uncertain outcome.
+                if (!CanRetryAfterReconnect(request.Method))
+                    throw new LanRequestOutcomeUnknownException(request.Method);
+
+                if (!reconnected)
+                    throw new LanException(LanErrorCode.ConnectionClosed, null, ex);
+
                 try
                 {
                     return await ExchangeLockedAsync(request, ct);
                 }
-                catch (Exception retryEx) when (IsTransportFailure(retryEx))
+                catch (Exception retryEx) when (IsTransportFailure(retryEx) && !ct.IsCancellationRequested)
                 {
                     _broken = true;
-                    throw;
+                    throw new LanException(LanErrorCode.ConnectionClosed, null, retryEx);
                 }
             }
         }
@@ -165,12 +214,28 @@ public sealed class LanClientConnection : IAsyncDisposable
     {
         using var ioCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         ioCts.CancelAfter(LanProtocol.ClientIoTimeout);
-        await LanJson.WriteAsync(_stream, request, ioCts.Token);
-        var response = await LanJson.ReadAsync<LanResponse>(_stream, ioCts.Token)
-            ?? throw new IOException("No response from host.");
-        if (!string.Equals(response.Id, request.Id, StringComparison.Ordinal))
-            throw new IOException("Unexpected LAN response.");
-        return response;
+        try
+        {
+            await LanJson.WriteAsync(_stream, request, ioCts.Token);
+            var response = await LanJson.ReadAsync<LanResponse>(_stream, ioCts.Token)
+                ?? throw new LanException(LanErrorCode.NoResponse, "No response from host.");
+            if (!string.Equals(response.Id, request.Id, StringComparison.Ordinal))
+            {
+                _broken = true;
+                throw new LanException(LanErrorCode.InvalidMessage, "Unexpected LAN response.");
+            }
+            return response;
+        }
+        catch (JsonException ex)
+        {
+            _broken = true;
+            throw new LanException(LanErrorCode.InvalidMessage, "Invalid LAN message.", ex);
+        }
+        catch (IOException ex) when (IsInvalidMessage(ex))
+        {
+            _broken = true;
+            throw new LanException(LanErrorCode.InvalidMessage, "Invalid LAN message.", ex);
+        }
     }
 
     private async Task<bool> ReconnectLockedAsync(CancellationToken ct)
@@ -211,13 +276,14 @@ public sealed class LanClientConnection : IAsyncDisposable
                 try { oldClient.Dispose(); } catch { }
                 return true;
             }
-            catch (Exception ex) when (IsTransportFailure(ex) || ex is InvalidOperationException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                if (stream is not null)
-                {
-                    try { await stream.DisposeAsync(); } catch { }
-                }
-                client?.Dispose();
+                await CleanupAsync(stream, client);
+                return false;
+            }
+            catch (Exception ex) when (IsTransportFailure(ex) || ex is InvalidOperationException or JsonException)
+            {
+                await CleanupAsync(stream, client);
                 if (ct.IsCancellationRequested) return false;
                 if (attempt + 1 < LanProtocol.ReconnectAttempts)
                 {
@@ -230,12 +296,26 @@ public sealed class LanClientConnection : IAsyncDisposable
         return false;
     }
 
-    private static bool IsIdempotent(LanMethod method) =>
+    // Read-only requests are safe to replay after reconnect. Mutating requests are not.
+    private static bool CanRetryAfterReconnect(LanMethod method) =>
         method is LanMethod.Ping or LanMethod.GetGame or LanMethod.GetAvailableMoves
-            or LanMethod.GetAnnouncementCandidates;
+            or LanMethod.GetAnnouncementCandidates or LanMethod.GetSession or LanMethod.PreviewScore;
 
     private static bool IsTransportFailure(Exception ex) =>
         ex is IOException or SocketException or OperationCanceledException or ObjectDisposedException;
+
+    private static bool IsInvalidMessage(IOException ex) =>
+        ex.Message.StartsWith("Invalid LAN message", StringComparison.Ordinal) ||
+        ex.Message.StartsWith("LAN message is too large", StringComparison.Ordinal);
+
+    private static LanException Rejection(LanWelcome welcome)
+    {
+        LanErrorCode code = welcome.ErrorCode != LanErrorCode.None
+            ? welcome.ErrorCode
+            : LanException.FromLegacyMessage(welcome.Error);
+        if (code == LanErrorCode.None) code = LanErrorCode.HostRejected;
+        return new LanException(code, welcome.Error);
+    }
 
     private async Task HeartbeatLoopAsync(CancellationToken ct)
     {
@@ -255,7 +335,7 @@ public sealed class LanClientConnection : IAsyncDisposable
                     }, ct);
                     if (!response.Ok) _broken = true;
                 }
-                catch (Exception ex) when (ex is OperationCanceledException or IOException or SocketException or ObjectDisposedException or InvalidOperationException)
+                catch (Exception ex) when (ex is OperationCanceledException or IOException or SocketException or ObjectDisposedException or InvalidOperationException or LanException)
                 {
                     if (ct.IsCancellationRequested) break;
                     _broken = true;

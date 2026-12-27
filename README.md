@@ -17,7 +17,7 @@ The application icon is a five-pip die on a dark rounded tile; sources are kept 
 - Weighty dice throws with tumble, bounce and landing impact, plus optional synthesised sound cues for rolls, holds, scores, Jamb and game over.
 - Per-monitor DPI awareness, so the UI stays sharp when moved between displays with different scaling.
 - Local crash log with a copyable diagnostic report; optional in-app update check under Help that downloads `YambSetup.exe` from the public GitHub release feed, verifies its SHA-256 digest when published, installs silently and restarts Yamb.
-- Encrypted LAN play over TLS with reconnect support using a per-session token.
+- Encrypted two-player LAN play over TLS with optional PIN/verification code, per-session reconnect tokens, UDP discovery, safe rematch requests and preview scores (protocol v4).
 - 4 to 10 score columns, with 5 or 6 dice.
 - Live score totals with an option to hide them until the game ends.
 - Manual announcement confirmation right after the first roll of a turn.
