@@ -540,51 +540,64 @@ public sealed partial class BotAdvisor
         switch (target)
         {
             case >= Row.Ones and <= Row.Sixes:
-            {
-                int face = (int)target;
-                for (int i = 0; i < dice.Count; i++)
-                    if (dice[i].Value == face)
-                        desired[i] = true;
-                break;
-            }
+                {
+                    int face = (int)target;
+                    for (int i = 0; i < dice.Count; i++)
+                        if (dice[i].Value == face)
+                            desired[i] = true;
+                    break;
+                }
             case Row.Max:
-            {
-                foreach (int index in dice
-                    .Select((die, index) => (die, index))
-                    .OrderByDescending(pair => pair.die.Value)
-                    .Take(rules.ScoringDiceCount)
-                    .Select(pair => pair.index))
                 {
-                    desired[index] = true;
+                    foreach (int index in dice
+                        .Select((die, index) => (die, index))
+                        .OrderByDescending(pair => pair.die.Value)
+                        .Take(rules.ScoringDiceCount)
+                        .Select(pair => pair.index))
+                    {
+                        desired[index] = true;
+                    }
+                    break;
                 }
-                break;
-            }
             case Row.Min:
-            {
-                foreach (int index in dice
-                    .Select((die, index) => (die, index))
-                    .OrderBy(pair => pair.die.Value)
-                    .Take(rules.ScoringDiceCount)
-                    .Select(pair => pair.index))
                 {
-                    desired[index] = true;
+                    foreach (int index in dice
+                        .Select((die, index) => (die, index))
+                        .OrderBy(pair => pair.die.Value)
+                        .Take(rules.ScoringDiceCount)
+                        .Select(pair => pair.index))
+                    {
+                        desired[index] = true;
+                    }
+                    break;
                 }
-                break;
-            }
             case Row.Straight:
-            {
-                var distinct = dice
-                    .Select((die, index) => (die.Value, index))
-                    .GroupBy(pair => pair.Value)
-                    .OrderBy(group => group.Key)
-                    .ToList();
-
-                if (distinct.Count >= 4)
                 {
-                    foreach (var group in distinct)
-                        desired[group.First().index] = true;
+                    var distinct = dice
+                        .Select((die, index) => (die.Value, index))
+                        .GroupBy(pair => pair.Value)
+                        .OrderBy(group => group.Key)
+                        .ToList();
+
+                    if (distinct.Count >= 4)
+                    {
+                        foreach (var group in distinct)
+                            desired[group.First().index] = true;
+                    }
+                    else
+                    {
+                        var mostCommon = dice
+                            .GroupBy(die => die.Value)
+                            .OrderByDescending(group => group.Count())
+                            .ThenByDescending(group => group.Key)
+                            .First();
+                        for (int i = 0; i < dice.Count; i++)
+                            if (dice[i].Value == mostCommon.Key)
+                                desired[i] = true;
+                    }
+                    break;
                 }
-                else
+            default:
                 {
                     var mostCommon = dice
                         .GroupBy(die => die.Value)
@@ -594,21 +607,8 @@ public sealed partial class BotAdvisor
                     for (int i = 0; i < dice.Count; i++)
                         if (dice[i].Value == mostCommon.Key)
                             desired[i] = true;
+                    break;
                 }
-                break;
-            }
-            default:
-            {
-                var mostCommon = dice
-                    .GroupBy(die => die.Value)
-                    .OrderByDescending(group => group.Count())
-                    .ThenByDescending(group => group.Key)
-                    .First();
-                for (int i = 0; i < dice.Count; i++)
-                    if (dice[i].Value == mostCommon.Key)
-                        desired[i] = true;
-                break;
-            }
         }
 
         // Rolling with every die held is a no-op; always leave one die free.

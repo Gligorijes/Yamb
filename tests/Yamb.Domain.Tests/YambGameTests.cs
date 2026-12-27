@@ -67,10 +67,19 @@ public class YambGameTests
     {
         var high = new Dictionary<Row, int>
         {
-            [Row.Ones] = 5, [Row.Twos] = 10, [Row.Threes] = 15, [Row.Fours] = 20,
-            [Row.Fives] = 25, [Row.Sixes] = 30, [Row.Max] = 30, [Row.Min] = 30,
-            [Row.Straight] = 0, [Row.ThreeOfAKind] = 0, [Row.FullHouse] = 0,
-            [Row.FourOfAKind] = 0, [Row.Yamb] = 0
+            [Row.Ones] = 5,
+            [Row.Twos] = 10,
+            [Row.Threes] = 15,
+            [Row.Fours] = 20,
+            [Row.Fives] = 25,
+            [Row.Sixes] = 30,
+            [Row.Max] = 30,
+            [Row.Min] = 30,
+            [Row.Straight] = 0,
+            [Row.ThreeOfAKind] = 0,
+            [Row.FullHouse] = 0,
+            [Row.FourOfAKind] = 0,
+            [Row.Yamb] = 0
         };
 
         return SheetDefinitions.DefaultColumns

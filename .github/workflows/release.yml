@@ -12,7 +12,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -21,18 +21,22 @@ concurrency:
 jobs:
   attach-installer:
     runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     env:
       HAS_SIGNING_CERT: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 != '' }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
           fetch-depth: 0
 
       - name: Set up .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: '10.0.x'
 
@@ -112,6 +116,28 @@ jobs:
               Write-Host "Signer: $($signature.SignerCertificate.Subject)"
           }
 
+      - name: Generate CycloneDX SBOM
+        shell: pwsh
+        run: |
+          $toolDir = Join-Path $env:RUNNER_TEMP 'cyclonedx-tool'
+          dotnet tool install --tool-path $toolDir CycloneDX --version 6.3.2
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to install CycloneDX.' }
+          New-Item -ItemType Directory -Force -Path 'artifacts\release' | Out-Null
+          & (Join-Path $toolDir 'dotnet-CycloneDX.exe') YambGame.sln `
+            --output 'artifacts\release' `
+            --filename 'sbom.cdx.json' `
+            --output-format Json `
+            --exclude-test-projects `
+            --set-name Yamb `
+            --set-version '${{ steps.version.outputs.version }}'
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to generate CycloneDX SBOM.' }
+          if (-not (Test-Path 'artifacts\release\sbom.cdx.json')) { throw 'SBOM was not created.' }
+
+      - name: Attest release artifacts
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: 'artifacts/release/*.exe'
+
       - name: Publish release installer
         shell: pwsh
         env:
@@ -120,22 +146,39 @@ jobs:
           $tag = '${{ steps.version.outputs.tag }}'
           $version = '${{ steps.version.outputs.version }}'
           $assets = @('artifacts\release\YambSetup.exe', 'artifacts\release\Yamb.exe')
+          $hashes = foreach ($asset in $assets) {
+              $name = Split-Path -Path $asset -Leaf
+              $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+              "- ``$name``: ``$hash``"
+          }
+          $hashSection = "`n`n### SHA-256`n`n" + ($hashes -join "`n") + "`n"
 
           if (gh release view $tag --json tagName 2>$null) {
               gh release upload $tag @assets --clobber
               if ($LASTEXITCODE -ne 0) { throw "Failed to upload release assets to $tag." }
+
+              $bodyFile = Join-Path $env:RUNNER_TEMP 'release-body.md'
+              gh release view $tag --json body -q '.body' | Set-Content -Path $bodyFile -Encoding utf8 -NoNewline
+              if ($LASTEXITCODE -ne 0) { throw "Failed to read release notes for $tag." }
+              $body = Get-Content -Path $bodyFile -Raw
+              if ($null -eq $body) { $body = '' }
+              $body = [regex]::Replace($body, '(?ms)\r?\n*### SHA-256\r?\n.*\z', '').TrimEnd()
+              "$body$hashSection" | Set-Content -Path $bodyFile -Encoding utf8 -NoNewline
+              gh release edit $tag --notes-file $bodyFile
+              if ($LASTEXITCODE -ne 0) { throw "Failed to update release notes for $tag." }
           }
           else {
               $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.md'
               $changelog = Get-Content 'CHANGELOG.md' -Raw
               $pattern = "(?ms)^## \[$([regex]::Escape($version))\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)"
               $match = [regex]::Match($changelog, $pattern)
-              if ($match.Success) {
-                  $match.Groups[1].Value.Trim() | Set-Content -Path $notesFile -Encoding utf8
+              $notes = if ($match.Success) {
+                  $match.Groups[1].Value.Trim()
               }
               else {
-                  "Windows x64 installer for Yamb $version." | Set-Content -Path $notesFile -Encoding utf8
+                  "Windows x64 applications for Yamb $version."
               }
+              "$notes$hashSection" | Set-Content -Path $notesFile -Encoding utf8 -NoNewline
 
               gh release create $tag @assets --title "Yamb $version" --notes-file $notesFile --latest
               if ($LASTEXITCODE -ne 0) { throw "Failed to create release $tag." }

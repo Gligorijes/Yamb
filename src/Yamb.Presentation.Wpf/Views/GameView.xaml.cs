@@ -436,7 +436,8 @@ public partial class GameView : UserControl
         ShowPopup(
             L("L.Game.PausedTitle"),
             L("L.Game.PausedText"),
-            (L("L.Game.Yes"), () => { _botCts.Cancel(); HidePopup(); _onExitToMenu(); }),
+            (L("L.Game.Yes"), () => { _botCts.Cancel(); HidePopup(); _onExitToMenu(); }
+        ),
             (L("L.Game.No"), HidePopup));
     }
 
@@ -484,7 +485,8 @@ public partial class GameView : UserControl
                         {
                             HidePopup();
                             _ = ContinueAfterHandYambAsync(playerIndex, column, row);
-                        }));
+                        }
+                    ));
                     return;
                 }
 
@@ -807,7 +809,8 @@ public partial class GameView : UserControl
         {
             HidePopup();
             _onGameOver(game.Columns.Count);
-        }));
+        }
+        ));
     }
 
     private void ShowPopup(string title, string message, params (string Label, Action Handler)[] buttons)
