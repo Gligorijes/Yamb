@@ -5,6 +5,7 @@
 - Popravljeno je odsecanje teksta na karticama „Vodič kroz igru“ i „Napredak“ u glavnom meniju: kartice sada imaju automatsku visinu, minimalnu visinu i prelamanje teksta, uključujući duže nemačke stringove.
 - Dodati su testovi koji odbijaju CP437/UTF-8 mojibake i nedozvoljene kodne tačke u izvornim i kompajliranim resursima za srpski, engleski i nemački jezik.
 - Verzija je podignuta na 1.3.1; izdanje 1.3.0 ostaje nepromenjeno.
+- Kompatibilnost: LAN protokol ostaje v4; za LAN igru su potrebni 1.3.0 ili noviji na oba uređaja, a stariji v3 klijenti se odbijaju.
 
 ## [1.3.0] - 2026-12-27
 - **Napredak:** dodato je 16 lokalnih dostignuća (prva partija, Jamb, ručni Jamb, 60+ bonus, Max–Min bonus, Kenta, pobede protiv Normal/Hard/Expert/Master bota, partija za četiri igrača, 10 kolona, 5 kockica, LAN partija i 10/100 partija) i lista rekorda po igraču. Dostignuća su zajednička za profil i ostaju sačuvana kada se obriše istorija partija.
