@@ -101,10 +101,10 @@ PublisherUrl: https://github.com/$Repository
 PublisherSupportUrl: https://github.com/$Repository/issues
 PackageName: Yamb
 PackageUrl: https://github.com/$Repository
-License: MIT
+License: GPL-3.0-or-later
 LicenseUrl: https://github.com/$Repository/blob/main/LICENSE
 ShortDescription: A modern Windows implementation of the Balkan dice game Yamb.
-Description: Yamb is a single-player, local two-player and bot-enabled dice game for Windows, built with .NET and WPF. It includes saved games, a local leaderboard, seven themes, Serbian and English interface, keyboard shortcuts and a searchable rules screen.
+Description: Yamb is a single-player, local 2-4 player and bot-enabled dice game for Windows, built with .NET and WPF. It includes saved games, 16 achievements, a tutorial, local statistics and history, a leaderboard with filters, eight themes including high contrast, optional LAN play over TLS, and Serbian, English and German interfaces.
 Moniker: yamb
 Tags:
   - game
